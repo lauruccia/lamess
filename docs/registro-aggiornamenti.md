@@ -1,5 +1,62 @@
 # Registro aggiornamenti
 
+## 2026-12-02 — Contest e bonus temporanei: pagina admin per accenderli, spegnerli e modificarli
+- **Cosa c'è**: *Compensi → Contest e bonus temporanei*. L'admin crea un contest con obiettivo (qualifica · nuovi clienti · fatturato, proprio o di rete · nuovi incaricati sponsorizzati), soglie con premio in € (una sola soglia o a scaglioni, «solo la più alta» o «si sommano»), date e interruttore **Attivo**. Ci sono **Duplica** (copia spenta dopo l'originale) e **Calcola ora**.
+- **Premi**: *Compensi → Premi dei contest*. Il calcolo gira ogni ora per i contest in corso, non duplica e non tocca i premi già confermati. L'admin conferma e il premio va in Tasca (prelevabile, +25% sugli acquisti, come i compensi); con la Tasca spenta resta «Confermato» e si segna pagato a mano. Movimento Tasca: «Premio contest».
+- **Non c'è ancora**: la vista per l'incaricato con l'avanzamento nel contest.
+- File: `app/Domain/Contests/*`, `app/Models/Contest*.php`, `app/Filament/Resources/Contests/*`, `app/Filament/Resources/ContestAwards/*`, `app/Console/Commands/LamessContest.php`, `routes/console.php`, `FeatureRegistry`, `WalletTransaction`, `docs/manuale-admin.md`. Test: `ContestTest` (10).
+- Migrazione `2026_12_02_100000_contests`. Sul sito live esegui **prima del deploy**, in phpMyAdmin → scheda SQL:
+  ```sql
+  CREATE TABLE IF NOT EXISTS contests (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    description TEXT NULL,
+    goal_type VARCHAR(24) NOT NULL,
+    scope VARCHAR(12) NOT NULL DEFAULT 'direct',
+    min_order DECIMAL(15,2) NULL,
+    tier_mode VARCHAR(12) NOT NULL DEFAULT 'highest',
+    tiers LONGTEXT NOT NULL,
+    starts_at DATETIME NOT NULL,
+    ends_at DATETIME NOT NULL,
+    active TINYINT(1) NOT NULL DEFAULT 0,
+    notes TEXT NULL,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL,
+    KEY contests_active_index (active),
+    KEY contests_starts_at_ends_at_index (starts_at, ends_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+  CREATE TABLE IF NOT EXISTS contest_awards (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    contest_id BIGINT UNSIGNED NOT NULL,
+    consultant_id BIGINT UNSIGNED NOT NULL,
+    tier_key VARCHAR(40) NOT NULL,
+    tier_label VARCHAR(120) NULL,
+    reached_value DECIMAL(15,2) NOT NULL DEFAULT 0,
+    amount DECIMAL(15,2) NOT NULL,
+    status VARCHAR(12) NOT NULL DEFAULT 'calculated',
+    explanation LONGTEXT NULL,
+    calculated_at DATETIME NULL,
+    confirmed_at DATETIME NULL,
+    confirmed_by BIGINT UNSIGNED NULL,
+    paid_at DATETIME NULL,
+    wallet_credited_at DATETIME NULL,
+    payment_reference VARCHAR(120) NULL,
+    note VARCHAR(200) NULL,
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL,
+    UNIQUE KEY contest_awards_unique (contest_id, consultant_id, tier_key),
+    KEY contest_awards_consultant_id_status_index (consultant_id, status),
+    CONSTRAINT contest_awards_contest_id_foreign FOREIGN KEY (contest_id) REFERENCES contests (id) ON DELETE CASCADE,
+    CONSTRAINT contest_awards_consultant_id_foreign FOREIGN KEY (consultant_id) REFERENCES consultants (id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+  INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_02_100000_contests', MAX(batch) + 1 FROM migrations;
+  ```
+- Senza le tabelle le due nuove voci di menu danno errore: eseguire l'SQL prima del deploy.
+
 ## 2026-11-24 — Elenco clienti (FAN): ricerca e caricamento più veloci
 - **Il problema**: ogni pagina dell'elenco faceva una query in più per ogni riga (10 su 25) solo per decidere se mostrare «Promuovi a incaricato», e la ricerca partiva a ogni tasto premuto.
 - **Adesso**: quel dato arriva nella stessa query dell'elenco (da 15 a 5 query a pagina) e la ricerca parte quando si preme Invio o si esce dal campo, come nell'elenco Incaricati. Il comportamento dell'azione «Promuovi» non cambia.

@@ -1,0 +1,167 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Contests;
+
+use App\Domain\Wallet\WalletService;
+use App\Domain\Wallet\WithdrawalService;
+use App\Models\Consultant;
+use App\Models\Contest;
+use App\Models\ContestAward;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+/**
+ * Calcolo e pagamento dei premi dei contest. Il calcolo è ripetibile: non duplica mai un premio e non tocca quelli già confermati o pagati.
+ * Un premio maturato non sparisce se poi il dato scende; l'admin può annullarlo finché non è accreditato.
+ */
+final class ContestService
+{
+    public function __construct(private readonly ContestMetrics $metrics, private readonly WalletService $wallet) {}
+
+    /** Calcola i premi di un contest. @return array{new: int, updated: int, skipped: int} */
+    public function calculate(Contest $contest, bool $force = false): array
+    {
+        $res = ['new' => 0, 'updated' => 0, 'skipped' => 0];
+        if (! $force && ! $contest->acceptsCalculation()) {
+            return $res;
+        }
+        $tiers = $contest->tierList();
+        if ($tiers === []) {
+            return $res;
+        }
+        $active = Consultant::withoutGlobalScopes()->where('status', 'active')->pluck('id')->flip();
+        $now = now();
+
+        foreach ($this->metrics->compute($contest) as $cid => $m) {
+            if (! isset($active[$cid])) {
+                $res['skipped']++;
+
+                continue;
+            }
+            foreach ($this->reached($contest, $tiers, $m) as $tier) {
+                $award = ContestAward::firstOrNew(['contest_id' => $contest->id, 'consultant_id' => $cid, 'tier_key' => $tier['key']]);
+                if ($award->exists && $award->status !== ContestAward::CALCULATED) {
+                    $res['skipped']++;
+
+                    continue;
+                }
+                $isNew = ! $award->exists;
+                $award->fill([
+                    'tier_label' => $tier['label'], 'reached_value' => $m['value'], 'amount' => $tier['amount'], 'calculated_at' => $now,
+                    'explanation' => ['goal' => $contest->goal_type, 'value' => $m['value'], 'tier' => $tier['key'], 'period' => [$contest->starts_at->toDateTimeString(), $contest->ends_at->toDateTimeString()]],
+                ]);
+                $award->status = ContestAward::CALCULATED;
+                $award->save();
+                $res[$isNew ? 'new' : 'updated']++;
+            }
+        }
+
+        return $res;
+    }
+
+    /**
+     * Soglie raggiunte da un incaricato.
+     *
+     * @param  list<array{key: string, label: string, amount: string, threshold: ?string, rank: ?string}>  $tiers
+     * @param  array{value: string, ranks: list<string>}  $m
+     * @return list<array{key: string, label: string, amount: string, threshold: ?string, rank: ?string}>
+     */
+    private function reached(Contest $contest, array $tiers, array $m): array
+    {
+        $hit = array_values(array_filter($tiers, fn (array $t) => $contest->goal_type === Contest::RANK
+            ? in_array($t['rank'], $m['ranks'], true)
+            : (float) $m['value'] >= (float) $t['threshold']));
+
+        return $contest->tier_mode === Contest::CUMULATIVE || $hit === [] ? $hit : [end($hit)];
+    }
+
+    /** Premio in ordine di soglia: con «solo la più alta» un premio già calcolato di una soglia inferiore viene annullato quando ne scatta una superiore. */
+    public function confirm(ContestAward $award, ?User $by = null, bool $credit = true): ContestAward
+    {
+        if ($award->status !== ContestAward::CALCULATED) {
+            throw new RuntimeException('Il premio non è più da confermare.');
+        }
+        $award->forceFill(['status' => ContestAward::CONFIRMED, 'confirmed_at' => now(), 'confirmed_by' => $by?->id])->save();
+
+        return $credit ? $this->creditToTasca($award->refresh()) : $award;
+    }
+
+    /** Accredita in Tasca (se attiva): da lì il premio è prelevabile e vale +25% sugli acquisti, come i compensi. Altrimenti resta confermato, da pagare a mano. */
+    public function creditToTasca(ContestAward $award): ContestAward
+    {
+        if ($award->status !== ContestAward::CONFIRMED || $award->wallet_credited_at !== null) {
+            return $award;
+        }
+        if (! WithdrawalService::enabled()) {
+            return $award;
+        }
+
+        return DB::transaction(function () use ($award): ContestAward {
+            $locked = ContestAward::whereKey($award->id)->lockForUpdate()->first();
+            if ($locked === null || $locked->status !== ContestAward::CONFIRMED || $locked->wallet_credited_at !== null) {
+                return $award;
+            }
+            $consultant = Consultant::withoutGlobalScopes()->findOrFail($locked->consultant_id);
+            $name = (string) Contest::query()->whereKey($locked->contest_id)->value('name');
+            $this->wallet->post($consultant, 'contest_award', (string) $locked->amount, 'Premio contest «'.$name.'» — '.$locked->tier_label);
+            $locked->forceFill(['status' => ContestAward::PAID, 'paid_at' => now(), 'wallet_credited_at' => now()])->save();
+
+            return $locked;
+        });
+    }
+
+    /** Segna come pagato un premio confermato che non passa dalla Tasca (pagamento fatto a mano). */
+    public function markPaid(ContestAward $award, ?string $reference = null): ContestAward
+    {
+        if ($award->status !== ContestAward::CONFIRMED) {
+            throw new RuntimeException('Si può segnare come pagato solo un premio confermato.');
+        }
+        $award->forceFill(['status' => ContestAward::PAID, 'paid_at' => now(), 'payment_reference' => $reference])->save();
+
+        return $award;
+    }
+
+    /** Annulla un premio non ancora pagato. */
+    public function cancel(ContestAward $award, ?string $note = null): ContestAward
+    {
+        if (! in_array($award->status, [ContestAward::CALCULATED, ContestAward::CONFIRMED], true) || $award->wallet_credited_at !== null) {
+            throw new RuntimeException('Un premio già pagato non si annulla.');
+        }
+        $award->forceFill(['status' => ContestAward::CANCELLED, 'note' => $note])->save();
+
+        return $award;
+    }
+
+    /** Calcola tutti i contest attivi (lo chiama la pianificazione oraria). @return array{contests: int, new: int} */
+    public function calculateActive(): array
+    {
+        $out = ['contests' => 0, 'new' => 0];
+        foreach (Contest::where('active', true)->get() as $c) {
+            if (! $c->acceptsCalculation()) {
+                continue;
+            }
+            $out['contests']++;
+            $out['new'] += $this->calculate($c)['new'];
+        }
+
+        return $out;
+    }
+
+    /** Copia un contest come bozza spenta, con le date spostate dopo la fine dell'originale. */
+    public function duplicate(Contest $c): Contest
+    {
+        $len = $c->starts_at->diffInSeconds($c->ends_at);
+        $copy = $c->replicate(['created_at', 'updated_at']);
+        $copy->name = $c->name.' (copia)';
+        $copy->active = false;
+        $copy->starts_at = $c->ends_at->addDay()->startOfDay();
+        $copy->ends_at = $copy->starts_at->addSeconds((int) $len);
+
+        $copy->save();
+
+        return $copy;
+    }
+}

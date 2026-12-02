@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Contests;
+
+use App\Domain\Engine\Support\Num;
+use App\Models\Consultant;
+use App\Models\Contest;
+use App\Models\Order;
+use App\Models\RankAchievement;
+use Brick\Math\BigDecimal;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Quanto ha fatto ogni incaricato dentro il periodo di un contest. Legge i dati veri (ordini pagati, rete, qualifiche) e non scrive nulla.
+ *
+ * Un ordine conta per l'incaricato che lo ha «a suo nome» (beneficiario) o, se manca, per quello assegnato al cliente.
+ * Contano gli ordini pagati (anche spediti o consegnati; quelli rimborsati del tutto no) con data di pagamento dentro il periodo.
+ */
+final class ContestMetrics
+{
+    /**
+     * @return array<int, array{value: string, ranks: list<string>}> per id incaricato; chi non ha fatto nulla non compare
+     */
+    public function compute(Contest $contest): array
+    {
+        return match ($contest->goal_type) {
+            Contest::NEW_CUSTOMERS => $this->newCustomers($contest),
+            Contest::REVENUE => $this->revenue($contest),
+            Contest::NEW_TEAM => $this->newTeam($contest),
+            Contest::RANK => $this->ranks($contest),
+            default => [],
+        };
+    }
+
+    /** Ordini pagati con l'incaricato a cui contano. */
+    private function paidOrders()
+    {
+        return DB::table('orders as o')
+            ->leftJoin('customers as cu', 'cu.user_id', '=', 'o.buyer_user_id')
+            ->whereNotNull('o.paid_at')->whereIn('o.status', Order::PAID_STATES)
+            ->selectRaw('o.id, o.buyer_user_id, o.buyer_type, o.paid_at, o.subtotal_net, o.total, COALESCE(o.beneficiary_consultant_id, cu.assigned_consultant_id) as cid');
+    }
+
+    /** Un cliente è «nuovo» se il suo primo ordine pagato in assoluto cade nel periodo (ed è almeno il minimo, se c'è). */
+    private function newCustomers(Contest $c): array
+    {
+        $min = $c->min_order === null ? null : Num::of((string) $c->min_order);
+        $first = [];
+        foreach ($this->paidOrders()->where('o.buyer_type', 'customer')->where('o.paid_at', '<=', $c->ends_at->toDateTimeString())->orderBy('o.paid_at')->orderBy('o.id')->get() as $o) {
+            $first[$o->buyer_user_id] ??= $o;
+        }
+        $out = [];
+        foreach ($first as $o) {
+            if ($o->cid === null || $o->paid_at < $c->starts_at->toDateTimeString()) {
+                continue;
+            }
+            if ($min !== null && Num::of((string) $o->total)->isLessThan($min)) {
+                continue;
+            }
+            $out[(int) $o->cid] = ['value' => (string) (((int) ($out[(int) $o->cid]['value'] ?? 0)) + 1), 'ranks' => []];
+        }
+
+        return $out;
+    }
+
+    /** Somma degli imponibili (IVA esclusa, spedizione esclusa) degli ordini del periodo; con «tutta la rete» si somma anche a chi sta sopra. */
+    private function revenue(Contest $c): array
+    {
+        $sums = [];
+        $parent = $c->scope === 'team' ? Consultant::withoutGlobalScopes()->pluck('sponsor_id', 'id')->all() : [];
+        $orders = $this->paidOrders()->whereBetween('o.paid_at', [$c->starts_at->toDateTimeString(), $c->ends_at->toDateTimeString()])->get();
+        foreach ($orders as $o) {
+            if ($o->cid === null) {
+                continue;
+            }
+            $net = Num::of((string) $o->subtotal_net);
+            $id = (int) $o->cid;
+            $guard = 0;
+            while ($id !== 0 && $guard++ < 200) {
+                $sums[$id] = ($sums[$id] ?? BigDecimal::zero())->plus($net);
+                $id = $c->scope === 'team' ? (int) ($parent[$id] ?? 0) : 0;
+            }
+        }
+        $out = [];
+        foreach ($sums as $id => $sum) {
+            $out[$id] = ['value' => (string) Num::money($sum), 'ranks' => []];
+        }
+
+        return $out;
+    }
+
+    /** Incaricati attivi entrati nella rete nel periodo, per sponsor diretto. */
+    private function newTeam(Contest $c): array
+    {
+        $rows = Consultant::withoutGlobalScopes()->where('status', 'active')->whereNotNull('sponsor_id')
+            ->whereRaw('COALESCE(network_since, since) BETWEEN ? AND ?', [$c->starts_at->toDateTimeString(), $c->ends_at->toDateTimeString()])
+            ->selectRaw('sponsor_id, COUNT(*) as n')->groupBy('sponsor_id')->get();
+        $out = [];
+        foreach ($rows as $r) {
+            $out[(int) $r->sponsor_id] = ['value' => (string) $r->n, 'ranks' => []];
+        }
+
+        return $out;
+    }
+
+    /** Qualifiche raggiunte nel periodo (data in cui il calcolo le ha riconosciute). */
+    private function ranks(Contest $c): array
+    {
+        $out = [];
+        foreach (RankAchievement::whereBetween('achieved_at', [$c->starts_at->toDateTimeString(), $c->ends_at->toDateTimeString()])->get(['consultant_id', 'rank_code']) as $r) {
+            $id = (int) $r->consultant_id;
+            $out[$id] ??= ['value' => '0', 'ranks' => []];
+            $out[$id]['ranks'][] = strtoupper((string) $r->rank_code);
+            $out[$id]['value'] = (string) count($out[$id]['ranks']);
+        }
+
+        return $out;
+    }
+}

@@ -49,7 +49,7 @@
    </div>
   </header>
 
-  <div class="ctc-b">
+  <div class="ctc-b {{ $n < 2 ? 'solo' : '' }}">
    <div class="ctc-l">
    @if($it['state'] !== 'upcoming')
     <div class="ctc-now">
@@ -70,7 +70,7 @@
      <div class="ctc-fill" style="--w:{{ $it['pct'] }}%"><span class="ctc-pin">{{ $it['pct'] }}%</span></div>
      @foreach($it['tiers'] as $i => $t)
       @php($pos = $it['is_rank'] ? (($i + 1) / $n) * 100 : min(100, $t['target'] / $topT * 100))
-      <span class="ctc-mk {{ $t['reached'] ? 'on' : '' }}" style="left:{{ $pos }}%" title="{{ $t['label'] }} · € {{ $eur($t['amount']) }}">{{ $t['reached'] ? '✓' : '' }}</span>
+      <span class="ctc-mk {{ $t['reached'] ? 'on' : '' }}" style="left:{{ $pos }}%" data-l="{{ $it['is_rank'] ? $t['label'] : $fmt($t['target'], $it['money']) }}" title="{{ $t['label'] }} · € {{ $eur($t['amount']) }}">{{ $t['reached'] ? '✓' : '' }}</span>
      @endforeach
     </div>
    @endif
@@ -106,10 +106,10 @@
 @endforeach
 
 <style>
-.ct-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 14px;padding:14px 20px;border-radius:16px;color:#fff;background:radial-gradient(circle at 12% 0,#e3b48f 0,transparent 45%),linear-gradient(120deg,#8c2f39,#c2663a);box-shadow:0 8px 22px rgb(140 47 57/.22)}
+.ct-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 14px;padding:14px 20px;border-radius:16px;color:#fff;background:radial-gradient(circle at 92% 0,#e3b48f 0,transparent 40%),linear-gradient(120deg,#7a2530,#a8472f 60%,#c2663a);box-shadow:0 8px 22px rgb(140 47 57/.22)}
 .ct-hero-t{display:flex;align-items:center;gap:12px;min-width:0}.ct-hero-ico{font-size:36px;line-height:1;filter:drop-shadow(0 3px 6px rgb(0 0 0/.25))}
-.ct-hero h1{margin:0;color:#fff;font-size:clamp(24px,3vw,30px);line-height:1.1}.ct-hero p{margin:2px 0 0;opacity:.92;font-size:14px;max-width:48ch;line-height:1.35}
-.ct-hero-k{display:flex;gap:8px}.ct-hero-k>div{min-width:96px;padding:6px 12px;border-radius:12px;background:rgb(255 255 255/.16);text-align:center}
+.ct-hero h1{margin:0;color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.25);font-size:clamp(24px,3vw,30px);line-height:1.1}.ct-hero p{margin:2px 0 0;opacity:.92;font-size:14px;max-width:48ch;line-height:1.35}
+.ct-hero-k{display:flex;gap:8px}.ct-hero-k>div{min-width:96px;padding:6px 12px;border-radius:12px;background:rgb(0 0 0/.18);text-align:center}
 .ct-hero-k b{display:block;font:700 19px/1.2 var(--lm-font-text);font-variant-numeric:tabular-nums}.ct-hero-k span{font-size:11.5px;opacity:.92}
 .ctc{margin:0 0 14px;background:#fff;border:1px solid var(--hair);border-radius:16px;box-shadow:var(--sh-md);overflow:hidden}
 .ctc.ended{opacity:.85}
@@ -126,11 +126,14 @@
 .ctc-big-l{color:var(--muted);font-size:15px}
 .ctc-msg{flex-basis:100%;margin-top:6px;padding:8px 12px;border-radius:10px;background:#f6efe9;font-size:14.5px;line-height:1.4}
 .ctc-msg.hot{background:#fff1d6;color:#7a4300;animation:ctp 1.8s ease-in-out infinite}.ctc-msg.win{background:var(--lm-ok-bg);color:var(--ok);font-weight:600}
-.ctc-track{position:relative;height:14px;margin:30px 12px 8px 0;border-radius:99px;background:#eadfd8}
+.ctc-track{position:relative;height:14px;margin:30px 12px 30px 0;border-radius:99px;background:#eadfd8}
 .ctc-fill{position:absolute;inset:0 auto 0 0;width:0;max-width:100%;border-radius:99px;background:linear-gradient(90deg,#c2663a,#e3b48f);animation:ctw 1.1s cubic-bezier(.2,.8,.2,1) forwards}
 .ctc-pin{position:absolute;right:0;top:-25px;transform:translateX(50%);padding:1px 8px;border-radius:99px;background:var(--lm-brown,#5a3a4f);color:#fff;font-size:11.5px;font-weight:700}
 .ctc-mk{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:3px solid #cdbfb4;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
 .ctc-mk.on{background:var(--ok);border-color:var(--ok)}
+.ctc-mk::after{content:attr(data-l);position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ctc-mk:last-of-type::after{transform:translateX(-80%)}
+.ctc-b.solo{grid-template-columns:minmax(0,1fr)}
 .ctc-tiers{display:grid;gap:6px}
 .ctc-t{display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"m n p" "m s p";align-items:center;column-gap:10px;padding:7px 12px;border:2px dashed #d9cdc3;border-radius:12px;background:#fcfaf8;color:#8b8279}
 .ctc-medal{grid-area:m;font-size:24px;line-height:1;filter:grayscale(1);opacity:.6;text-align:center}

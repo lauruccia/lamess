@@ -19,9 +19,11 @@ use App\Models\Order;
 use App\Models\RankAchievement;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Notifications\ContestAwardsToConfirm;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use RuntimeException;
 use Tests\Support\NetworkDb;
@@ -324,5 +326,32 @@ final class ContestTest extends TestCase
             ->assertFormFieldVisible('hold_months')->assertFormFieldVisible('include_granted')
             ->fillForm(['goal_type' => 'revenue'])
             ->assertFormFieldHidden('hold_months')->assertFormFieldHidden('include_granted');
+    }
+
+    public function test_awards_are_created_immediately_and_admins_are_notified(): void
+    {
+        config(['lamess.mail_enabled' => true, 'lamess.orders.admin_mail_to' => 'admin@example.test']);
+        Notification::fake();
+        $this->contest(Contest::NEW_CUSTOMERS, [['threshold' => 1, 'amount' => 20]]);
+        $this->assertSame(0, ContestAward::count());
+
+        $this->sale($this->c); // nessun calcolo manuale: il premio nasce con l'ordine pagato
+
+        $award = ContestAward::firstOrFail();
+        $this->assertSame($this->c->id, $award->consultant_id);
+        $this->assertSame(ContestAward::CALCULATED, $award->status, 'resta da confermare');
+        $this->assertSame(0, WalletTransaction::where('type', 'contest_award')->count());
+        Notification::assertSentOnDemand(ContestAwardsToConfirm::class);
+    }
+
+    public function test_rank_reached_pays_immediately_but_only_inside_the_dates(): void
+    {
+        $this->contest(Contest::RANK, [['rank' => 'CRYSTAL', 'amount' => 100]]);
+        RankAchievement::create(['consultant_id' => $this->c->id, 'rank_code' => 'CRYSTAL', 'achieved_at' => now(), 'effective_from' => now()->toDateString(), 'source' => 'calculated']);
+        $this->assertSame([$this->c->id], ContestAward::pluck('consultant_id')->all());
+
+        $past = $this->contest(Contest::RANK, [['rank' => 'AMETHYST', 'amount' => 50]], ['starts_at' => now()->subDays(30), 'ends_at' => now()->subDays(20)]);
+        RankAchievement::create(['consultant_id' => $this->d->id, 'rank_code' => 'AMETHYST', 'achieved_at' => now(), 'effective_from' => now()->toDateString(), 'source' => 'calculated']);
+        $this->assertSame(0, ContestAward::where('contest_id', $past->id)->count());
     }
 }

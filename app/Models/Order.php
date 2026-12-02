@@ -17,6 +17,15 @@ class Order extends Model
     /** Stati in cui l'ordine è stato pagato e non è (del tutto) reso: servono per i totali e per i resi. */
     public const PAID_STATES = ['paid', 'processing', 'shipped', 'delivered', 'partially_refunded'];
 
+    protected static function booted(): void
+    {
+        static::saved(static function (self $o): void {
+            if (in_array($o->status, self::PAID_STATES, true) && ($o->wasRecentlyCreated || $o->wasChanged(['status', 'paid_at']))) {
+                \App\Domain\Contests\ContestTrigger::fire();
+            }
+        });
+    }
+
     protected $guarded = [];
 
     protected function casts(): array

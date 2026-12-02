@@ -49,6 +49,18 @@ class ContestAwardResource extends Resource
 
     protected static ?int $navigationSort = 6;
 
+    public static function getNavigationBadge(): ?string
+    {
+        $n = ContestAward::where('status', ContestAward::CALCULATED)->count();
+
+        return $n > 0 ? (string) $n : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Premi da confermare';
+    }
+
     protected static function viewPermission(): string
     {
         return 'payouts.view';

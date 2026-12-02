@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Domain\Contests;
 
+use App\Domain\Orders\OrderService;
 use App\Domain\Wallet\WalletService;
 use App\Domain\Wallet\WithdrawalService;
 use App\Models\Consultant;
 use App\Models\Contest;
 use App\Models\ContestAward;
 use App\Models\User;
+use App\Notifications\ContestAwardsToConfirm;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use RuntimeException;
 
 /**
@@ -34,6 +39,7 @@ final class ContestService
         }
         $active = Consultant::withoutGlobalScopes()->where('status', 'active')->pluck('id')->flip();
         $now = now();
+        $created = collect();
 
         foreach ($this->metrics->compute($contest) as $cid => $m) {
             if (! isset($active[$cid])) {
@@ -56,10 +62,31 @@ final class ContestService
                 $award->status = ContestAward::CALCULATED;
                 $award->save();
                 $res[$isNew ? 'new' : 'updated']++;
+                if ($isNew) {
+                    $created->push($award);
+                }
             }
         }
+        $this->notifyAdmins($contest, $created);
 
         return $res;
+    }
+
+    /** Avvisa gli admin dei premi nuovi da confermare; non blocca mai il calcolo. */
+    private function notifyAdmins(Contest $contest, Collection $awards): void
+    {
+        if ($awards->isEmpty() || ! config('lamess.mail_enabled')) {
+            return;
+        }
+
+        try {
+            $to = app(OrderService::class)->newOrderRecipients();
+            if ($to !== []) {
+                Notification::route('mail', $to)->notify(new ContestAwardsToConfirm($contest, $awards));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Avviso premi contest agli admin non inviato', ['errore' => $e->getMessage()]);
+        }
     }
 
     /**

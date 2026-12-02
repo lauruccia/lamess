@@ -20,6 +20,11 @@ class Consultant extends Model
 
     protected static function booted(): void
     {
+        static::saved(static function (self $c): void {
+            if ($c->status === 'active' && ($c->wasRecentlyCreated || $c->wasChanged(['status', 'network_since']))) {
+                \App\Domain\Contests\ContestTrigger::fire();
+            }
+        });
         static::updating(static function (self $c): void {
             if ($c->isDirty('sponsor_id') && ! self::$sponsorChangeAllowed) {
                 throw new NetworkException('Lo sponsor non può essere modificato (Reg. 2.10.a).');

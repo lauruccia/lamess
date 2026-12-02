@@ -13,6 +13,15 @@ class Customer extends Model
 {
     protected $guarded = [];
 
+    protected static function booted(): void
+    {
+        static::saved(static function (self $c): void {
+            if ($c->assigned_consultant_id !== null && ($c->wasRecentlyCreated || $c->wasChanged('assigned_consultant_id'))) {
+                \App\Domain\Contests\ContestTrigger::fire();
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return ['registered_at' => 'immutable_datetime'];

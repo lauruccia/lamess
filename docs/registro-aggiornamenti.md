@@ -57,6 +57,11 @@
   ```
 - Senza le tabelle le due nuove voci di menu danno errore: eseguire l'SQL prima del deploy.
 
+## 2026-12-02 — Contest: premio calcolato subito e avviso agli admin
+- Il premio non si calcola più a mano né a fine contest: nasce nel momento in cui l'incaricato raggiunge l'obiettivo dentro le date (ordine pagato, qualifica raggiunta, cliente assegnato, nuovo incaricato attivo). Sul web il calcolo parte subito dopo la risposta all'utente, senza rallentarlo; resta anche il controllo orario `lamess:contest` come rete di sicurezza.
+- Il premio nasce **da confermare**: gli admin ricevono una email (stessi destinatari degli avvisi di nuovo ordine, solo se le email sono attive) e il menu «Premi dei contest» mostra il numero di premi da confermare. L'accredito in Tasca avviene alla conferma dell'admin.
+- Nessuna migrazione: niente SQL.
+
 ## 2026-12-02 — Contest sulla qualifica: nuove qualifiche o mantenimento
 - Nel contest «qualifica» c'è **Come si premia**: *Nuove qualifiche* (come prima) oppure *Mantengono una qualifica già acquisita* per N mesi, contati da quando l'hanno ottenuta o dall'inizio del contest. Serve averla già nell'ultimo mese chiuso prima dell'inizio; i mesi si leggono dai mesi chiusi del piano.
 - **Includi qualifiche garantite o forzate** (spento di default): spento, non contano «mantieni fino al…» né le qualifiche assegnate a mano; si usa la qualifica raggiunta con i requisiti. Vale anche per le «nuove»: ora, di default, contano solo le qualifiche calcolate dal piano.

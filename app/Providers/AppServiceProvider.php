@@ -26,6 +26,7 @@ use App\Domain\Orders\StripeCheckoutProvider;
 use App\Domain\Settings\SystemSettings;
 use App\Filament\Support\ConsultantList;
 use App\Listeners\AuditSecurityEvents;
+use App\Support\HostGuard;
 use App\Support\StatusLabels;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
@@ -84,6 +85,11 @@ class AppServiceProvider extends ServiceProvider
     {
         // Impostazioni di sistema salvate dal pannello: sovrascrivono .env/config PRIMA di ogni altra lettura (anche del blocco email)
         SystemSettings::applyToConfig();
+
+        // In produzione i link generati usano sempre il dominio del sito, anche se la richiesta arriva con un Host falsificato
+        if ($this->app->isProduction() && ! $this->app->runningInConsole()) {
+            HostGuard::apply($this->app->make('request'), (string) config('app.url'), (array) config('lamess.extra_hosts', []));
+        }
 
         // Codici di stato in inglese → etichette italiane in tabelle e schede del back-office (chi imposta un formato proprio lo mantiene)
         $translate = function ($column): void {

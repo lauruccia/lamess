@@ -8,9 +8,9 @@ use App\Domain\Audit\AuditLog;
 use App\Domain\Features\Feature;
 use App\Domain\Features\FeatureRegistry;
 use App\Models\User;
+use App\Support\PasswordRules;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -230,6 +230,6 @@ final class UserAdministration
 
     private function assertPasswordStrength(string $password): void
     {
-        validator(['password' => $password], ['password' => ['required', Password::min(12)]])->validate();
+        validator(['password' => $password], ['password' => ['required', PasswordRules::min(12)]])->validate();
     }
 }

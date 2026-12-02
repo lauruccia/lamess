@@ -303,7 +303,7 @@ final class PayoutsTest extends TestCase
         $this->assertStringContainsString('720,00', $res->getContent());
         $this->assertTrue(AuditEntry::where('action', 'export.commissions')->exists());
 
-        $res2 = $this->get('/admin-files/export/payouts')->assertOk();
+        $res2 = $this->post('/admin-files/export/payouts')->assertOk();
         $this->assertStringContainsString('IT60X0542811101000000123456', $res2->getContent());
         $this->assertTrue(AuditEntry::where('action', 'export.payouts')->exists());
         $this->assertNotNull(Payout::first()->exported_at);

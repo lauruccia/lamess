@@ -12,6 +12,7 @@ use App\Domain\Plan\HowItWorksData;
 use App\Http\Middleware\BlockSuspendedAccounts;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\PasswordRules;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +23,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 
 /** Pagine pubbliche: referral, registrazione FAN/Clienti, accesso. */
 class SiteController extends Controller
@@ -133,7 +133,7 @@ class SiteController extends Controller
         }
         $data = $request->validate([
             'type' => 'required|in:private,company', 'email' => 'required|email|unique:users,email',
-            'password' => ['required', 'confirmed', Password::min(10)],
+            'password' => ['required', 'confirmed', PasswordRules::min(10)],
             'first_name' => 'required_if:type,private', 'last_name' => 'required_if:type,private',
             'company_name' => 'required_if:type,company', 'vat_number' => 'required_if:type,company',
             'sdi_code' => 'nullable', 'pec' => 'nullable|email', 'tax_code' => ['nullable', 'regex:/^([A-Z0-9]{16}|[0-9]{11})$/'], 'phone' => 'nullable',
@@ -222,7 +222,7 @@ class SiteController extends Controller
     public function reset(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'token' => 'required', 'email' => 'required|email', 'password' => ['required', 'confirmed', Password::min(10)],
+            'token' => 'required', 'email' => 'required|email', 'password' => ['required', 'confirmed', PasswordRules::min(10)],
         ], self::MESSAGES);
         $status = PasswordBroker::reset($data, function ($user, string $password): void {
             $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();

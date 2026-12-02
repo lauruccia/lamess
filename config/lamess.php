@@ -246,4 +246,8 @@ return [
         'mail_to' => env('LAMESS_SDI_MAIL_TO', ''),           // destinatario del driver «mail»
         'send_mode' => env('LAMESS_SDI_SEND_MODE', 'immediate'), // immediate = subito all'emissione | batch = in blocco (pulsante o 1° del mese)
     ],
+    // Altri domini con cui il sito risponde (oltre ad APP_URL e alla variante con/senza «www.»), separati da virgola
+    'extra_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('LAMESS_EXTRA_HOSTS', ''))))),
+    // Le nuove password si controllano anche contro l'elenco pubblico delle password già violate (servizio Have I Been Pwned: parte solo un pezzo dell'impronta, mai la password)
+    'password_leak_check' => env('LAMESS_PASSWORD_LEAK_CHECK', env('APP_ENV') !== 'testing'),
 ];

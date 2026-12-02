@@ -7,8 +7,8 @@ namespace App\Domain\Access;
 use App\Domain\Audit\AuditLog;
 use App\Models\Scopes\HidesSuperAdmins;
 use App\Models\User;
+use App\Support\PasswordRules;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
@@ -35,7 +35,7 @@ final class SuperAdminCreator
         }
         validator(
             ['name' => $name, 'email' => $email, 'password' => $password],
-            ['name' => ['required', 'string', 'max:190'], 'email' => ['required', 'email', 'max:190'], 'password' => ['required', Password::min(12)->letters()->numbers()]],
+            ['name' => ['required', 'string', 'max:190'], 'email' => ['required', 'email', 'max:190'], 'password' => ['required', PasswordRules::min(12)->letters()->numbers()]],
             ['password.min' => 'La password deve avere almeno 12 caratteri.'],
         )->validate();
 

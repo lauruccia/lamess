@@ -48,6 +48,7 @@ use App\Models\Settlement;
 use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Support\ItalianProvinces;
+use App\Support\PasswordRules;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -57,7 +58,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 /** Area riservata di FAN e Incaricati (F1: domanda, firma, onboarding). */
 class AreaController extends Controller
@@ -433,7 +433,7 @@ class AreaController extends Controller
     public function savePassword(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'current_password' => 'required', 'password' => ['required', 'confirmed', Password::min(10)],
+            'current_password' => 'required', 'password' => ['required', 'confirmed', PasswordRules::min(10)],
         ], SiteController::MESSAGES + ['password.min' => 'La password deve avere almeno 10 caratteri.']);
         if (! Hash::check($data['current_password'], $request->user()->password)) {
             return back()->withErrors(['current_password' => 'La password attuale non è corretta.']);

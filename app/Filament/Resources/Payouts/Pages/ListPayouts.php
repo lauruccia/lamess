@@ -42,7 +42,7 @@ class ListPayouts extends SuperadminListRecords
                     }
                 }),
             Action::make('export')->authorize('payouts.view')->label('Esporta bonifici da fare (CSV)')->icon('heroicon-o-arrow-down-tray')->color('gray')
-                ->url(url('/admin-files/export/payouts')),
+                ->url(url('/admin-files/export/payouts'))->postToUrl(),
             Action::make('outsideSepa')->authorize('payouts.view')->label('Bonifici fuori area SEPA (CSV)')->icon('heroicon-o-globe-europe-africa')->color('gray')
                 ->modalDescription('Elenco dei pagamenti «da pagare» con IBAN di un paese fuori dall\'area SEPA (per esempio la Tunisia). Non entrano nel file SEPA: si pagano a parte con un bonifico estero, usando IBAN e BIC/SWIFT di questo elenco.')
                 ->url(url('/admin-files/export/payouts-fuori-sepa')),

@@ -2,6 +2,7 @@
 
 use App\Domain\Access\Impersonation;
 use App\Domain\Audit\AuditLog;
+use App\Domain\Audit\FileAccess;
 use App\Domain\Billing\BillingException;
 use App\Domain\Billing\FatturaPaBuilder;
 use App\Domain\Billing\InvoiceService;
@@ -130,7 +131,7 @@ Route::middleware(['auth', 'feature'])->prefix('area')->group(function () {
     Route::get('/rete/{id}/dettaglio', [AreaController::class, 'networkDetail'])->whereNumber('id')->middleware('throttle:120,1');
     Route::get('/clienti', [AreaController::class, 'customers']);
     Route::get('/profilo', [AreaController::class, 'profile']);
-    Route::post('/profilo', [AreaController::class, 'saveProfile']);
+    Route::post('/profilo', [AreaController::class, 'saveProfile'])->middleware('impersonation.safe');
     Route::post('/indirizzi', [AreaController::class, 'addAddress'])->middleware('throttle:20,1');
     Route::post('/indirizzi/{address}', [AreaController::class, 'updateAddress'])->middleware('throttle:20,1');
     Route::post('/indirizzi/{address}/{action}', [AreaController::class, 'addressAction'])->whereIn('action', ['elimina', 'predefinito'])->middleware('throttle:20,1');
@@ -149,8 +150,8 @@ Route::middleware(['auth', 'feature'])->prefix('area')->group(function () {
     Route::post('/assistenza/{ticket}/rispondi', [SupportController::class, 'reply'])->middleware('throttle:20,1');
     Route::post('/assistenza/{ticket}/chiudi', [SupportController::class, 'close'])->middleware('throttle:20,1');
     Route::get('/cessione', [TransferController::class, 'show']);
-    Route::post('/cessione', [TransferController::class, 'store'])->middleware('throttle:5,1');
-    Route::post('/cessione/{transfer}/annulla', [TransferController::class, 'cancel'])->middleware('throttle:10,1');
+    Route::post('/cessione', [TransferController::class, 'store'])->middleware('impersonation.safe')->middleware('throttle:5,1');
+    Route::post('/cessione/{transfer}/annulla', [TransferController::class, 'cancel'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::get('/conformita', [ComplianceController::class, 'index']);
     Route::post('/conformita/materiali', [ComplianceController::class, 'submit'])->middleware('throttle:10,1');
     Route::post('/conformita/materiali/{material}/ritira', [ComplianceController::class, 'withdraw'])->middleware('throttle:10,1');
@@ -169,7 +170,7 @@ Route::middleware(['auth', 'feature'])->prefix('area')->group(function () {
     Route::get('/referral/qr.svg', [ContentController::class, 'referralQr']);
     Route::post('/referral/inviti', [ContentController::class, 'inviteStore'])->middleware('throttle:20,1');
     Route::post('/referral/inviti/{invite}/ricorda', [ContentController::class, 'inviteRemind'])->middleware('throttle:20,1');
-    Route::post('/pagina/richiesta', [PersonalPageController::class, 'requestActivation'])->middleware('throttle:10,1');
+    Route::post('/pagina/richiesta', [PersonalPageController::class, 'requestActivation'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::post('/pagina/paga', [PersonalPageController::class, 'pay'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::get('/pagina/pagamento', [PersonalPageController::class, 'payReturn'])->middleware('throttle:30,1');
     Route::get('/contest', [\App\Http\Controllers\AreaContestController::class, 'index']);
@@ -193,19 +194,19 @@ Route::middleware(['auth', 'feature'])->prefix('area')->group(function () {
     Route::post('/checkout/nazione', [ShopController::class, 'checkoutCountry'])->middleware('throttle:60,1');
     Route::post('/carrello/per-altri', [ShopController::class, 'addForOther']);
     Route::get('/abbonamenti', [ShopController::class, 'subscriptions']);
-    Route::post('/abbonamenti/{subscription}/{action}', [ShopController::class, 'subscriptionAction'])->whereIn('action', ['pausa', 'riprendi', 'annulla', 'salta', 'tasca-si', 'tasca-no'])->middleware('throttle:20,1');
-    Route::post('/abbonamenti/{subscription}/carta', [ShopController::class, 'subscriptionCard'])->middleware('throttle:10,1');
-    Route::post('/abbonamenti/{subscription}/indirizzo', [ShopController::class, 'subscriptionAddress'])->middleware('throttle:20,1');
+    Route::post('/abbonamenti/{subscription}/{action}', [ShopController::class, 'subscriptionAction'])->whereIn('action', ['pausa', 'riprendi', 'annulla', 'salta', 'tasca-si', 'tasca-no'])->middleware('impersonation.safe')->middleware('throttle:20,1');
+    Route::post('/abbonamenti/{subscription}/carta', [ShopController::class, 'subscriptionCard'])->middleware('impersonation.safe')->middleware('throttle:10,1');
+    Route::post('/abbonamenti/{subscription}/indirizzo', [ShopController::class, 'subscriptionAddress'])->middleware('impersonation.safe')->middleware('throttle:20,1');
     Route::get('/ordini', [ShopController::class, 'orders']);
     Route::get('/ordini/{order}', [ShopController::class, 'order']);
     Route::get('/kmoney/collega', [KMoneyController::class, 'connect'])->middleware('impersonation.safe')->middleware('throttle:20,1');
     Route::get('/kmoney/ritorno', [KMoneyController::class, 'back']);
     Route::get('/kmoney/mandato', [KMoneyController::class, 'mandate'])->middleware('impersonation.safe')->middleware('throttle:20,1');
     Route::post('/kmoney/scollega', [KMoneyController::class, 'disconnect'])->middleware('impersonation.safe')->middleware('throttle:10,1');
-    Route::post('/ordini/{order}/resto', [ShopController::class, 'chooseRest'])->middleware('throttle:10,1');
-    Route::post('/ordini/{order}/riprova', [ShopController::class, 'retryCard'])->middleware('throttle:10,1');
-    Route::post('/ordini/{order}/annulla', [ShopController::class, 'cancelOwn'])->middleware('throttle:10,1');
-    Route::post('/ordini/{order}/reso', [ShopController::class, 'requestReturn'])->middleware('throttle:10,1');
+    Route::post('/ordini/{order}/resto', [ShopController::class, 'chooseRest'])->middleware('impersonation.safe')->middleware('throttle:10,1');
+    Route::post('/ordini/{order}/riprova', [ShopController::class, 'retryCard'])->middleware('impersonation.safe')->middleware('throttle:10,1');
+    Route::post('/ordini/{order}/annulla', [ShopController::class, 'cancelOwn'])->middleware('impersonation.safe')->middleware('throttle:10,1');
+    Route::post('/ordini/{order}/reso', [ShopController::class, 'requestReturn'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::get('/ordini/{order}/fattura', [ShopController::class, 'invoicePdf']);
     Route::get('/note-credito/{note}', [ShopController::class, 'creditNotePdf']);
 });
@@ -219,16 +220,19 @@ Route::post('/webhooks/stripe', [WebhookController::class, 'stripe'])->middlewar
 Route::middleware(['auth'])->prefix('admin-files')->group(function () {
     Route::get('/contract/{contract}', function (IvdContract $contract) {
         abort_unless(auth()->user()->can('network.manage') && $contract->pdf_path && Storage::exists($contract->pdf_path), 403);
+        FileAccess::record('contratto firmato', $contract, $contract->consultant);
 
         return Storage::response($contract->pdf_path);
     });
     Route::get('/letter-signature/{signature}', function (IvdLetterSignature $signature) {
         abort_unless(auth()->user()->can('network.manage') && $signature->pdf_path && Storage::exists($signature->pdf_path), 403);
+        FileAccess::record('lettera di incarico firmata', $signature, $signature->consultant);
 
         return Storage::response($signature->pdf_path);
     });
     Route::get('/contract/{contract}/certificate', function (IvdContract $contract) {
         abort_unless(auth()->user()->can('network.manage') && $contract->signed_at !== null && $contract->signature_provider !== 'odoo', 403);
+        FileAccess::record('certificato di firma', $contract, $contract->consultant);
 
         return response(app(SignatureCertificate::class)->pdf($contract), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="certificato-firma-'.$contract->id.'.pdf"']);
     });
@@ -251,11 +255,13 @@ Route::middleware(['auth'])->prefix('admin-files')->group(function () {
     });
     Route::get('/invoice/{invoice}', function (Invoice $invoice) {
         abort_unless(auth()->user()->can('orders.view'), 403);
+        FileAccess::record('fattura (PDF)', $invoice);
 
         return response(app(InvoiceService::class)->pdf($invoice), 200, ['Content-Type' => 'application/pdf']);
     });
     Route::get('/invoice/{invoice}/xml', function (Invoice $invoice) {
         abort_unless(auth()->user()->can('orders.view'), 403);
+        FileAccess::record('fattura (XML)', $invoice);
         try {
             $f = app(FatturaPaBuilder::class)->build($invoice);
         } catch (BillingException $e) {
@@ -266,6 +272,7 @@ Route::middleware(['auth'])->prefix('admin-files')->group(function () {
     });
     Route::get('/credit-note/{note}/xml', function (CreditNote $note) {
         abort_unless(auth()->user()->can('orders.view'), 403);
+        FileAccess::record('nota di credito (XML)', $note);
         try {
             $f = app(FatturaPaBuilder::class)->build($note);
         } catch (BillingException $e) {
@@ -276,11 +283,13 @@ Route::middleware(['auth'])->prefix('admin-files')->group(function () {
     });
     Route::get('/credit-note/{note}', function (CreditNote $note) {
         abort_unless(auth()->user()->can('orders.view'), 403);
+        FileAccess::record('nota di credito (PDF)', $note);
 
         return response(app(InvoiceService::class)->pdf($note), 200, ['Content-Type' => 'application/pdf']);
     });
     Route::get('/statement/{period:code}/{consultant}', function (Period $period, Consultant $consultant) {
         abort_unless(auth()->user()->can('payouts.view'), 403);
+        FileAccess::record("estratto provvigioni {$period->code}", $period, $consultant);
         try {
             return response(app(StatementService::class)->pdf($period, $consultant), 200, ['Content-Type' => 'application/pdf']);
         } catch (PayoutException $e) {
@@ -300,6 +309,7 @@ Route::middleware(['auth'])->prefix('admin-files')->group(function () {
     });
     Route::get('/receipt/{receipt}', function (CommissionReceipt $receipt) {
         abort_unless(auth()->user()->can('payouts.view'), 403);
+        FileAccess::record('ricevuta provvigioni', $receipt, $receipt->consultant);
 
         return response(app(ReceiptService::class)->pdf($receipt), 200, ['Content-Type' => 'application/pdf']);
     });
@@ -311,7 +321,7 @@ Route::middleware(['auth'])->prefix('admin-files')->group(function () {
 
         return response(app(ExportService::class)->payoutsOutsideSepa($payouts), 200, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename=bonifici-fuori-sepa.csv']);
     });
-    Route::get('/export/payouts', function () {
+    Route::post('/export/payouts', function () {
         abort_unless(auth()->user()->can('payouts.view'), 403);
         $payouts = Payout::with('consultant', 'period')->where('status', Payout::TO_PAY)->orderBy('id')->get();
         AuditLog::record('export.payouts', 'Esportato l\'elenco dei bonifici da fare: '.$payouts->count(), null, ['pagamenti' => $payouts->pluck('id')->all()]);
@@ -327,6 +337,7 @@ Route::middleware(['auth'])->prefix('admin-files')->group(function () {
     });
     Route::get('/kyc/{doc}', function (KycDocument $doc) {
         abort_unless(auth()->user()->can('network.manage') && Storage::exists($doc->path), 403);
+        FileAccess::record('documento d\'identità (KYC)', $doc, $doc->consultant);
 
         return Storage::response($doc->path);
     });

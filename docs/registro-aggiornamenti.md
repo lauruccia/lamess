@@ -57,6 +57,16 @@
   ```
 - Senza le tabelle le due nuove voci di menu danno errore: eseguire l'SQL prima del deploy.
 
+## 2026-12-02 — Contest: premi in € oppure in KMoney (KY)
+- Nel contest c'è **Mostra i premi in**: *Euro (€)* o *KMoney (KY)* (1 KY = 1 €). Vale per l'elenco admin, i premi e le pagine degli incaricati (Contest e riquadro in Panoramica). Il fatturato e il primo ordine minimo restano in euro. In Tasca l'importo resta in euro.
+- Migrazione `2026_12_02_110000_contests_display_unit`. Esegui in phpMyAdmin **dopo** l'SQL dei contest (le tabelle devono esistere), prima del deploy:
+  ```sql
+  ALTER TABLE contests ADD COLUMN display_unit VARCHAR(3) NOT NULL DEFAULT 'eur' AFTER tier_mode;
+
+  INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_02_110000_contests_display_unit', MAX(batch) + 1 FROM migrations;
+  ```
+
 ## 2026-11-24 — Elenco clienti (FAN): ricerca e caricamento più veloci
 - **Il problema**: ogni pagina dell'elenco faceva una query in più per ogni riga (10 su 25) solo per decidere se mostrare «Promuovi a incaricato», e la ricerca partiva a ogni tasto premuto.
 - **Adesso**: quel dato arriva nella stessa query dell'elenco (da 15 a 5 query a pagina) e la ricerca parte quando si preme Invio o si esce dal campo, come nell'elenco Incaricati. Il comportamento dell'azione «Promuovi» non cambia.

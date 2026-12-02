@@ -106,7 +106,7 @@ class ContestAwardResource extends Resource
             TextColumn::make('consultant.name')->label('Incaricato')->searchable(),
             TextColumn::make('tier_label')->label('Soglia raggiunta'),
             TextColumn::make('reached_value')->label('Risultato')->numeric(2)->alignEnd(),
-            TextColumn::make('amount')->label('Premio')->numeric(2)->suffix(' €')->alignEnd()->sortable(),
+            TextColumn::make('amount')->label('Premio')->formatStateUsing(fn ($state, ContestAward $r) => $r->contest?->money($state) ?? '€ '.number_format((float) $state, 2, ',', '.'))->alignEnd()->sortable(),
             TextColumn::make('status')->label('Stato')->badge()->formatStateUsing(fn ($state) => self::STATUS[$state] ?? $state)
                 ->color(fn ($state) => match ($state) {
                     ContestAward::PAID => 'success', ContestAward::CONFIRMED => 'info', ContestAward::CANCELLED => 'gray', default => 'warning',

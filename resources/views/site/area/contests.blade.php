@@ -9,6 +9,8 @@
     $running = collect($items)->where('state', 'running');
     $won = collect($items)->flatMap(fn ($i) => $i['awards'])->sum(fn ($a) => (float) $a->amount);
     $earning = $running->sum('earning');
+    $allKy = ! empty($items) && collect($items)->every(fn ($i) => $i['contest']->display_unit === 'ky');
+    $hm = fn ($v) => $allKy ? \App\Support\Money::ky($v).' KY' : '€ '.$eur((string) $v);
     $nextPrize = $running->pluck('next')->filter()->sortBy('amount')->first();
 @endphp
 
@@ -16,8 +18,8 @@
  <div class="ct-hero-t"><span class="ct-hero-ico" aria-hidden="true">🏆</span><div><h1>Contest</h1><p>Sfide a tempo con premi in euro. Raggiungi le soglie, ricevi il premio in Tasca.</p></div></div>
  <div class="ct-hero-k">
   <div><b>{{ $running->count() }}</b><span>in corso</span></div>
-  <div><b>€ {{ $eur((string) $earning) }}</b><span>in conquista</span></div>
-  <div><b>€ {{ $eur((string) $won) }}</b><span>maturati</span></div>
+  <div><b>{{ $hm($earning) }}</b><span>in conquista</span></div>
+  <div><b>{{ $hm($won) }}</b><span>maturati</span></div>
  </div>
 </section>
 
@@ -49,17 +51,17 @@
    </div>
   </header>
 
-  <div class="ctc-b {{ $n < 2 ? 'solo' : '' }}">
+  <div class="ctc-b">
    <div class="ctc-l">
    @if($it['state'] !== 'upcoming')
     <div class="ctc-now">
      <div class="ctc-big">@if($it['is_rank']){{ $reachedN }}<small> / {{ $n }}</small>@else{{ $fmt($it['value'], $it['money']) }}@endif</div>
      <div class="ctc-big-l">@if($it['is_rank'])qualifiche raggiunte @else{{ $unit }} finora @endif</div>
-     @if($it['next'] && $it['state'] === 'running')
+     @if($it['next'] && $it['state'] === 'running' && ! $it['is_rank'])
       <div class="ctc-msg {{ $close ? 'hot' : '' }}">
-       @if($it['is_rank'])🎯 Prossimo traguardo: <b>{{ $it['next']['label'] }}</b> · € {{ $eur($it['next']['amount']) }}
-       @elseif($close)🔥 Ci sei quasi! {{ $missing == 1 ? 'Manca solo' : 'Mancano solo' }} <b>{{ $fmt($missing, $it['money']) }}</b> per <b>{{ $it['next']['label'] }}</b> (€ {{ $eur($it['next']['amount']) }})
-       @else🎯 {{ $missing == 1 ? 'Manca' : 'Mancano' }} <b>{{ $fmt($missing, $it['money']) }}</b> per <b>{{ $it['next']['label'] }}</b> · € {{ $eur($it['next']['amount']) }}@endif
+       @if($it['is_rank'])🎯 Prossimo traguardo: <b>{{ $it['next']['label'] }}</b> · {{ $c->money($it['next']['amount']) }}
+       @elseif($close)🔥 Ci sei quasi! {{ $missing == 1 ? 'Manca solo' : 'Mancano solo' }} <b>{{ $fmt($missing, $it['money']) }}</b> per <b>{{ $it['next']['label'] }}</b> ({{ $c->money($it['next']['amount']) }})
+       @else🎯 {{ $missing == 1 ? 'Manca' : 'Mancano' }} <b>{{ $fmt($missing, $it['money']) }}</b> per <b>{{ $it['next']['label'] }}</b> · {{ $c->money($it['next']['amount']) }}@endif
       </div>
      @elseif(! $it['next'])
       <div class="ctc-msg win">🎉 Tutte le soglie raggiunte: complimenti!</div>
@@ -70,7 +72,7 @@
      <div class="ctc-fill" style="--w:{{ $it['pct'] }}%"><span class="ctc-pin">{{ $it['pct'] }}%</span></div>
      @foreach($it['tiers'] as $i => $t)
       @php($pos = $it['is_rank'] ? (($i + 1) / $n) * 100 : min(100, $t['target'] / $topT * 100))
-      <span class="ctc-mk {{ $t['reached'] ? 'on' : '' }}" style="left:{{ $pos }}%" data-l="{{ $it['is_rank'] ? $t['label'] : $fmt($t['target'], $it['money']) }}" title="{{ $t['label'] }} · € {{ $eur($t['amount']) }}">{{ $t['reached'] ? '✓' : '' }}</span>
+      <span class="ctc-mk {{ $t['reached'] ? 'on' : '' }}" style="left:{{ $pos }}%" data-l="{{ $it['is_rank'] ? $t['label'] : $fmt($t['target'], $it['money']) }}" title="{{ $t['label'] }} · {{ $c->money($t['amount']) }}">{{ $t['reached'] ? '✓' : '' }}</span>
      @endforeach
     </div>
    @endif
@@ -83,21 +85,21 @@
      <div class="ctc-t {{ $t['reached'] ? 'done' : ($isNext ? 'next' : '') }}">
       <span class="ctc-medal" aria-hidden="true">{{ $t['reached'] ? '🏆' : ($isNext ? '🎯' : '🔒') }}</span>
       <div class="ctc-t-n">{{ $t['label'] }}</div>
-      <div class="ctc-t-p">€ {{ $eur($t['amount']) }}</div>
+      <div class="ctc-t-p">{{ $c->money($t['amount']) }}</div>
       <div class="ctc-t-s">{{ $t['reached'] ? 'Conquistato' : ($isNext ? 'Prossimo' : 'Da sbloccare') }}</div>
      </div>
     @endforeach
    </div>
    </div>
 
-   <p class="ctc-rule">{{ $c->tier_mode === 'cumulative' ? 'I premi delle soglie raggiunte si sommano.' : 'Si paga la soglia più alta raggiunta.' }}@if($it['earning'] > 0 && $it['state'] !== 'upcoming') Finora ti spettano <b>€ {{ $eur($it['earning']) }}</b>.@endif @if($c->goal_type === 'new_customers' && $c->min_order) Conta il primo ordine da almeno € {{ $eur($c->min_order) }} (IVA inclusa).@endif Dal {{ \App\Support\Ui::date($c->starts_at) }} al {{ \App\Support\Ui::date($c->ends_at) }}.</p>
+   <p class="ctc-rule">{{ $c->tier_mode === 'cumulative' ? 'I premi delle soglie raggiunte si sommano.' : 'Si paga la soglia più alta raggiunta.' }}@if($it['earning'] > 0 && $it['state'] !== 'upcoming') Finora ti spettano <b>{{ $c->money($it['earning']) }}</b>.@endif @if($c->goal_type === 'new_customers' && $c->min_order) Conta il primo ordine da almeno € {{ $eur($c->min_order) }} (IVA inclusa).@endif Dal {{ \App\Support\Ui::date($c->starts_at) }} al {{ \App\Support\Ui::date($c->ends_at) }}.</p>
 
    @if($it['awards']->isNotEmpty())
     <div class="ctc-aw">
      <h3>I tuoi premi</h3>
      @foreach($it['awards'] as $a)
       @php([$lbl, $cls] = $awardState[$a->status] ?? [$a->status, ''])
-      <div><span>🎁 «{{ $a->tier_label }}» · <b>€ {{ $eur($a->amount) }}</b></span><span class="st st-{{ $cls }}">{{ $lbl }}</span></div>
+      <div><span>🎁 «{{ $a->tier_label }}» · <b>{{ $c->money($a->amount) }}</b></span><span class="st st-{{ $cls }}">{{ $lbl }}</span></div>
      @endforeach
     </div>
    @endif
@@ -133,7 +135,6 @@
 .ctc-mk.on{background:var(--ok);border-color:var(--ok)}
 .ctc-mk::after{content:attr(data-l);position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .ctc-mk:last-of-type::after{transform:translateX(-80%)}
-.ctc-b.solo{grid-template-columns:minmax(0,1fr)}
 .ctc-tiers{display:grid;gap:6px}
 .ctc-t{display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-areas:"m n p" "m s p";align-items:center;column-gap:10px;padding:7px 12px;border:2px dashed #d9cdc3;border-radius:12px;background:#fcfaf8;color:#8b8279}
 .ctc-medal{grid-area:m;font-size:24px;line-height:1;filter:grayscale(1);opacity:.6;text-align:center}

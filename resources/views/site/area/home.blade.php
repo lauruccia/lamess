@@ -25,7 +25,7 @@
  <a class="ct-banner" href="/area/contest">
   <span class="ct-b-ico" aria-hidden="true">🏆</span>
   <span class="ct-b-txt"><small>Contest in corso{{ $ctb['count'] > 1 ? ' · '.$ctb['count'].' attivi' : '' }}</small><strong>{{ $ci['contest']->name }}</strong>
-   <span>@if($ci['next'])Prossimo premio € {{ $eur($ci['next']['amount']) }} · {{ $ci['days_left'] <= 1 ? 'ultimo giorno' : 'ancora '.$ci['days_left'].' giorni' }}@else Hai raggiunto tutte le soglie!@endif</span></span>
+   <span>@if($ci['next'])Prossimo premio {{ $ci['contest']->money($ci['next']['amount']) }} · {{ $ci['days_left'] <= 1 ? 'ultimo giorno' : 'ancora '.$ci['days_left'].' giorni' }}@else Hai raggiunto tutte le soglie!@endif</span></span>
   <span class="ct-b-bar" role="img" aria-label="Avanzamento {{ $ci['pct'] }}%"><i style="width:{{ $ci['pct'] }}%"></i></span>
   <span class="ct-b-go">Vai al contest →</span>
  </a>

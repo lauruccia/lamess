@@ -237,4 +237,15 @@ final class ContestTest extends TestCase
 
         $this->actingAs($u)->get('/area')->assertOk()->assertSee('Contest in corso')->assertSee('Sfida di dicembre');
     }
+
+    public function test_prizes_can_be_shown_in_kmoney_instead_of_euro(): void
+    {
+        $this->sale($this->c);
+        $this->contest(Contest::NEW_CUSTOMERS, [['threshold' => 3, 'amount' => 30], ['threshold' => 5, 'amount' => 1250]], ['display_unit' => 'ky']);
+        $this->c->forceFill(['user_id' => ($u = User::factory()->create())->id])->save();
+
+        $this->actingAs($u)->get('/area/contest')->assertOk()->assertSee('1.250 KY', false)->assertSee('30 KY', false)->assertDontSee('€ 30,00', false);
+        $this->assertSame('€ 30,00', Contest::make(['display_unit' => 'eur'])->money(30));
+        $this->assertSame('30 KY', Contest::make(['display_unit' => 'ky'])->money(30));
+    }
 }

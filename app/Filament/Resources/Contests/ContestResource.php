@@ -85,6 +85,7 @@ class ContestResource extends Resource
                     ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::REVENUE ? ($state ?: 'direct') : 'direct'),
                 TextInput::make('min_order')->label('Primo ordine minimo €')->numeric()->minValue(0)->visible(fn (Get $get) => $get('goal_type') === Contest::NEW_CUSTOMERS)
                     ->placeholder('nessun minimo')->helperText('IVA inclusa. Cliente nuovo = primo ordine pagato nel periodo.')->dehydratedWhenHidden(),
+                Select::make('display_unit')->label('Mostra i premi in')->options(Contest::UNITS)->default('eur')->required()->live()->helperText('1 KY = 1 €. Cambia solo come compaiono.'),
                 Toggle::make('active')->label('Attivo')->default(false)->inline(false)->helperText('Spento: non calcola premi.'),
                 Textarea::make('description')->label('Testo che vedono gli incaricati')->rows(2)->maxLength(1000)->columnSpanFull()->placeholder('Una riga che spiega il contest (facoltativo)'),
             ]),
@@ -95,7 +96,7 @@ class ContestResource extends Resource
                     })->numeric()->minValue(1)->required(fn (Get $get) => $get('../../goal_type') !== Contest::RANK)->visible(fn (Get $get) => $get('../../goal_type') !== Contest::RANK),
                     Select::make('rank')->label('Qualifica')->options(fn () => collect(RankPalette::forPlan())->mapWithKeys(fn ($r) => [$r['code'] => $r['name']])->all())
                         ->required(fn (Get $get) => $get('../../goal_type') === Contest::RANK)->visible(fn (Get $get) => $get('../../goal_type') === Contest::RANK),
-                    TextInput::make('amount')->label('Premio €')->numeric()->minValue(0.01)->required(),
+                    TextInput::make('amount')->label('Premio')->suffix(fn (Get $get) => $get('../../display_unit') === 'ky' ? 'KY' : '€')->numeric()->minValue(0.01)->required(),
                     TextInput::make('label')->label('Nome della soglia')->maxLength(80)->placeholder('facoltativo'),
                 ]),
                 Textarea::make('notes')->label('Note interne')->rows(1)->maxLength(1000)->placeholder('Solo per te (facoltativo)'),
@@ -109,7 +110,7 @@ class ContestResource extends Resource
 
         return $table->defaultSort('starts_at', 'desc')->striped()->columns([
             TextColumn::make('name')->label('Contest')->searchable()->description(fn (Contest $r) => $r->goalLabel()),
-            TextColumn::make('tiers')->label('Soglie')->state(fn (Contest $r) => collect($r->tierList())->map(fn ($t) => $t['label'].' → € '.number_format((float) $t['amount'], 2, ',', '.'))->implode(' · '))->wrap(),
+            TextColumn::make('tiers')->label('Soglie')->state(fn (Contest $r) => collect($r->tierList())->map(fn ($t) => $t['label'].' → '.$r->money($t['amount']))->implode(' · '))->wrap(),
             TextColumn::make('status')->label('Stato')->badge()->state(fn (Contest $r) => $r->statusLabel())
                 ->color(fn (string $state) => match ($state) {
                     'In corso' => 'success', 'Programmato' => 'info', 'Terminato' => 'warning', default => 'gray',

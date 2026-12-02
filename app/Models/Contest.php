@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Career\RankPalette;
+use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,6 +32,9 @@ class Contest extends Model
     /** @var array<string, string> */
     public const SCOPES = ['direct' => 'Solo i suoi clienti e i suoi acquisti', 'team' => 'Tutta la sua rete (lui e chi sta sotto)'];
 
+    /** @var array<string, string> */
+    public const UNITS = ['eur' => 'Euro (€)', 'ky' => 'KMoney (KY)'];
+
     public const HIGHEST = 'highest';
 
     public const CUMULATIVE = 'cumulative';
@@ -51,6 +55,12 @@ class Contest extends Model
     public function awards(): HasMany
     {
         return $this->hasMany(ContestAward::class);
+    }
+
+    /** Importo di un premio come lo vede l'utente: «€ 150,00» oppure «150 KY» (1 KY = 1 €). */
+    public function money(mixed $v): string
+    {
+        return $this->display_unit === 'ky' ? Money::ky($v).' KY' : '€ '.Money::eur($v);
     }
 
     public function goalLabel(): string

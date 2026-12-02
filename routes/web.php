@@ -172,6 +172,7 @@ Route::middleware(['auth', 'feature'])->prefix('area')->group(function () {
     Route::post('/pagina/richiesta', [PersonalPageController::class, 'requestActivation'])->middleware('throttle:10,1');
     Route::post('/pagina/paga', [PersonalPageController::class, 'pay'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::get('/pagina/pagamento', [PersonalPageController::class, 'payReturn'])->middleware('throttle:30,1');
+    Route::get('/contest', [\App\Http\Controllers\AreaContestController::class, 'index']);
     Route::get('/wallet', [WalletController::class, 'wallet']);
     Route::post('/wallet/prelievo', [WalletController::class, 'withdraw'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::post('/wallet/prelievo/{withdrawal}/documento', [WalletController::class, 'addDocument'])->middleware('impersonation.safe')->middleware('throttle:10,1');

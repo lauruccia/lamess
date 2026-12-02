@@ -66,34 +66,39 @@ class ContestResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
-            Section::make('Che contest è')->columns(2)->schema([
-                TextInput::make('name')->label('Nome')->required()->maxLength(120)->placeholder('Es. Fast Start dicembre, Corsa al fatturato…')->columnSpanFull(),
-                Textarea::make('description')->label('Descrizione per gli incaricati')->rows(2)->maxLength(1000)->columnSpanFull(),
-                Select::make('goal_type')->label('Obiettivo')->options(Contest::GOALS)->required()->live()->default(Contest::NEW_CUSTOMERS),
-                Select::make('tier_mode')->label('Come si pagano le soglie')->options(Contest::TIER_MODES)->required()->default(Contest::HIGHEST)
-                    ->helperText('«Solo la più alta»: chi arriva a 10 clienti prende il premio dei 10, non anche quello dei 5.'),
-                Select::make('scope')->label('Cosa conta')->options(Contest::SCOPES)->default('direct')->visible(fn (Get $get) => $get('goal_type') === Contest::REVENUE)
-                    ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::REVENUE ? ($state ?: 'direct') : 'direct'),
-                TextInput::make('min_order')->label('Primo ordine minimo (IVA inclusa) €')->numeric()->minValue(0)->visible(fn (Get $get) => $get('goal_type') === Contest::NEW_CUSTOMERS)
-                    ->helperText('Un cliente è nuovo se il suo primo ordine pagato cade nel periodo. Vuoto: conta qualsiasi importo.')->dehydratedWhenHidden(),
-            ]),
-            Section::make('Premi')->description('Una soglia o più soglie. Il premio è in euro e, una volta confermato, va in Tasca come i compensi.')->schema([
-                Repeater::make('tiers')->hiddenLabel()->required()->minItems(1)->addActionLabel('Aggiungi soglia')->defaultItems(1)->columns(3)->schema([
-                    TextInput::make('threshold')->label(fn (Get $get) => match ($get('../../goal_type')) {
-                        Contest::NEW_CUSTOMERS => 'Quanti nuovi clienti', Contest::REVENUE => 'Fatturato da raggiungere (€, IVA esclusa)', Contest::NEW_TEAM => 'Quanti nuovi incaricati', default => 'Soglia',
-                    })->numeric()->minValue(1)->required(fn (Get $get) => $get('../../goal_type') !== Contest::RANK)->visible(fn (Get $get) => $get('../../goal_type') !== Contest::RANK),
-                    Select::make('rank')->label('Qualifica da raggiungere')->options(fn () => collect(RankPalette::forPlan())->mapWithKeys(fn ($r) => [$r['code'] => $r['name']])->all())
-                        ->required(fn (Get $get) => $get('../../goal_type') === Contest::RANK)->visible(fn (Get $get) => $get('../../goal_type') === Contest::RANK),
-                    TextInput::make('amount')->label('Premio €')->numeric()->minValue(0.01)->required(),
-                    TextInput::make('label')->label('Etichetta (facoltativa)')->maxLength(80),
-                ]),
-            ]),
-            Section::make('Quando')->columns(2)->schema([
+        $goal = static fn (Get $get): string => (string) ($get('goal_type') ?: Contest::NEW_CUSTOMERS);
+        $hint = static fn (Get $get): string => match ($get('goal_type') ?: Contest::NEW_CUSTOMERS) {
+            Contest::NEW_CUSTOMERS => 'Esempio: 5 clienti nuovi → 50 €, 10 clienti nuovi → 150 €.',
+            Contest::REVENUE => 'Esempio: 1.000 € di fatturato → 40 €, 3.000 € → 150 €. Si conta l\'imponibile, IVA esclusa.',
+            Contest::NEW_TEAM => 'Esempio: 2 nuovi incaricati → 60 €, 5 → 200 €.',
+            default => 'Scegli la qualifica e il premio: chi la raggiunge nel periodo lo riceve.',
+        };
+
+        return $schema->columns(1)->components([
+            Section::make('Contest')->compact()->columns(4)->schema([
+                TextInput::make('name')->label('Nome')->required()->maxLength(120)->placeholder('Es. Fast Start dicembre')->columnSpan(2),
+                Select::make('goal_type')->label('Cosa si premia')->options(Contest::GOALS)->required()->live()->default(Contest::NEW_CUSTOMERS),
+                Select::make('tier_mode')->label('Se ci sono più soglie')->options(Contest::TIER_MODES)->required()->default(Contest::HIGHEST),
                 DateTimePicker::make('starts_at')->label('Inizia il')->seconds(false)->timezone('Europe/Rome')->required(),
                 DateTimePicker::make('ends_at')->label('Finisce il')->seconds(false)->timezone('Europe/Rome')->required()->after('starts_at'),
-                Toggle::make('active')->label('Attivo')->default(false)->helperText('Spento: nessun premio viene calcolato. I premi già maturati restano.'),
-                Textarea::make('notes')->label('Note interne')->rows(2)->maxLength(1000),
+                Select::make('scope')->label('Cosa conta')->options(Contest::SCOPES)->default('direct')->visible(fn (Get $get) => $get('goal_type') === Contest::REVENUE)
+                    ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::REVENUE ? ($state ?: 'direct') : 'direct'),
+                TextInput::make('min_order')->label('Primo ordine minimo €')->numeric()->minValue(0)->visible(fn (Get $get) => $get('goal_type') === Contest::NEW_CUSTOMERS)
+                    ->placeholder('nessun minimo')->helperText('IVA inclusa. Cliente nuovo = primo ordine pagato nel periodo.')->dehydratedWhenHidden(),
+                Toggle::make('active')->label('Attivo')->default(false)->inline(false)->helperText('Spento: non calcola premi.'),
+                Textarea::make('description')->label('Testo che vedono gli incaricati')->rows(2)->maxLength(1000)->columnSpanFull()->placeholder('Una riga che spiega il contest (facoltativo)'),
+            ]),
+            Section::make('Soglie e premi')->compact()->description($hint)->schema([
+                Repeater::make('tiers')->hiddenLabel()->required()->minItems(1)->addActionLabel('+ Aggiungi soglia')->defaultItems(1)->columns(3)->compact()->schema([
+                    TextInput::make('threshold')->label(fn (Get $get) => match ($get('../../goal_type')) {
+                        Contest::NEW_CUSTOMERS => 'Nuovi clienti', Contest::REVENUE => 'Fatturato €', Contest::NEW_TEAM => 'Nuovi incaricati', default => 'Soglia',
+                    })->numeric()->minValue(1)->required(fn (Get $get) => $get('../../goal_type') !== Contest::RANK)->visible(fn (Get $get) => $get('../../goal_type') !== Contest::RANK),
+                    Select::make('rank')->label('Qualifica')->options(fn () => collect(RankPalette::forPlan())->mapWithKeys(fn ($r) => [$r['code'] => $r['name']])->all())
+                        ->required(fn (Get $get) => $get('../../goal_type') === Contest::RANK)->visible(fn (Get $get) => $get('../../goal_type') === Contest::RANK),
+                    TextInput::make('amount')->label('Premio €')->numeric()->minValue(0.01)->required(),
+                    TextInput::make('label')->label('Nome della soglia')->maxLength(80)->placeholder('facoltativo'),
+                ]),
+                Textarea::make('notes')->label('Note interne')->rows(1)->maxLength(1000)->placeholder('Solo per te (facoltativo)'),
             ]),
         ]);
     }

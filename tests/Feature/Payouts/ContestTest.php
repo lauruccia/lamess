@@ -8,6 +8,7 @@ use App\Domain\Access\Roles;
 use App\Domain\Contests\ContestService;
 use App\Domain\Orders\OrderService;
 use App\Domain\Wallet\WalletService;
+use App\Filament\Resources\Contests\Pages\CreateContest;
 use App\Filament\Resources\Contests\Pages\ListContests;
 use App\Models\Consultant;
 use App\Models\Contest;
@@ -196,5 +197,35 @@ final class ContestTest extends TestCase
         $this->contest(Contest::NEW_CUSTOMERS, [['threshold' => 1, 'amount' => 20]]);
 
         Livewire::test(ListContests::class)->assertSuccessful()->assertSee('Test');
+    }
+
+    public function test_admin_creates_a_contest_from_the_form(): void
+    {
+        $this->actingAs(User::factory()->role(Roles::SUPER_ADMIN)->create());
+
+        Livewire::test(CreateContest::class)->assertSuccessful()->fillForm([
+            'name' => 'Fast Start', 'goal_type' => Contest::NEW_CUSTOMERS, 'tier_mode' => 'highest', 'active' => true,
+            'starts_at' => now()->toDateTimeString(), 'ends_at' => now()->addDays(20)->toDateTimeString(),
+            'tiers' => [['threshold' => 3, 'amount' => 30], ['threshold' => 6, 'amount' => 90]],
+        ])->call('create')->assertHasNoFormErrors();
+
+        $c = Contest::firstOrFail();
+        $this->assertSame('Fast Start', $c->name);
+        $this->assertCount(2, $c->tierList());
+    }
+
+    public function test_consultant_sees_progress_and_what_is_missing(): void
+    {
+        $this->sale($this->c);
+        $this->sale($this->c);
+        $this->contest(Contest::NEW_CUSTOMERS, [['threshold' => 3, 'amount' => 30], ['threshold' => 6, 'amount' => 90]], ['name' => 'Corsa clienti']);
+        $this->c->forceFill(['user_id' => ($u = User::factory()->create())->id])->save();
+
+        $this->actingAs($u)->get('/area/contest')->assertOk()->assertSee('Corsa clienti')->assertSee('2')->assertSee('manca')->assertSee('30,00');
+    }
+
+    public function test_a_customer_without_consultant_role_cannot_open_the_contest_page(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/area/contest')->assertNotFound();
     }
 }

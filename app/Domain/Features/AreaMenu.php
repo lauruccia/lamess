@@ -21,6 +21,7 @@ final class AreaMenu
         'statini' => 'area.menu.statini',
         'statini-bonus' => 'area.menu.statini',
         'wallet' => 'area.menu.wallet',
+        'contest' => 'area.menu.contest',
         'ricevute' => 'area.menu.ricevute',
         'ordini' => 'area.menu.ordini',
         'abbonamenti' => 'area.menu.abbonamenti',

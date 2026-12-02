@@ -47,6 +47,7 @@ final class FeatureRegistry
             'area.menu.compensi' => ['type' => 'view', 'group' => 'Area incaricato e sito', 'label' => 'Area: «Dettaglio compensi»', 'bypass' => false],
             'area.menu.statini' => ['type' => 'view', 'group' => 'Area incaricato e sito', 'label' => 'Area: «Statini» (e statini bonus)', 'bypass' => false],
             'area.menu.wallet' => ['type' => 'view', 'group' => 'Area incaricato e sito', 'label' => 'Area: «Tasca»', 'help' => 'Resta spenta anche se i prelievi sono disattivati dalle impostazioni.', 'bypass' => false],
+            'area.menu.contest' => ['type' => 'view', 'group' => 'Area incaricato e sito', 'label' => 'Area: «Contest»', 'help' => 'Avanzamento nei contest e bonus temporanei. Compare solo se c\'è un contest in corso o un premio maturato.', 'bypass' => false],
             'area.menu.ricevute' => ['type' => 'view', 'group' => 'Area incaricato e sito', 'label' => 'Area: «Ricevute»', 'bypass' => false],
             'area.menu.ordini' => ['type' => 'view', 'group' => 'Area incaricato e sito', 'label' => 'Area: «Ordini»', 'bypass' => false],
             'area.menu.abbonamenti' => ['type' => 'view', 'group' => 'Area incaricato e sito', 'label' => 'Area: «Abbonamenti»', 'bypass' => false],

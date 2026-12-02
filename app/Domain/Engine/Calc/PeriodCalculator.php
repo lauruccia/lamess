@@ -146,7 +146,10 @@ final class PeriodCalculator
             $eff[(string) $id] = $career->effectiveSeq($node, $period);
             $protected[(string) $id] = ($node->previousRank !== null && $plan->kosmos?->ranksProtectedIn($period->end())) || $node->rankHeldIn($period->end());
         }
+        $byRequirements = $eff;
         if ($plan->kosmos !== null && $plan->policies->is('kosmos_rank_maintenance', 'requirements')) {
+            // qualifica per requisiti veri del mese (senza la protezione di «mantieni qualifica» né del periodo di grazia): serve ai contest
+            $byRequirements = RankMaintenance::apply($plan, $tree, $eff, $clients, [], $career->rankHelps);
             $eff = RankMaintenance::apply($plan, $tree, $eff, $clients, $protected, $career->rankHelps);
         }
         foreach ($tree->nodes as $id => $node) {
@@ -166,6 +169,7 @@ final class PeriodCalculator
             $st->activeReason = $reason;
             $st->firstActivityPeriod = $first;
             $st->effectiveRank = $plan->bySeq($eff[$id])->code;
+            $st->requirementsRank = $plan->bySeq($byRequirements[$id] ?? 0)->code;
             $st->achievedRank = $plan->bySeq($career->highest[$id])->code;
             $st->personalPrClosing = $career->personal[$id];
             $st->groupPrClosing = $career->group[$id];

@@ -315,7 +315,7 @@ final class PeriodService
                 'group_pv' => (string) $s->groupPv, 'activity_points' => (string) $s->activityPoints,
                 'pr_opening' => (string) $s->personalPrOpening, 'pr_closing' => (string) $s->personalPrClosing,
                 'group_pr_closing' => (string) $s->groupPrClosing, 'is_active' => $s->active, 'active_reason' => $s->activeReason,
-                'first_activity_period' => $s->firstActivityPeriod, 'achieved_rank' => $s->achievedRank, 'effective_rank' => $s->effectiveRank,
+                'first_activity_period' => $s->firstActivityPeriod, 'achieved_rank' => $s->achievedRank, 'effective_rank' => $s->effectiveRank, 'requirements_rank' => $s->requirementsRank ?: null,
                 'indirect_status' => $s->indirectStatus, 'matching_status' => $s->matchingStatus,
                 'next_rank' => json_encode($s->nextRank, JSON_UNESCAPED_UNICODE), 'lines_pr' => json_encode($s->linesPr),
             ];

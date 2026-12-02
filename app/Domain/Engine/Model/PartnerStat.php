@@ -36,6 +36,9 @@ final class PartnerStat
 
     public string $effectiveRank = '';
 
+    /** Qualifica che l'incaricato ha per i requisiti veri del mese, anche se la tiene protetta (importata o «mantieni qualifica»). */
+    public string $requirementsRank = '';
+
     public string $indirectStatus = '';
 
     public string $matchingStatus = '';

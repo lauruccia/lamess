@@ -273,7 +273,9 @@ final class ContestTest extends TestCase
     private function history(Consultant $c, array $ranks): void
     {
         $plan = CompPlanVersion::inForce();
-        foreach ($ranks as $code => [$achieved, $effective]) {
+        foreach ($ranks as $code => $r) {
+            [$achieved, $effective] = $r;
+            $requirements = $r[2] ?? null;
             $p = DB::table('periods')->where('code', $code)->first()
                 ?? (object) ['id' => DB::table('periods')->insertGetId([
                     'code' => $code, 'starts_at' => $code.'-01 00:00:00', 'ends_at' => CarbonImmutable::parse($code.'-01')->addMonth()->toDateTimeString(),
@@ -288,7 +290,7 @@ final class ContestTest extends TestCase
             DB::table('consultant_period_stats')->insert([
                 'run_id' => $run, 'period_id' => $p->id, 'consultant_id' => $c->id, 'personal_pvf' => 0, 'personal_pvc' => 0, 'personal_cv' => 0, 'group_pv' => 0,
                 'activity_points' => 0, 'pr_opening' => 0, 'pr_closing' => 0, 'group_pr_closing' => 0, 'is_active' => 1,
-                'achieved_rank' => $achieved, 'effective_rank' => $effective, 'next_rank' => '[]', 'lines_pr' => '[]',
+                'achieved_rank' => $achieved, 'effective_rank' => $effective, 'requirements_rank' => $requirements, 'next_rank' => '[]', 'lines_pr' => '[]',
             ]);
         }
     }
@@ -409,5 +411,44 @@ final class ContestTest extends TestCase
 
         $this->assertSame(['matured' => 0, 'lost' => 1], app(ContestService::class)->matureProvisional());
         $this->assertSame(ContestAward::CANCELLED, $award->refresh()->status);
+    }
+
+    public function test_earned_mode_rewards_real_requirements_even_when_the_rank_is_only_on_paper(): void
+    {
+        config(['lamess.mail_enabled' => false]);
+        $codes = array_column(RankPalette::forPlan(), 'code');
+        [$base, $pearl, $ruby] = [$codes[0], $codes[1], $codes[4]];
+        // c: importata Ruby sulla carta, a novembre senza requisiti, a dicembre raggiunge i requisiti di Pearl
+        $this->history($this->c, ['2026-11' => [$ruby, $ruby, $base], '2026-12' => [$ruby, $ruby, $pearl]]);
+        // d: aveva già i requisiti di Pearl prima del contest: non è «nuova»
+        $this->history($this->d, ['2026-11' => [$pearl, $pearl, $pearl], '2026-12' => [$pearl, $pearl, $pearl]]);
+        $contest = $this->contest(Contest::RANK, [['rank' => $pearl, 'amount' => 150]], [
+            'rank_mode' => 'earned', 'payout_after_months' => 3, 'starts_at' => '2026-12-02 00:00:00', 'ends_at' => '2026-12-31 23:59:00',
+        ]);
+
+        app(ContestService::class)->calculate($contest, true);
+        $award = ContestAward::firstOrFail();
+        $this->assertSame($this->c->id, $award->consultant_id);
+        $this->assertSame(ContestAward::PROVISIONAL, $award->status);
+        $this->assertSame('2027-04-01', $award->matures_at->toDateString(), 'consegnabile dopo gennaio, febbraio e marzo');
+
+        $this->history($this->c, ['2027-01' => [$ruby, $ruby, $pearl], '2027-02' => [$ruby, $ruby, $pearl]]);
+        $this->assertSame(['matured' => 0, 'lost' => 0], app(ContestService::class)->matureProvisional());
+        $this->history($this->c, ['2027-03' => [$ruby, $ruby, $pearl]]);
+        $this->assertSame(['matured' => 1, 'lost' => 0], app(ContestService::class)->matureProvisional());
+        $this->assertSame(ContestAward::CALCULATED, $award->refresh()->status);
+    }
+
+    public function test_earned_award_lapses_if_the_requirements_are_lost_even_with_the_paper_rank(): void
+    {
+        $codes = array_column(RankPalette::forPlan(), 'code');
+        [$base, $pearl, $ruby] = [$codes[0], $codes[1], $codes[4]];
+        $this->history($this->c, ['2026-11' => [$ruby, $ruby, $base], '2026-12' => [$ruby, $ruby, $pearl], '2027-01' => [$ruby, $ruby, $pearl], '2027-02' => [$ruby, $ruby, $base]]);
+        $contest = $this->contest(Contest::RANK, [['rank' => $pearl, 'amount' => 150]], [
+            'rank_mode' => 'earned', 'payout_after_months' => 3, 'starts_at' => '2026-12-02 00:00:00', 'ends_at' => '2026-12-31 23:59:00',
+        ]);
+        app(ContestService::class)->calculate($contest, true);
+
+        $this->assertSame(['matured' => 0, 'lost' => 1], app(ContestService::class)->matureProvisional());
     }
 }

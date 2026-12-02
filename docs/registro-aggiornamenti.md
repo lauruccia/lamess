@@ -57,6 +57,17 @@
   ```
 - Senza le tabelle le due nuove voci di menu danno errore: eseguire l'SQL prima del deploy.
 
+## 2026-12-02 — Contest qualifica: «raggiungono i requisiti» (anche con qualifica importata)
+- Nuova modalità **Raggiungono i requisiti della qualifica**: conta la qualifica che l'incaricato ha per i requisiti veri del mese (es. 3 clienti per Pearl), non quella tenuta sulla carta dall'importazione o da «mantieni qualifica». Un importato Ruby che arriva ai requisiti di Pearl prende il premio Pearl; chi li aveva già prima dell'inizio del contest no. Il premio nasce provvisorio e matura dopo N mesi chiusi in cui i requisiti restano rispettati (il mese in cui li raggiunge non conta come primo dei N).
+- Il motore di calcolo ora salva, per ogni incaricato e mese, anche la **qualifica per requisiti** (`requirements_rank`). Si valorizza al prossimo ricalcolo del mese (notturno o chiusura): i mesi già calcolati ne sono privi e un premio che li incrocia aspetta, non decade. Il premio nasce dopo il ricalcolo notturno, non nell'istante dell'ordine.
+- Migrazione `2026_12_02_140000_stats_requirements_rank`. Esegui in phpMyAdmin prima del deploy:
+  ```sql
+  ALTER TABLE consultant_period_stats ADD COLUMN requirements_rank VARCHAR(40) NULL AFTER effective_rank;
+
+  INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_02_140000_stats_requirements_rank', MAX(batch) + 1 FROM migrations;
+  ```
+
 ## 2026-12-02 — Contest qualifica: premio provvisorio, pagabile dopo N mesi
 - Nel contest «qualifica» (modalità *nuove qualifiche*) c'è **Pagabile dopo (mesi)**, es. 3 per «se mantenuta o incrementata per almeno 3 mesi consecutivi». Il premio nasce **subito**, ma **provvisorio**: gli admin ricevono l'avviso, l'incaricato lo vede come «Provvisorio · dal gg/mm/aaaa», e non si può confermare.
 - Dopo N mesi chiusi dal giorno in cui la qualifica è in vigore, se in ognuno la qualifica era la stessa o più alta, diventa **da confermare** (nuova email agli admin) e l'admin lo conferma come gli altri. Se in uno di quei mesi la qualifica era più bassa, il premio decade da solo. Il controllo è orario e parte anche a ogni evento; un contest spento lascia i provvisori in attesa.

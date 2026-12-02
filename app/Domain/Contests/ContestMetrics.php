@@ -11,6 +11,7 @@ use App\Models\Contest;
 use App\Models\Order;
 use App\Models\RankAchievement;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -116,6 +117,9 @@ final class ContestMetrics
         if ($c->rank_mode === 'hold') {
             return $this->holdRanks($c);
         }
+        if ($c->rank_mode === 'earned') {
+            return $this->earnedRanks($c);
+        }
 
         $out = [];
         $q = RankAchievement::whereBetween('achieved_at', [$c->starts_at->toDateTimeString(), $c->ends_at->toDateTimeString()]);
@@ -181,10 +185,64 @@ final class ContestMetrics
     }
 
     /**
+     * «Raggiungono i requisiti»: conta la qualifica che l'incaricato ha per i requisiti veri del mese (clienti, struttura…),
+     * non quella tenuta sulla carta dall'importazione o da «mantieni qualifica». Vale il primo mese del contest in cui li raggiunge,
+     * purché non li avesse già prima dell'inizio.
+     */
+    private function earnedRanks(Contest $c): array
+    {
+        $order = array_flip(array_map(fn (array $r) => strtoupper($r['code']), RankPalette::forPlan()));
+        $wanted = array_values(array_unique(array_filter(array_map(fn (array $t) => $t['rank'], $c->tierList()))));
+        if ($wanted === []) {
+            return [];
+        }
+        $from = $c->starts_at->toDateTimeString();
+        $to = $c->ends_at->toDateTimeString();
+        $periods = DB::table('periods')->where('starts_at', '<=', $to)->where('ends_at', '>', $from)->orderBy('starts_at')->get(['id', 'starts_at']);
+        $before = DB::table('periods')->where('ends_at', '<=', $from)->orderByDesc('starts_at')->first(['id']);
+        $ids = $periods->pluck('id')->when($before, fn ($x) => $x->push($before->id))->all();
+        if ($ids === []) {
+            return [];
+        }
+        $rows = DB::table('consultant_period_stats as s')->join('periods as p', 'p.id', '=', 's.period_id')
+            ->whereIn('s.period_id', $ids)->whereNotNull('s.requirements_rank')
+            ->whereRaw('s.run_id = coalesce(p.official_run_id, (select max(r.id) from calculation_runs r where r.period_id = p.id and r.status = ?))', ['completed'])
+            ->get(['s.consultant_id', 's.period_id', 's.requirements_rank']);
+        $idx = fn (?string $code) => $order[strtoupper((string) $code)] ?? -1;
+        $already = RankAchievement::where('source', 'calculated')->where('achieved_at', '<', $from)->whereIn('rank_code', $wanted)->get(['consultant_id', 'rank_code'])
+            ->map(fn ($a) => $a->consultant_id.'|'.strtoupper($a->rank_code))->flip();
+
+        $out = [];
+        foreach ($rows->groupBy('consultant_id') as $cid => $list) {
+            $byPeriod = $list->keyBy('period_id');
+            foreach ($wanted as $code) {
+                $need = $idx($code);
+                if ($need < 0 || isset($already[$cid.'|'.strtoupper($code)]) || ($before && isset($byPeriod[$before->id]) && $idx($byPeriod[$before->id]->requirements_rank) >= $need)) {
+                    continue;
+                }
+                foreach ($periods as $p) {
+                    if (isset($byPeriod[$p->id]) && $idx($byPeriod[$p->id]->requirements_rank) >= $need) {
+                        $start = CarbonImmutable::parse($p->starts_at)->startOfMonth();
+                        $out[(int) $cid]['ranks'][] = strtoupper($code);
+                        $out[(int) $cid]['since'][strtoupper($code)] = $start->addMonth()->toDateString();
+                        $out[(int) $cid]['anchor'][strtoupper($code)] = $start->toDateString();
+                        break;
+                    }
+                }
+            }
+            if (isset($out[(int) $cid])) {
+                $out[(int) $cid]['value'] = (string) count($out[(int) $cid]['ranks']);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * Qualifica mantenuta (o incrementata) dopo averla ottenuta: guarda i primi N mesi chiusi dal giorno in cui è in vigore.
      * «ok» se tutti e N rispettano il rango, «pending» se mancano mesi chiusi, «lost» se in uno la qualifica era più bassa.
      */
-    public function maintenance(Contest $c, int $consultantId, string $rankCode, ?string $since): string
+    public function maintenance(Contest $c, int $consultantId, string $rankCode, ?string $since, ?string $anchor = null): string
     {
         $order = array_flip(array_map(fn (array $r) => strtoupper($r['code']), RankPalette::forPlan()));
         $need = $order[strtoupper($rankCode)] ?? null;
@@ -192,8 +250,13 @@ final class ContestMetrics
         if ($need === null || $since === null) {
             return 'pending';
         }
-        $field = $c->include_granted ? 'effective_rank' : 'achieved_rank';
-        $periods = DB::table('periods')->where('status', 'closed')->where('starts_at', '>=', $since.' 00:00:00')->orderBy('starts_at')->limit($months)->get(['id']);
+        $earned = $c->rank_mode === 'earned';
+        $field = $earned ? 'requirements_rank' : ($c->include_granted ? 'effective_rank' : 'achieved_rank');
+        $periods = DB::table('periods')->where('status', 'closed')->where('starts_at', '>=', $since.' 00:00:00')->orderBy('starts_at')->limit($months)->get(['id', 'starts_at']);
+        $anchorPeriod = $anchor ? DB::table('periods')->where('status', 'closed')->where('starts_at', '>=', $anchor.' 00:00:00')->where('starts_at', '<', $since.' 00:00:00')->first(['id', 'starts_at']) : null;
+        if ($anchorPeriod) {
+            $periods->prepend($anchorPeriod);
+        }
         if ($periods->isEmpty()) {
             return 'pending';
         }
@@ -202,11 +265,15 @@ final class ContestMetrics
             ->whereRaw('s.run_id = coalesce(p.official_run_id, (select max(r.id) from calculation_runs r where r.period_id = p.id and r.status = ?))', ['completed'])
             ->get(['s.period_id', 's.'.$field.' as rank'])->keyBy('period_id');
         foreach ($periods as $p) {
-            if (($order[strtoupper((string) ($rows[$p->id]->rank ?? ''))] ?? -1) < $need) {
+            $rank = $rows[$p->id]->rank ?? null;
+            if ($rank === null && $earned) {
+                return 'pending'; // mese calcolato prima che esistesse il dato: non si decide
+            }
+            if (($order[strtoupper((string) $rank)] ?? -1) < $need) {
                 return 'lost';
             }
         }
 
-        return $periods->count() >= $months ? 'ok' : 'pending';
+        return $periods->count() - ($anchorPeriod ? 1 : 0) >= $months ? 'ok' : 'pending';
     }
 }

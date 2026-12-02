@@ -71,7 +71,7 @@ class ContestResource extends Resource
             Contest::NEW_CUSTOMERS => 'Esempio: 5 clienti nuovi → 50 €, 10 clienti nuovi → 150 €.',
             Contest::REVENUE => 'Esempio: 1.000 € di fatturato → 40 €, 3.000 € → 150 €. Si conta l\'imponibile, IVA esclusa.',
             Contest::NEW_TEAM => 'Esempio: 2 nuovi incaricati → 60 €, 5 → 200 €.',
-            default => $get('rank_mode') === 'hold' ? 'Scegli la qualifica e il premio: lo riceve chi la mantiene per i mesi indicati.' : 'Scegli la qualifica e il premio: chi la raggiunge nel periodo lo riceve.',
+            default => $get('rank_mode') === 'hold' ? 'Scegli la qualifica e il premio: lo riceve chi la mantiene per i mesi indicati.' : ($get('rank_mode') === 'earned' ? 'Scegli la qualifica e il premio: lo riceve chi ne raggiunge i requisiti (es. 3 clienti per Pearl), anche se sulla carta ha già una qualifica più alta.' : 'Scegli la qualifica e il premio: chi la raggiunge nel periodo lo riceve.'),
         };
 
         return $schema->columns(1)->components([
@@ -85,14 +85,14 @@ class ContestResource extends Resource
                     ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::REVENUE ? ($state ?: 'direct') : 'direct'),
                 TextInput::make('min_order')->label('Primo ordine minimo €')->numeric()->minValue(0)->visible(fn (Get $get) => $get('goal_type') === Contest::NEW_CUSTOMERS)
                     ->placeholder('nessun minimo')->helperText('IVA inclusa. Cliente nuovo = primo ordine pagato nel periodo.')->dehydratedWhenHidden(),
-                Select::make('rank_mode')->label('Come si premia la qualifica')->options(Contest::RANK_MODES)->default('new')->live()->visible(fn (Get $get) => $get('goal_type') === Contest::RANK)->columnSpan(2)
+                Select::make('rank_mode')->label('Come si premia la qualifica')->options(Contest::RANK_MODES)->default('earned')->live()->visible(fn (Get $get) => $get('goal_type') === Contest::RANK)->columnSpan(2)
                     ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::RANK ? ($state ?: 'new') : 'new'),
                 TextInput::make('hold_months')->label('Per almeno (mesi)')->numeric()->minValue(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') === 'hold' ? 1 : 0)->maxValue(36)->default(3)->visible(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') === 'hold')->required(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') === 'hold')
                     ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') === 'hold' ? (int) $state : 0),
                 Select::make('hold_from')->label('I mesi contano')->options(Contest::HOLD_FROM)->default('achieved')->visible(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') === 'hold')
                     ->helperText('Serve averla già prima dell\'inizio. «Dall\'inizio»: si contano i mesi interi chiusi dopo la partenza.')->dehydratedWhenHidden()
                     ->dehydrateStateUsing(fn ($state) => $state ?: 'achieved'),
-                Toggle::make('include_granted')->label('Includi qualifiche garantite o forzate')->default(false)->inline(false)->visible(fn (Get $get) => $get('goal_type') === Contest::RANK)
+                Toggle::make('include_granted')->label('Includi qualifiche garantite o forzate')->default(false)->inline(false)->visible(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') !== 'earned')
                     ->helperText('Spento: contano solo le qualifiche ottenute con i requisiti del piano. Acceso: anche «mantieni fino al…» e quelle assegnate a mano.')
                     ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::RANK && (bool) $state),
                 TextInput::make('payout_after_months')->label('Pagabile dopo (mesi)')->numeric()->minValue(0)->maxValue(36)->default(0)->visible(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') !== 'hold')

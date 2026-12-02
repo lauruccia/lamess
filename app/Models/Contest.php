@@ -36,7 +36,7 @@ class Contest extends Model
     public const UNITS = ['eur' => 'Euro (€)', 'ky' => 'KMoney (KY)'];
 
     /** @var array<string, string> */
-    public const RANK_MODES = ['new' => 'Nuove qualifiche raggiunte nel periodo', 'hold' => 'Mantengono una qualifica già acquisita'];
+    public const RANK_MODES = ['earned' => 'Raggiungono i requisiti della qualifica (anche se hanno già una qualifica importata)', 'new' => 'Nuove qualifiche assegnate nel periodo', 'hold' => 'Mantengono una qualifica già acquisita'];
 
     /** @var array<string, string> */
     public const HOLD_FROM = ['achieved' => 'Da quando l\'hanno ottenuta', 'start' => 'Dall\'inizio del contest'];

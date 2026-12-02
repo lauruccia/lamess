@@ -66,7 +66,7 @@ final class ContestService
                     $since = isset($m['since'][$tier['rank']]) ? CarbonImmutable::parse($m['since'][$tier['rank']]) : CarbonImmutable::now()->addMonth()->startOfMonth();
                     $award->status = ContestAward::PROVISIONAL;
                     $award->matures_at = $since->addMonths((int) $contest->payout_after_months);
-                    $award->explanation = ($award->explanation ?? []) + ['since' => $since->toDateString(), 'rank' => $tier['rank'], 'months' => (int) $contest->payout_after_months];
+                    $award->explanation = ($award->explanation ?? []) + ['since' => $since->toDateString(), 'rank' => $tier['rank'], 'months' => (int) $contest->payout_after_months, 'anchor' => $m['anchor'][$tier['rank']] ?? null];
                 }
                 $award->save();
                 $res[$isNew ? 'new' : 'updated']++;
@@ -188,7 +188,7 @@ final class ContestService
             if ($c === null || ! $c->active) {
                 continue;
             }
-            $state = $this->metrics->maintenance($c, (int) $a->consultant_id, (string) ($a->explanation['rank'] ?? ''), $a->explanation['since'] ?? null);
+            $state = $this->metrics->maintenance($c, (int) $a->consultant_id, (string) ($a->explanation['rank'] ?? ''), $a->explanation['since'] ?? null, $a->explanation['anchor'] ?? null);
             if ($state === 'ok') {
                 $a->forceFill(['status' => ContestAward::CALCULATED, 'matured_at' => now(), 'calculated_at' => now()])->save();
                 $byContest[$c->id][] = $a;

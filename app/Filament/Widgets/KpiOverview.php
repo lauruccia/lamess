@@ -42,10 +42,10 @@ class KpiOverview extends StatsOverviewWidget
         $eur = fn (string $v) => '€ '.number_format((float) $v, 2, ',', '.');
 
         return array_values(array_filter([
-            Stat::make('Fatturato (CV)', $eur($k['cv']))->description("{$k['movements']} movimenti confermati"),
+            Stat::make('Fatturato', $eur($k['revenue']))->description("{$k['movements']} movimenti confermati"),
             LegacyPlan::visible() ? Stat::make('Punti volume (PV)', number_format((float) $k['pv'], 2, ',', '.'))->description($k['pending_payment'].' in attesa di pagamento') : null,
             Stat::make('Compensi maturati', $eur($k['commissions_total']))->description($kind),
-            Stat::make('Payout ratio', $k['payout_ratio'] === null ? '—' : number_format($k['payout_ratio'], 2, ',', '.').' %')->description('compensi / CV'),
+            Stat::make('Payout ratio', $k['payout_ratio'] === null ? '—' : number_format($k['payout_ratio'], 2, ',', '.').' %')->description('compensi / fatturato'),
             Stat::make('Incaricati attivi', (string) $k['active'])->description(($st['active'] ?? 0).' in organico · '.($st['terminated'] ?? 0).' cessati'),
             Stat::make('Nuovi incaricati', (string) $k['new_consultants'])->description('nel periodo'),
             Stat::make('Nuovi FAN', (string) $k['new_fan'])->description('nel periodo'),

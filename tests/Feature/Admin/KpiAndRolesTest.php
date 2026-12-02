@@ -24,7 +24,7 @@ final class KpiAndRolesTest extends TestCase
         $p = $this->openPeriod('2026-10');
         $a = $this->consultant('A', null, 'DIAMOND');
         $b = $this->consultant('B', $a, 'CRYSTAL');
-        $this->sale($p, $b, '8000');
+        $this->sale($p, $b, '8000')->update(['amount' => '12000.00']);
         app(PeriodService::class)->calculate($p);
 
         $k = app(KpiService::class)->snapshot('2026-10');
@@ -32,11 +32,12 @@ final class KpiAndRolesTest extends TestCase
         $this->assertSame('2026-10', $k['period']);
         $this->assertSame(1, $k['movements']);
         $this->assertSame('8000.00', $k['pv']);
+        $this->assertSame('12000.00', $k['revenue']);
         $this->assertSame('live', $k['run_type']);
         $this->assertGreaterThan(0, (float) $k['commissions_total']);
         $this->assertEqualsWithDelta(array_sum(array_map('floatval', $k['commissions'])), (float) $k['commissions_total'], 0.001);
         $this->assertSame(['CRYSTAL' => 1, 'DIAMOND' => 1], $this->sorted($k['ranks']));
-        $this->assertSame(round((float) $k['commissions_total'] / (float) $k['cv'] * 100, 2), $k['payout_ratio']);
+        $this->assertSame(round((float) $k['commissions_total'] / (float) $k['revenue'] * 100, 2), $k['payout_ratio']);
     }
 
     /** @param array<string,int> $a */

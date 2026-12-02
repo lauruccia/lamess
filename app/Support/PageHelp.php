@@ -20,7 +20,7 @@ final class PageHelp
         return [
             // ---------- Pagine ----------
             'cruscotto' => ['scopo' => "Colpo d'occhio sul mese scelto: fatturato, punti, compensi, incaricati e pratiche in attesa. Cambia il periodo dal menu in alto a destra.",
-                'colonne' => ['Fatturato (CV)' => 'Volume commissionabile del mese: base su cui si calcolano i compensi.', 'PV' => 'Punti volume generati dagli acquisti confermati.', 'Payout' => 'Quota del fatturato che diventa compenso (compensi / CV).', 'Compensi trattenuti' => 'Compensi maturati ma non pagabili finché manca un requisito (es. onboarding o KYC).', 'Cron del server' => 'Se è «Mai partito» o «Fermo», canoni, fatture, abbonamenti e chiusure automatiche non girano.'],
+                'colonne' => ['Fatturato' => 'Importo in euro (IVA inclusa, al netto di sconti e resi) degli acquisti confermati del mese.', 'PV' => 'Punti volume generati dagli acquisti confermati.', 'Payout' => 'Quota del fatturato che diventa compenso (compensi / fatturato).', 'Compensi trattenuti' => 'Compensi maturati ma non pagabili finché manca un requisito (es. onboarding o KYC).', 'Cron del server' => 'Se è «Mai partito» o «Fermo», canoni, fatture, abbonamenti e chiusure automatiche non girano.'],
                 'nota' => 'I riquadri gialli («da accettare», «da verificare», «da incassare») indicano lavoro in coda per il tuo team.'],
             'statistiche-sito' => ['scopo' => 'Chi visita il sito e il back-office: utenti online adesso, pagine viste, ricerche nel negozio, da dove arrivano (Google, social, link degli incaricati) e da quali paesi.',
                 'colonne' => ['Visita' => 'Una sessione di navigazione: finisce dopo 30 minuti senza attività.', 'Visite di una sola pagina' => 'Chi è arrivato, ha guardato una sola pagina e se n\'è andato.', 'Fonte' => 'Sito o app da cui è arrivato; «Diretto» se non è noto (link digitato, segnalibro, alcune app di messaggi).', 'Campagna' => 'Si compila aggiungendo ?utm_source=…&utm_campaign=… ai link che condividi.'],
@@ -68,7 +68,7 @@ final class PageHelp
 
             // ---------- Compensi ----------
             'PeriodResource' => ['scopo' => 'Mesi di calcolo dei compensi. Ogni periodo passa da aperto a in calcolo, in revisione e chiuso; da chiuso i numeri non cambiano più.',
-                'colonne' => ['Fatturato (CV)' => 'Volume commissionabile del mese.', 'Compensi' => 'Totale maturato secondo l\'ultimo calcolo.', 'Payout' => 'Compensi / fatturato.', 'Movimenti' => 'Movimenti confermati; sotto, quelli ancora da pagare.', 'Ultimo calcolo' => '«Ufficiale» è quello che vale; «Stima» è provvisorio.'],
+                'colonne' => ['Fatturato' => 'Importo in euro degli acquisti confermati del mese.', 'Compensi' => 'Totale maturato secondo l\'ultimo calcolo.', 'Payout' => 'Compensi / fatturato.', 'Movimenti' => 'Movimenti confermati; sotto, quelli ancora da pagare.', 'Ultimo calcolo' => '«Ufficiale» è quello che vale; «Stima» è provvisorio.'],
                 'nota' => 'La riga evidenziata è il periodo ancora in corso.'],
             'PvMovementResource' => ['scopo' => 'Registro dei punti: ogni vendita, reso o rettifica genera un movimento che alimenta il calcolo.',
                 'colonne' => ['Tipo / Causale' => 'Vendita, reso, rettifica o migrazione e relativo motivo.', 'PV / CV' => 'Punti volume e volume commissionabile (negativi per i resi).', 'Stato' => 'In attesa di pagamento, confermato o annullato: solo i confermati contano.', 'Escluso' => 'Movimento escluso dai bonus.'],

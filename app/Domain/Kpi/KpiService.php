@@ -73,7 +73,7 @@ final class KpiService
         ];
 
         if (! $period) {
-            return $out + ['new_fan' => 0, 'new_consultants' => 0, 'movements' => 0, 'pv' => '0.00', 'cv' => '0.00',
+            return $out + ['new_fan' => 0, 'new_consultants' => 0, 'movements' => 0, 'pv' => '0.00', 'cv' => '0.00', 'revenue' => '0.00',
                 'pending_payment' => 0, 'active' => 0, 'ranks' => [], 'commissions' => [], 'commissions_total' => '0.00',
                 'held_total' => '0.00', 'payout_ratio' => null, 'run_type' => null];
         }
@@ -85,6 +85,8 @@ final class KpiService
             'movements' => (clone $mv)->count(),
             'pv' => number_format((float) (clone $mv)->sum('pv'), 2, '.', ''),
             'cv' => number_format((float) (clone $mv)->sum('cv'), 2, '.', ''),
+            // Fatturato in euro (IVA inclusa, al netto di sconti e resi): è l'importo dei movimenti, non i punti CV.
+            'revenue' => number_format((float) (clone $mv)->sum('amount'), 2, '.', ''),
             'pending_payment' => PvMovement::where('period_id', $period->id)->where('status', 'pending_payment')->count(),
         ];
 
@@ -108,8 +110,8 @@ final class KpiService
             $total = (float) (clone $lines)->where('engine_status', 'accrued')->sum('amount');
             $out['commissions_total'] = number_format($total, 2, '.', '');
             $out['held_total'] = number_format((float) (clone $lines)->where('engine_status', 'held')->sum('amount'), 2, '.', '');
-            $cv = (float) $out['cv'];
-            $out['payout_ratio'] = $cv > 0 ? round($total / $cv * 100, 2) : null;
+            $revenue = (float) $out['revenue'];
+            $out['payout_ratio'] = $revenue > 0 ? round($total / $revenue * 100, 2) : null;
         }
 
         return $out;

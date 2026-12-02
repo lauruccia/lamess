@@ -105,7 +105,7 @@ class PeriodResource extends Resource
                     'open' => 'info', 'calculating' => 'warning', 'review' => 'warning', 'closed' => 'success', default => 'gray',
                 }),
                 TextColumn::make('planVersion.name')->label('Piano')->limit(28)->formatStateUsing(fn ($state, Period $p): ?string => self::planName($p, $state))->tooltip(fn ($state, Period $p) => self::planName($p, $state)),
-                TextColumn::make('cv')->label('Fatturato (CV)')->alignEnd()->state(fn (Period $p) => $eur(self::snap($p)['cv'])),
+                TextColumn::make('revenue')->label('Fatturato')->alignEnd()->state(fn (Period $p) => $eur(self::snap($p)['revenue'])),
                 TextColumn::make('pv')->label('PV')->alignEnd()->state(fn (Period $p) => $num(self::snap($p)['pv']))->visible(fn (): bool => LegacyPlan::visible()),
                 TextColumn::make('commissions')->label('Compensi')->alignEnd()->weight('semibold')->state(fn (Period $p) => $eur(self::snap($p)['commissions_total'])),
                 TextColumn::make('payout')->label('Payout')->alignEnd()->state(fn (Period $p) => ($r = self::snap($p)['payout_ratio']) === null ? '—' : number_format($r, 1, ',', '.').' %'),

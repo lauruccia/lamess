@@ -221,11 +221,20 @@ final class ContestTest extends TestCase
         $this->contest(Contest::NEW_CUSTOMERS, [['threshold' => 3, 'amount' => 30], ['threshold' => 6, 'amount' => 90]], ['name' => 'Corsa clienti']);
         $this->c->forceFill(['user_id' => ($u = User::factory()->create())->id])->save();
 
-        $this->actingAs($u)->get('/area/contest')->assertOk()->assertSee('Corsa clienti')->assertSee('2')->assertSee('manca')->assertSee('30,00');
+        $this->actingAs($u)->get('/area/contest')->assertOk()->assertSee('Corsa clienti')->assertSee('2')->assertSee('Manca solo')->assertSee('30,00');
     }
 
     public function test_a_customer_without_consultant_role_cannot_open_the_contest_page(): void
     {
         $this->actingAs(User::factory()->create())->get('/area/contest')->assertNotFound();
+    }
+
+    public function test_the_overview_shows_a_banner_for_the_running_contest(): void
+    {
+        $this->sale($this->c);
+        $this->contest(Contest::NEW_CUSTOMERS, [['threshold' => 3, 'amount' => 30]], ['name' => 'Sfida di dicembre']);
+        $this->c->forceFill(['user_id' => ($u = User::factory()->create())->id])->save();
+
+        $this->actingAs($u)->get('/area')->assertOk()->assertSee('Contest in corso')->assertSee('Sfida di dicembre');
     }
 }

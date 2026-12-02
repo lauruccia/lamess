@@ -3,7 +3,7 @@
 ## 2026-12-02 — Contest e bonus temporanei: pagina admin per accenderli, spegnerli e modificarli
 - **Cosa c'è**: *Compensi → Contest e bonus temporanei*. L'admin crea un contest con obiettivo (qualifica · nuovi clienti · fatturato, proprio o di rete · nuovi incaricati sponsorizzati), soglie con premio in € (una sola soglia o a scaglioni, «solo la più alta» o «si sommano»), date e interruttore **Attivo**. Ci sono **Duplica** (copia spenta dopo l'originale) e **Calcola ora**.
 - **Premi**: *Compensi → Premi dei contest*. Il calcolo gira ogni ora per i contest in corso, non duplica e non tocca i premi già confermati. L'admin conferma e il premio va in Tasca (prelevabile, +25% sugli acquisti, come i compensi); con la Tasca spenta resta «Confermato» e si segna pagato a mano. Movimento Tasca: «Premio contest».
-- **Non c'è ancora**: la vista per l'incaricato con l'avanzamento nel contest.
+- **Incaricato**: *Compensi → Contest* (`/area/contest`) mostra l'avanzamento come una sfida: giorni rimasti, barra con le tappe, medaglie per le soglie (conquistata / prossima / da sbloccare), «ti manca X» e lo stato dei premi. In Panoramica compare un riquadro con il contest più avanti. La voce di menu si spegne da *Funzionalità e viste* («Area: Contest»).
 - File: `app/Domain/Contests/*`, `app/Models/Contest*.php`, `app/Filament/Resources/Contests/*`, `app/Filament/Resources/ContestAwards/*`, `app/Console/Commands/LamessContest.php`, `routes/console.php`, `FeatureRegistry`, `WalletTransaction`, `docs/manuale-admin.md`. Test: `ContestTest` (10).
 - Migrazione `2026_12_02_100000_contests`. Sul sito live esegui **prima del deploy**, in phpMyAdmin → scheda SQL:
   ```sql

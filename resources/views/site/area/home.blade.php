@@ -15,6 +15,31 @@
     $walletOn = $c && $c->status === 'active' && \App\Domain\Wallet\WithdrawalService::enabled();
 @endphp
 
+@php
+    $ctb = $c && $c->status === 'active' && \App\Domain\Features\AreaMenu::allows('/area/contest', $user) ? \App\Domain\Contests\ContestProgress::banner($c) : null;
+@endphp
+@if($ctb)
+ @php
+    $ci = $ctb['item'];
+ @endphp
+ <a class="ct-banner" href="/area/contest">
+  <span class="ct-b-ico" aria-hidden="true">🏆</span>
+  <span class="ct-b-txt"><small>Contest in corso{{ $ctb['count'] > 1 ? ' · '.$ctb['count'].' attivi' : '' }}</small><strong>{{ $ci['contest']->name }}</strong>
+   <span>@if($ci['next'])Prossimo premio € {{ $eur($ci['next']['amount']) }} · {{ $ci['days_left'] <= 1 ? 'ultimo giorno' : 'ancora '.$ci['days_left'].' giorni' }}@else Hai raggiunto tutte le soglie!@endif</span></span>
+  <span class="ct-b-bar" role="img" aria-label="Avanzamento {{ $ci['pct'] }}%"><i style="width:{{ $ci['pct'] }}%"></i></span>
+  <span class="ct-b-go">Vai al contest →</span>
+ </a>
+ <style>
+ .ct-banner{display:grid;grid-template-columns:auto 1fr minmax(120px,240px) auto;align-items:center;gap:14px 18px;margin:0 0 18px;padding:14px 18px;border-radius:16px;background:linear-gradient(110deg,#c2663a,#d9a27e);color:#fff;text-decoration:none;box-shadow:0 8px 22px rgb(194 102 58/.28)}
+ .ct-banner:hover{color:#fff;filter:brightness(1.05)}
+ .ct-b-ico{font-size:34px;line-height:1}.ct-b-txt{display:flex;flex-direction:column;min-width:0}.ct-b-txt small{opacity:.85;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
+ .ct-b-txt strong{font:600 19px/1.25 var(--lm-font-text)}.ct-b-txt span{opacity:.95;font-size:14px}
+ .ct-b-bar{height:10px;border-radius:99px;background:rgb(255 255 255/.3);overflow:hidden}.ct-b-bar i{display:block;height:100%;border-radius:99px;background:#fff}
+ .ct-b-go{font-weight:700;white-space:nowrap}
+ @media (max-width:760px){.ct-banner{grid-template-columns:auto 1fr}.ct-b-bar,.ct-b-go{grid-column:1/-1}}
+ </style>
+@endif
+
 <div class="pg-head">
  <div>
   <h1>Ciao, {{ $first }}</h1>

@@ -84,4 +84,22 @@ final class ContestProgress
 
         return $contest->tier_mode === Contest::CUMULATIVE ? array_sum(array_map(fn ($t) => (float) $t['amount'], $hit)) : (float) end($hit)['amount'];
     }
+
+    /** Il contest in corso più avanti per l'incaricato, per il riquadro in Panoramica; null se non ce n'è o se qualcosa va storto. */
+    public static function banner(Consultant $c): ?array
+    {
+        try {
+            $running = array_values(array_filter(app(self::class)->for($c), fn ($i) => $i['state'] === 'running'));
+            if ($running === []) {
+                return null;
+            }
+            usort($running, fn ($a, $b) => $b['pct'] <=> $a['pct']);
+
+            return ['item' => $running[0], 'count' => count($running)];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+    }
 }

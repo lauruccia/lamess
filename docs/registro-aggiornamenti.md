@@ -57,6 +57,21 @@
   ```
 - Senza le tabelle le due nuove voci di menu danno errore: eseguire l'SQL prima del deploy.
 
+## 2026-12-02 — Contest sulla qualifica: nuove qualifiche o mantenimento
+- Nel contest «qualifica» c'è **Come si premia**: *Nuove qualifiche* (come prima) oppure *Mantengono una qualifica già acquisita* per N mesi, contati da quando l'hanno ottenuta o dall'inizio del contest. Serve averla già nell'ultimo mese chiuso prima dell'inizio; i mesi si leggono dai mesi chiusi del piano.
+- **Includi qualifiche garantite o forzate** (spento di default): spento, non contano «mantieni fino al…» né le qualifiche assegnate a mano; si usa la qualifica raggiunta con i requisiti. Vale anche per le «nuove»: ora, di default, contano solo le qualifiche calcolate dal piano.
+- Migrazione `2026_12_02_120000_contests_rank_mode`. Esegui in phpMyAdmin dopo gli altri due SQL dei contest, prima del deploy:
+  ```sql
+  ALTER TABLE contests
+    ADD COLUMN rank_mode VARCHAR(10) NOT NULL DEFAULT 'new' AFTER display_unit,
+    ADD COLUMN hold_months TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER rank_mode,
+    ADD COLUMN hold_from VARCHAR(10) NOT NULL DEFAULT 'achieved' AFTER hold_months,
+    ADD COLUMN include_granted TINYINT(1) NOT NULL DEFAULT 0 AFTER hold_from;
+
+  INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_02_120000_contests_rank_mode', MAX(batch) + 1 FROM migrations;
+  ```
+
 ## 2026-12-02 — Contest: premi in € oppure in KMoney (KY)
 - Nel contest c'è **Mostra i premi in**: *Euro (€)* o *KMoney (KY)* (1 KY = 1 €). Vale per l'elenco admin, i premi e le pagine degli incaricati (Contest e riquadro in Panoramica). Il fatturato e il primo ordine minimo restano in euro. In Tasca l'importo resta in euro.
 - Migrazione `2026_12_02_110000_contests_display_unit`. Esegui in phpMyAdmin **dopo** l'SQL dei contest (le tabelle devono esistere), prima del deploy:

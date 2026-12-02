@@ -71,7 +71,7 @@ class ContestResource extends Resource
             Contest::NEW_CUSTOMERS => 'Esempio: 5 clienti nuovi → 50 €, 10 clienti nuovi → 150 €.',
             Contest::REVENUE => 'Esempio: 1.000 € di fatturato → 40 €, 3.000 € → 150 €. Si conta l\'imponibile, IVA esclusa.',
             Contest::NEW_TEAM => 'Esempio: 2 nuovi incaricati → 60 €, 5 → 200 €.',
-            default => 'Scegli la qualifica e il premio: chi la raggiunge nel periodo lo riceve.',
+            default => $get('rank_mode') === 'hold' ? 'Scegli la qualifica e il premio: lo riceve chi la mantiene per i mesi indicati.' : 'Scegli la qualifica e il premio: chi la raggiunge nel periodo lo riceve.',
         };
 
         return $schema->columns(1)->components([
@@ -85,6 +85,16 @@ class ContestResource extends Resource
                     ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::REVENUE ? ($state ?: 'direct') : 'direct'),
                 TextInput::make('min_order')->label('Primo ordine minimo €')->numeric()->minValue(0)->visible(fn (Get $get) => $get('goal_type') === Contest::NEW_CUSTOMERS)
                     ->placeholder('nessun minimo')->helperText('IVA inclusa. Cliente nuovo = primo ordine pagato nel periodo.')->dehydratedWhenHidden(),
+                Select::make('rank_mode')->label('Come si premia la qualifica')->options(Contest::RANK_MODES)->default('new')->live()->visible(fn (Get $get) => $get('goal_type') === Contest::RANK)->columnSpan(2)
+                    ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::RANK ? ($state ?: 'new') : 'new'),
+                TextInput::make('hold_months')->label('Per almeno (mesi)')->numeric()->minValue(1)->maxValue(36)->default(3)->visible(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') === 'hold')->required(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') === 'hold')
+                    ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') === 'hold' ? (int) $state : 0),
+                Select::make('hold_from')->label('I mesi contano')->options(Contest::HOLD_FROM)->default('achieved')->visible(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') === 'hold')
+                    ->helperText('Serve averla già prima dell\'inizio. «Dall\'inizio»: si contano i mesi interi chiusi dopo la partenza.')->dehydratedWhenHidden()
+                    ->dehydrateStateUsing(fn ($state) => $state ?: 'achieved'),
+                Toggle::make('include_granted')->label('Includi qualifiche garantite o forzate')->default(false)->inline(false)->visible(fn (Get $get) => $get('goal_type') === Contest::RANK)
+                    ->helperText('Spento: contano solo le qualifiche ottenute con i requisiti del piano. Acceso: anche «mantieni fino al…» e quelle assegnate a mano.')
+                    ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::RANK && (bool) $state),
                 Select::make('display_unit')->label('Mostra i premi in')->options(Contest::UNITS)->default('eur')->required()->live()->helperText('1 KY = 1 €. Cambia solo come compaiono.'),
                 Toggle::make('active')->label('Attivo')->default(false)->inline(false)->helperText('Spento: non calcola premi.'),
                 Textarea::make('description')->label('Testo che vedono gli incaricati')->rows(2)->maxLength(1000)->columnSpanFull()->placeholder('Una riga che spiega il contest (facoltativo)'),

@@ -35,6 +35,12 @@ class Contest extends Model
     /** @var array<string, string> */
     public const UNITS = ['eur' => 'Euro (€)', 'ky' => 'KMoney (KY)'];
 
+    /** @var array<string, string> */
+    public const RANK_MODES = ['new' => 'Nuove qualifiche raggiunte nel periodo', 'hold' => 'Mantengono una qualifica già acquisita'];
+
+    /** @var array<string, string> */
+    public const HOLD_FROM = ['achieved' => 'Da quando l\'hanno ottenuta', 'start' => 'Dall\'inizio del contest'];
+
     public const HIGHEST = 'highest';
 
     public const CUMULATIVE = 'cumulative';

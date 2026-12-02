@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Contests;
 
+use App\Domain\Career\RankPalette;
 use App\Domain\Engine\Support\Num;
 use App\Models\Consultant;
 use App\Models\Contest;
@@ -105,15 +106,74 @@ final class ContestMetrics
         return $out;
     }
 
-    /** Qualifiche raggiunte nel periodo (data in cui il calcolo le ha riconosciute). */
+    /**
+     * Qualifiche che contano per il contest.
+     * «Nuove»: raggiunte nel periodo. Le qualifiche forzate a mano o garantite (importazione) contano solo se il contest le include.
+     * «Mantenimento»: vedi holdRanks().
+     */
     private function ranks(Contest $c): array
     {
+        if ($c->rank_mode === 'hold') {
+            return $this->holdRanks($c);
+        }
+
         $out = [];
-        foreach (RankAchievement::whereBetween('achieved_at', [$c->starts_at->toDateTimeString(), $c->ends_at->toDateTimeString()])->get(['consultant_id', 'rank_code']) as $r) {
+        $q = RankAchievement::whereBetween('achieved_at', [$c->starts_at->toDateTimeString(), $c->ends_at->toDateTimeString()]);
+        if (! $c->include_granted) {
+            $q->where('source', 'calculated');
+        }
+        foreach ($q->get(['consultant_id', 'rank_code']) as $r) {
             $id = (int) $r->consultant_id;
             $out[$id] ??= ['value' => '0', 'ranks' => []];
             $out[$id]['ranks'][] = strtoupper((string) $r->rank_code);
             $out[$id]['value'] = (string) count($out[$id]['ranks']);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Mantenimento: l'incaricato aveva già la qualifica nell'ultimo mese chiuso prima del contest e per X mesi chiusi
+     * (gli ultimi X, oppure i primi X dall'inizio del contest) l'ha avuta con i requisiti del piano (rango «raggiunto»).
+     * Con «includi garantite» basta la qualifica in vigore, anche se tenuta con «mantieni fino al».
+     */
+    private function holdRanks(Contest $c): array
+    {
+        $order = array_flip(array_map(fn (array $r) => strtoupper($r['code']), RankPalette::forPlan()));
+        $months = max(1, (int) $c->hold_months);
+        $field = $c->include_granted ? 'effective_rank' : 'achieved_rank';
+        $end = min(now(), $c->ends_at);
+
+        $periods = DB::table('periods')->where('status', 'closed')->where('ends_at', '<=', $end->toDateTimeString())->orderBy('starts_at')->get(['id', 'starts_at', 'ends_at']);
+        $before = $periods->filter(fn ($p) => $p->ends_at <= $c->starts_at->toDateTimeString())->last();
+        $window = $c->hold_from === 'start'
+            ? $periods->filter(fn ($p) => $p->starts_at >= $c->starts_at->toDateTimeString())->values()->take($months)
+            : $periods->values()->slice(-$months)->values();
+        if ($before === null || $window->count() < $months) {
+            return [];
+        }
+
+        $stats = DB::table('consultant_period_stats as s')->join('periods as p', 'p.id', '=', 's.period_id')
+            ->whereIn('s.period_id', $window->pluck('id')->push($before->id)->all())
+            ->whereRaw('s.run_id = coalesce(p.official_run_id, (select max(r.id) from calculation_runs r where r.period_id = p.id and r.status = ?))', ['completed'])
+            ->get(['s.consultant_id', 's.period_id', 's.achieved_rank', 's.effective_rank']);
+
+        $idx = fn (?string $code) => $order[strtoupper((string) $code)] ?? -1;
+        $out = [];
+        foreach ($stats->groupBy('consultant_id') as $id => $rows) {
+            $byPeriod = $rows->keyBy('period_id');
+            $had = $idx($byPeriod[$before->id]->effective_rank ?? null);
+            foreach ($order as $code => $i) {
+                if ($had < $i) {
+                    continue;
+                }
+                if ($window->every(fn ($p) => $idx($byPeriod[$p->id]->{$field} ?? null) >= $i)) {
+                    $out[(int) $id]['ranks'][] = $code;
+                }
+            }
+            if (isset($out[(int) $id])) {
+                $out[(int) $id]['value'] = (string) count($out[(int) $id]['ranks']);
+            }
         }
 
         return $out;

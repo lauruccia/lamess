@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Payouts;
 
 use App\Domain\Access\Roles;
+use App\Domain\Career\RankPalette;
 use App\Domain\Contests\ContestService;
 use App\Domain\Orders\OrderService;
 use App\Domain\Wallet\WalletService;
 use App\Filament\Resources\Contests\Pages\CreateContest;
 use App\Filament\Resources\Contests\Pages\ListContests;
+use App\Models\CompPlanVersion;
 use App\Models\Consultant;
 use App\Models\Contest;
 use App\Models\ContestAward;
@@ -17,7 +19,9 @@ use App\Models\Order;
 use App\Models\RankAchievement;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use RuntimeException;
 use Tests\Support\NetworkDb;
@@ -133,8 +137,8 @@ final class ContestTest extends TestCase
 
     public function test_rank_goal_pays_who_reaches_the_rank_in_the_period(): void
     {
-        RankAchievement::create(['consultant_id' => $this->c->id, 'rank_code' => 'CRYSTAL', 'achieved_at' => now(), 'effective_from' => now()->toDateString(), 'source' => 'manual']);
-        RankAchievement::create(['consultant_id' => $this->d->id, 'rank_code' => 'CRYSTAL', 'achieved_at' => now()->subYear(), 'effective_from' => now()->subYear()->toDateString(), 'source' => 'manual']);
+        RankAchievement::create(['consultant_id' => $this->c->id, 'rank_code' => 'CRYSTAL', 'achieved_at' => now(), 'effective_from' => now()->toDateString(), 'source' => 'calculated']);
+        RankAchievement::create(['consultant_id' => $this->d->id, 'rank_code' => 'CRYSTAL', 'achieved_at' => now()->subYear(), 'effective_from' => now()->subYear()->toDateString(), 'source' => 'calculated']);
         $contest = $this->contest(Contest::RANK, [['rank' => 'CRYSTAL', 'amount' => 100]]);
 
         app(ContestService::class)->calculate($contest);
@@ -247,5 +251,78 @@ final class ContestTest extends TestCase
         $this->actingAs($u)->get('/area/contest')->assertOk()->assertSee('1.250 KY', false)->assertSee('30 KY', false)->assertDontSee('€ 30,00', false);
         $this->assertSame('€ 30,00', Contest::make(['display_unit' => 'eur'])->money(30));
         $this->assertSame('30 KY', Contest::make(['display_unit' => 'ky'])->money(30));
+    }
+
+    public function test_new_rank_contest_ignores_forced_ranks_unless_included(): void
+    {
+        RankAchievement::create(['consultant_id' => $this->c->id, 'rank_code' => 'CRYSTAL', 'achieved_at' => now(), 'effective_from' => now()->toDateString(), 'source' => 'calculated']);
+        RankAchievement::create(['consultant_id' => $this->d->id, 'rank_code' => 'CRYSTAL', 'achieved_at' => now(), 'effective_from' => now()->toDateString(), 'source' => 'forced']);
+        $contest = $this->contest(Contest::RANK, [['rank' => 'CRYSTAL', 'amount' => 100]]);
+
+        app(ContestService::class)->calculate($contest);
+        $this->assertSame([$this->c->id], ContestAward::pluck('consultant_id')->all());
+
+        $contest->update(['include_granted' => true]);
+        app(ContestService::class)->calculate($contest->refresh(), true);
+        $this->assertEqualsCanonicalizing([$this->c->id, $this->d->id], ContestAward::pluck('consultant_id')->all());
+    }
+
+    /** @param array<string, array{0: string, 1: string}> $ranks codice mese => [raggiunta, in vigore] */
+    private function history(Consultant $c, array $ranks): void
+    {
+        $plan = CompPlanVersion::inForce();
+        foreach ($ranks as $code => [$achieved, $effective]) {
+            $p = DB::table('periods')->where('code', $code)->first()
+                ?? (object) ['id' => DB::table('periods')->insertGetId([
+                    'code' => $code, 'starts_at' => $code.'-01 00:00:00', 'ends_at' => CarbonImmutable::parse($code.'-01')->addMonth()->toDateTimeString(),
+                    'status' => 'closed', 'comp_plan_version_id' => $plan->id, 'created_at' => now(), 'updated_at' => now(),
+                ])];
+            $run = DB::table('calculation_runs')->where('period_id', $p->id)->value('id')
+                ?? DB::table('calculation_runs')->insertGetId([
+                    'period_id' => $p->id, 'type' => 'official', 'comp_plan_version_id' => $plan->id, 'input_hash' => str_repeat('a', 64),
+                    'status' => 'completed', 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+                ]);
+            DB::table('periods')->where('id', $p->id)->update(['official_run_id' => $run]);
+            DB::table('consultant_period_stats')->insert([
+                'run_id' => $run, 'period_id' => $p->id, 'consultant_id' => $c->id, 'personal_pvf' => 0, 'personal_pvc' => 0, 'personal_cv' => 0, 'group_pv' => 0,
+                'activity_points' => 0, 'pr_opening' => 0, 'pr_closing' => 0, 'group_pr_closing' => 0, 'is_active' => 1,
+                'achieved_rank' => $achieved, 'effective_rank' => $effective, 'next_rank' => '[]', 'lines_pr' => '[]',
+            ]);
+        }
+    }
+
+    public function test_hold_contest_rewards_who_keeps_the_rank_with_the_plan_requirements(): void
+    {
+        $codes = array_column(RankPalette::forPlan(), 'code');
+        $r = $codes[1];
+        $low = $codes[0];
+        // contest da dicembre; mesi chiusi: ott (prima), nov
+        $this->history($this->c, ['2026-10' => [$r, $r], '2026-11' => [$r, $r]]);     // la tiene con i requisiti
+        $this->history($this->d, ['2026-10' => [$low, $r], '2026-11' => [$low, $r]]);  // la tiene solo per la garanzia
+        $contest = $this->contest(Contest::RANK, [['rank' => strtoupper($r), 'amount' => 80]], [
+            'rank_mode' => 'hold', 'hold_months' => 2, 'hold_from' => 'achieved', 'starts_at' => '2026-11-15 00:00:00', 'ends_at' => '2026-12-31 23:59:00',
+        ]);
+
+        app(ContestService::class)->calculate($contest);
+        $this->assertSame([$this->c->id], ContestAward::pluck('consultant_id')->all(), 'la qualifica garantita non basta');
+
+        $contest->update(['include_granted' => true]);
+        app(ContestService::class)->calculate($contest->refresh(), true);
+        $this->assertEqualsCanonicalizing([$this->c->id, $this->d->id], ContestAward::pluck('consultant_id')->all());
+
+        $contest->update(['hold_months' => 3]);
+        ContestAward::query()->delete();
+        app(ContestService::class)->calculate($contest->refresh(), true);
+        $this->assertSame(0, ContestAward::count(), 'servono 3 mesi chiusi e ce ne sono 2');
+    }
+
+    public function test_admin_form_shows_hold_fields_only_for_rank_hold(): void
+    {
+        $this->actingAs(User::factory()->role(Roles::SUPER_ADMIN)->create());
+        Livewire::test(CreateContest::class)
+            ->fillForm(['goal_type' => 'rank', 'rank_mode' => 'hold'])
+            ->assertFormFieldVisible('hold_months')->assertFormFieldVisible('include_granted')
+            ->fillForm(['goal_type' => 'revenue'])
+            ->assertFormFieldHidden('hold_months')->assertFormFieldHidden('include_granted');
     }
 }

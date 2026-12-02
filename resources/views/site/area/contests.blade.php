@@ -5,9 +5,9 @@
 @php
     $eur = fn ($v) => \App\Support\Money::eur($v);
     $fmt = fn ($n, $money) => $money ? '€ '.$eur((string) round($n, 2)) : rtrim(rtrim(number_format((float) $n, 2, ',', '.'), '0'), ',');
-    $awardState = ['calculated' => ['In attesa di conferma', 'warn'], 'confirmed' => ['Confermato', 'info'], 'paid' => ['In Tasca', 'ok']];
+    $awardState = ['provisional' => ['Provvisorio', 'warn'], 'calculated' => ['In attesa di conferma', 'warn'], 'confirmed' => ['Confermato', 'info'], 'paid' => ['In Tasca', 'ok']];
     $running = collect($items)->where('state', 'running');
-    $won = collect($items)->flatMap(fn ($i) => $i['awards'])->sum(fn ($a) => (float) $a->amount);
+    $won = collect($items)->flatMap(fn ($i) => $i['awards'])->where('status', '!=', 'provisional')->sum(fn ($a) => (float) $a->amount);
     $earning = $running->sum('earning');
     $allKy = ! empty($items) && collect($items)->every(fn ($i) => $i['contest']->display_unit === 'ky');
     $hm = fn ($v) => $allKy ? \App\Support\Money::ky($v).' KY' : '€ '.$eur((string) $v);
@@ -15,7 +15,7 @@
 @endphp
 
 <section class="ct-hero">
- <div class="ct-hero-t"><span class="ct-hero-ico" aria-hidden="true">🏆</span><div><h1>Contest</h1><p>Sfide a tempo con premi in euro. Raggiungi le soglie, ricevi il premio in Tasca.</p></div></div>
+ <div class="ct-hero-t"><span class="ct-hero-ico" aria-hidden="true">🏆</span><div><h1>Contest</h1><p>Sfide a tempo con premi. Raggiungi le soglie, ricevi il premio in Tasca.</p></div></div>
  <div class="ct-hero-k">
   <div><b>{{ $running->count() }}</b><span>in corso</span></div>
   <div><b>{{ $hm($earning) }}</b><span>in conquista</span></div>
@@ -92,14 +92,14 @@
    </div>
    </div>
 
-   <p class="ctc-rule">{{ $c->tier_mode === 'cumulative' ? 'I premi delle soglie raggiunte si sommano.' : 'Si paga la soglia più alta raggiunta.' }}@if($it['earning'] > 0 && $it['state'] !== 'upcoming') Finora ti spettano <b>{{ $c->money($it['earning']) }}</b>.@endif @if($c->goal_type === 'rank' && $c->rank_mode === 'hold') Vale se mantieni la qualifica per almeno {{ $c->hold_months }} {{ $c->hold_months == 1 ? 'mese' : 'mesi' }} ({{ $c->hold_from === 'start' ? 'dall\'inizio del contest' : 'da quando l\'hai ottenuta' }}){{ $c->include_granted ? '' : ', con i requisiti del piano' }}.@endif @if($c->goal_type === 'new_customers' && $c->min_order) Conta il primo ordine da almeno € {{ $eur($c->min_order) }} (IVA inclusa).@endif Dal {{ \App\Support\Ui::date($c->starts_at) }} al {{ \App\Support\Ui::date($c->ends_at) }}.</p>
+   <p class="ctc-rule">{{ $c->tier_mode === 'cumulative' ? 'I premi delle soglie raggiunte si sommano.' : 'Si paga la soglia più alta raggiunta.' }}@if($it['earning'] > 0 && $it['state'] !== 'upcoming') Finora ti spettano <b>{{ $c->money($it['earning']) }}</b>.@endif @if($c->goal_type === 'rank' && $c->rank_mode === 'hold') Vale se mantieni la qualifica per almeno {{ $c->hold_months }} {{ $c->hold_months == 1 ? 'mese' : 'mesi' }} ({{ $c->hold_from === 'start' ? 'dall\'inizio del contest' : 'da quando l\'hai ottenuta' }}){{ $c->include_granted ? '' : ', con i requisiti del piano' }}.@endif @if($c->needsMaturity()) Il premio è provvisorio e si sblocca dopo {{ $c->payout_after_months }} {{ $c->payout_after_months == 1 ? 'mese' : 'mesi' }} se mantieni o incrementi la qualifica.@endif @if($c->goal_type === 'new_customers' && $c->min_order) Conta il primo ordine da almeno € {{ $eur($c->min_order) }} (IVA inclusa).@endif Dal {{ \App\Support\Ui::date($c->starts_at) }} al {{ \App\Support\Ui::date($c->ends_at) }}.</p>
 
    @if($it['awards']->isNotEmpty())
     <div class="ctc-aw">
      <h3>I tuoi premi</h3>
      @foreach($it['awards'] as $a)
       @php([$lbl, $cls] = $awardState[$a->status] ?? [$a->status, ''])
-      <div><span>🎁 «{{ $a->tier_label }}» · <b>{{ $c->money($a->amount) }}</b></span><span class="st st-{{ $cls }}">{{ $lbl }}</span></div>
+      <div><span>🎁 «{{ $a->tier_label }}» · <b>{{ $c->money($a->amount) }}</b></span><span class="st st-{{ $cls }}">{{ $lbl }}@if($a->status === 'provisional' && $a->matures_at) · dal {{ \App\Support\Ui::date($a->matures_at) }}@endif</span></div>
      @endforeach
     </div>
    @endif

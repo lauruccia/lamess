@@ -122,10 +122,11 @@ final class ContestMetrics
         if (! $c->include_granted) {
             $q->where('source', 'calculated');
         }
-        foreach ($q->get(['consultant_id', 'rank_code']) as $r) {
+        foreach ($q->get(['consultant_id', 'rank_code', 'effective_from']) as $r) {
             $id = (int) $r->consultant_id;
             $out[$id] ??= ['value' => '0', 'ranks' => []];
             $out[$id]['ranks'][] = strtoupper((string) $r->rank_code);
+            $out[$id]['since'][strtoupper((string) $r->rank_code)] = $r->effective_from?->toDateString();
             $out[$id]['value'] = (string) count($out[$id]['ranks']);
         }
 
@@ -177,5 +178,35 @@ final class ContestMetrics
         }
 
         return $out;
+    }
+
+    /**
+     * Qualifica mantenuta (o incrementata) dopo averla ottenuta: guarda i primi N mesi chiusi dal giorno in cui è in vigore.
+     * «ok» se tutti e N rispettano il rango, «pending» se mancano mesi chiusi, «lost» se in uno la qualifica era più bassa.
+     */
+    public function maintenance(Contest $c, int $consultantId, string $rankCode, ?string $since): string
+    {
+        $order = array_flip(array_map(fn (array $r) => strtoupper($r['code']), RankPalette::forPlan()));
+        $need = $order[strtoupper($rankCode)] ?? null;
+        $months = max(1, (int) $c->payout_after_months);
+        if ($need === null || $since === null) {
+            return 'pending';
+        }
+        $field = $c->include_granted ? 'effective_rank' : 'achieved_rank';
+        $periods = DB::table('periods')->where('status', 'closed')->where('starts_at', '>=', $since.' 00:00:00')->orderBy('starts_at')->limit($months)->get(['id']);
+        if ($periods->isEmpty()) {
+            return 'pending';
+        }
+        $rows = DB::table('consultant_period_stats as s')->join('periods as p', 'p.id', '=', 's.period_id')
+            ->where('s.consultant_id', $consultantId)->whereIn('s.period_id', $periods->pluck('id')->all())
+            ->whereRaw('s.run_id = coalesce(p.official_run_id, (select max(r.id) from calculation_runs r where r.period_id = p.id and r.status = ?))', ['completed'])
+            ->get(['s.period_id', 's.'.$field.' as rank'])->keyBy('period_id');
+        foreach ($periods as $p) {
+            if (($order[strtoupper((string) ($rows[$p->id]->rank ?? ''))] ?? -1) < $need) {
+                return 'lost';
+            }
+        }
+
+        return $periods->count() >= $months ? 'ok' : 'pending';
     }
 }

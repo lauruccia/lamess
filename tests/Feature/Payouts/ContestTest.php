@@ -330,7 +330,9 @@ final class ContestTest extends TestCase
 
     public function test_awards_are_created_immediately_and_admins_are_notified(): void
     {
-        config(['lamess.mail_enabled' => true, 'lamess.orders.admin_mail_to' => 'admin@example.test']);
+        config(['lamess.mail_enabled' => true, 'lamess.orders.admin_mail_to' => 'ordini@example.test']);
+        User::factory()->role(Roles::ADMIN)->create(['email' => 'admin@example.test']);
+        User::factory()->role(Roles::SUPER_ADMIN)->create(['email' => 'super@example.test']);
         Notification::fake();
         $this->contest(Contest::NEW_CUSTOMERS, [['threshold' => 1, 'amount' => 20]]);
         $this->assertSame(0, ContestAward::count());
@@ -341,7 +343,12 @@ final class ContestTest extends TestCase
         $this->assertSame($this->c->id, $award->consultant_id);
         $this->assertSame(ContestAward::CALCULATED, $award->status, 'resta da confermare');
         $this->assertSame(0, WalletTransaction::where('type', 'contest_award')->count());
-        Notification::assertSentOnDemand(ContestAwardsToConfirm::class);
+        Notification::assertSentOnDemand(ContestAwardsToConfirm::class, function ($n, $channels, $notifiable) {
+            $to = (array) $notifiable->routes['mail'];
+            sort($to);
+
+            return $to === ['admin@example.test', 'ordini@example.test', 'super@example.test'];
+        });
     }
 
     public function test_rank_reached_pays_immediately_but_only_inside_the_dates(): void
@@ -353,5 +360,54 @@ final class ContestTest extends TestCase
         $past = $this->contest(Contest::RANK, [['rank' => 'AMETHYST', 'amount' => 50]], ['starts_at' => now()->subDays(30), 'ends_at' => now()->subDays(20)]);
         RankAchievement::create(['consultant_id' => $this->d->id, 'rank_code' => 'AMETHYST', 'achieved_at' => now(), 'effective_from' => now()->toDateString(), 'source' => 'calculated']);
         $this->assertSame(0, ContestAward::where('contest_id', $past->id)->count());
+    }
+
+    private function provisionalSetup(): array
+    {
+        config(['lamess.mail_enabled' => true]);
+        Notification::fake();
+        $contest = $this->contest(Contest::RANK, [['rank' => 'CRYSTAL', 'amount' => 600]], ['payout_after_months' => 3]);
+        RankAchievement::create(['consultant_id' => $this->c->id, 'rank_code' => 'CRYSTAL', 'achieved_at' => now(), 'effective_from' => '2026-12-01', 'source' => 'calculated']);
+
+        return [$contest, ContestAward::firstOrFail()];
+    }
+
+    public function test_rank_award_is_provisional_and_cannot_be_confirmed_before_the_months_pass(): void
+    {
+        [$contest, $award] = $this->provisionalSetup();
+
+        $this->assertSame(ContestAward::PROVISIONAL, $award->status);
+        $this->assertSame('2027-03-01', $award->matures_at->toDateString());
+        Notification::assertSentOnDemand(ContestAwardsToConfirm::class, fn ($n) => $n->provisional === true);
+        $this->expectException(RuntimeException::class);
+        app(ContestService::class)->confirm($award);
+    }
+
+    public function test_provisional_award_becomes_confirmable_after_three_months_with_the_rank_kept_or_higher(): void
+    {
+        [$contest, $award] = $this->provisionalSetup();
+        $codes = array_column(RankPalette::forPlan(), 'code');
+        $higher = $codes[array_search('CRYSTAL', $codes, true) + 1];
+        $this->history($this->c, ['2026-12' => ['CRYSTAL', 'CRYSTAL'], '2027-01' => [$higher, $higher]]);
+
+        $this->assertSame(['matured' => 0, 'lost' => 0], app(ContestService::class)->matureProvisional(), 'mancano mesi chiusi');
+        $this->history($this->c, ['2027-02' => ['CRYSTAL', 'CRYSTAL']]);
+        Notification::fake();
+        $this->assertSame(['matured' => 1, 'lost' => 0], app(ContestService::class)->matureProvisional());
+
+        $this->assertSame(ContestAward::CALCULATED, $award->refresh()->status);
+        Notification::assertSentOnDemand(ContestAwardsToConfirm::class, fn ($n) => $n->provisional === false);
+        app(ContestService::class)->confirm($award);
+        $this->assertSame(1, WalletTransaction::where('type', 'contest_award')->count());
+    }
+
+    public function test_provisional_award_lapses_if_the_rank_drops_in_those_months(): void
+    {
+        [$contest, $award] = $this->provisionalSetup();
+        $codes = array_column(RankPalette::forPlan(), 'code');
+        $this->history($this->c, ['2026-12' => ['CRYSTAL', 'CRYSTAL'], '2027-01' => [$codes[0], $codes[0]]]);
+
+        $this->assertSame(['matured' => 0, 'lost' => 1], app(ContestService::class)->matureProvisional());
+        $this->assertSame(ContestAward::CANCELLED, $award->refresh()->status);
     }
 }

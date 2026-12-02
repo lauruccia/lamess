@@ -95,6 +95,9 @@ class ContestResource extends Resource
                 Toggle::make('include_granted')->label('Includi qualifiche garantite o forzate')->default(false)->inline(false)->visible(fn (Get $get) => $get('goal_type') === Contest::RANK)
                     ->helperText('Spento: contano solo le qualifiche ottenute con i requisiti del piano. Acceso: anche «mantieni fino al…» e quelle assegnate a mano.')
                     ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::RANK && (bool) $state),
+                TextInput::make('payout_after_months')->label('Pagabile dopo (mesi)')->numeric()->minValue(0)->maxValue(36)->default(0)->visible(fn (Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') !== 'hold')
+                    ->helperText('0 = subito. Es. 3: il premio nasce provvisorio e si può confermare dopo 3 mesi chiusi con qualifica mantenuta o più alta.')
+                    ->dehydratedWhenHidden()->dehydrateStateUsing(fn ($state, Get $get) => $get('goal_type') === Contest::RANK && $get('rank_mode') !== 'hold' ? (int) $state : 0),
                 Select::make('display_unit')->label('Mostra i premi in')->options(Contest::UNITS)->default('eur')->required()->live()->helperText('1 KY = 1 €. Cambia solo come compaiono.'),
                 Toggle::make('active')->label('Attivo')->default(false)->inline(false)->helperText('Spento: non calcola premi.'),
                 Textarea::make('description')->label('Testo che vedono gli incaricati')->rows(2)->maxLength(1000)->columnSpanFull()->placeholder('Una riga che spiega il contest (facoltativo)'),

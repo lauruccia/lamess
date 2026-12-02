@@ -21,7 +21,7 @@ class ContestAwardsToConfirm extends Notification implements ShouldQueueAfterCom
     public int $tries = 3;
 
     /** @param  Collection<int, ContestAward>  $awards */
-    public function __construct(public Contest $contest, public Collection $awards) {}
+    public function __construct(public Contest $contest, public Collection $awards, public bool $provisional = false) {}
 
     public function via(object $notifiable): array
     {
@@ -31,13 +31,19 @@ class ContestAwardsToConfirm extends Notification implements ShouldQueueAfterCom
     public function toMail(object $notifiable): MailMessage
     {
         $n = $this->awards->count();
-        $mail = (new MailMessage)->subject(($n === 1 ? 'Un premio' : "{$n} premi").' da confermare - '.$this->contest->name)
-            ->greeting('Obiettivo raggiunto nel contest «'.$this->contest->name.'»')
-            ->line($n === 1 ? 'Questo incaricato ha raggiunto un obiettivo. Il premio aspetta la tua conferma:' : 'Questi incaricati hanno raggiunto un obiettivo. I premi aspettano la tua conferma:');
+        if ($this->provisional) {
+            $mail = (new MailMessage)->subject(($n === 1 ? 'Un premio provvisorio' : "{$n} premi provvisori").' - '.$this->contest->name)
+                ->greeting('Obiettivo raggiunto nel contest «'.$this->contest->name.'»')
+                ->line(($n === 1 ? 'Questo incaricato ha raggiunto un obiettivo.' : 'Questi incaricati hanno raggiunto un obiettivo.').' Il premio è provvisorio: diventa da confermare dopo '.(int) $this->contest->payout_after_months.' mesi di qualifica mantenuta o incrementata.');
+        } else {
+            $mail = (new MailMessage)->subject(($n === 1 ? 'Un premio' : "{$n} premi").' da confermare - '.$this->contest->name)
+                ->greeting('Premio da confermare nel contest «'.$this->contest->name.'»')
+                ->line($n === 1 ? 'Questo incaricato ha raggiunto un obiettivo. Il premio aspetta la tua conferma:' : 'Questi incaricati hanno raggiunto un obiettivo. I premi aspettano la tua conferma:');
+        }
         foreach ($this->awards->loadMissing('consultant') as $a) {
-            $mail->line('• '.($a->consultant?->name ?? 'Incaricato').' - '.$a->tier_label.': '.$this->contest->money($a->amount));
+            $mail->line('• '.($a->consultant?->name ?? 'Incaricato').' - '.$a->tier_label.': '.$this->contest->money($a->amount).($this->provisional && $a->matures_at ? ' (pagabile dal '.$a->matures_at->timezone('Europe/Rome')->format('d/m/Y').')' : ''));
         }
 
-        return $mail->action('Conferma i premi', ContestAwardResource::getUrl('index'));
+        return $mail->action($this->provisional ? 'Vedi i premi' : 'Conferma i premi', ContestAwardResource::getUrl('index'));
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Contests;
 
+use App\Domain\Access\Roles;
 use App\Domain\Orders\OrderService;
 use App\Domain\Wallet\WalletService;
 use App\Domain\Wallet\WithdrawalService;
@@ -12,6 +13,7 @@ use App\Models\Contest;
 use App\Models\ContestAward;
 use App\Models\User;
 use App\Notifications\ContestAwardsToConfirm;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -60,6 +62,12 @@ final class ContestService
                     'explanation' => ['goal' => $contest->goal_type, 'value' => $m['value'], 'tier' => $tier['key'], 'period' => [$contest->starts_at->toDateTimeString(), $contest->ends_at->toDateTimeString()]],
                 ]);
                 $award->status = ContestAward::CALCULATED;
+                if ($isNew && $contest->needsMaturity()) {
+                    $since = isset($m['since'][$tier['rank']]) ? CarbonImmutable::parse($m['since'][$tier['rank']]) : CarbonImmutable::now()->addMonth()->startOfMonth();
+                    $award->status = ContestAward::PROVISIONAL;
+                    $award->matures_at = $since->addMonths((int) $contest->payout_after_months);
+                    $award->explanation = ($award->explanation ?? []) + ['since' => $since->toDateString(), 'rank' => $tier['rank'], 'months' => (int) $contest->payout_after_months];
+                }
                 $award->save();
                 $res[$isNew ? 'new' : 'updated']++;
                 if ($isNew) {
@@ -67,22 +75,25 @@ final class ContestService
                 }
             }
         }
-        $this->notifyAdmins($contest, $created);
+        $this->notifyAdmins($contest, $created->where('status', ContestAward::CALCULATED), false);
+        $this->notifyAdmins($contest, $created->where('status', ContestAward::PROVISIONAL), true);
 
         return $res;
     }
 
     /** Avvisa gli admin dei premi nuovi da confermare; non blocca mai il calcolo. */
-    private function notifyAdmins(Contest $contest, Collection $awards): void
+    private function notifyAdmins(Contest $contest, Collection $awards, bool $provisional = false): void
     {
         if ($awards->isEmpty() || ! config('lamess.mail_enabled')) {
             return;
         }
 
         try {
-            $to = app(OrderService::class)->newOrderRecipients();
+            // sempre tutti gli admin e i super admin, più l'eventuale elenco degli avvisi ordini
+            $to = collect(User::role([Roles::ADMIN, Roles::SUPER_ADMIN])->whereNotNull('email')->pluck('email'))
+                ->merge(OrderService::mailList('lamess.orders.admin_mail_to'))->map(fn ($e) => strtolower(trim((string) $e)))->filter()->unique()->values()->all();
             if ($to !== []) {
-                Notification::route('mail', $to)->notify(new ContestAwardsToConfirm($contest, $awards));
+                Notification::route('mail', $to)->notify(new ContestAwardsToConfirm($contest, $awards->values(), $provisional));
             }
         } catch (\Throwable $e) {
             Log::warning('Avviso premi contest agli admin non inviato', ['errore' => $e->getMessage()]);
@@ -109,7 +120,7 @@ final class ContestService
     public function confirm(ContestAward $award, ?User $by = null, bool $credit = true): ContestAward
     {
         if ($award->status !== ContestAward::CALCULATED) {
-            throw new RuntimeException('Il premio non è più da confermare.');
+            throw new RuntimeException($award->status === ContestAward::PROVISIONAL ? 'Il premio è provvisorio: si può confermare dopo i mesi di qualifica mantenuta.' : 'Il premio non è più da confermare.');
         }
         $award->forceFill(['status' => ContestAward::CONFIRMED, 'confirmed_at' => now(), 'confirmed_by' => $by?->id])->save();
 
@@ -154,7 +165,7 @@ final class ContestService
     /** Annulla un premio non ancora pagato. */
     public function cancel(ContestAward $award, ?string $note = null): ContestAward
     {
-        if (! in_array($award->status, [ContestAward::CALCULATED, ContestAward::CONFIRMED], true) || $award->wallet_credited_at !== null) {
+        if (! in_array($award->status, [ContestAward::PROVISIONAL, ContestAward::CALCULATED, ContestAward::CONFIRMED], true) || $award->wallet_credited_at !== null) {
             throw new RuntimeException('Un premio già pagato non si annulla.');
         }
         $award->forceFill(['status' => ContestAward::CANCELLED, 'note' => $note])->save();
@@ -162,10 +173,43 @@ final class ContestService
         return $award;
     }
 
+    /**
+     * Premi provvisori: dopo N mesi chiusi di qualifica mantenuta o incrementata diventano «da confermare» (e gli admin sono avvisati);
+     * se in uno di quei mesi la qualifica era più bassa decadono. Un contest spento li lascia in attesa.
+     *
+     * @return array{matured: int, lost: int}
+     */
+    public function matureProvisional(): array
+    {
+        $out = ['matured' => 0, 'lost' => 0];
+        $byContest = [];
+        foreach (ContestAward::where('status', ContestAward::PROVISIONAL)->with('contest')->get() as $a) {
+            $c = $a->contest;
+            if ($c === null || ! $c->active) {
+                continue;
+            }
+            $state = $this->metrics->maintenance($c, (int) $a->consultant_id, (string) ($a->explanation['rank'] ?? ''), $a->explanation['since'] ?? null);
+            if ($state === 'ok') {
+                $a->forceFill(['status' => ContestAward::CALCULATED, 'matured_at' => now(), 'calculated_at' => now()])->save();
+                $byContest[$c->id][] = $a;
+                $out['matured']++;
+            } elseif ($state === 'lost') {
+                $a->forceFill(['status' => ContestAward::CANCELLED, 'note' => 'Qualifica non mantenuta per '.(int) $c->payout_after_months.' mesi'])->save();
+                $out['lost']++;
+            }
+        }
+        foreach ($byContest as $list) {
+            $this->notifyAdmins($list[0]->contest, collect($list), false);
+        }
+
+        return $out;
+    }
+
     /** Calcola tutti i contest attivi (lo chiama la pianificazione oraria). @return array{contests: int, new: int} */
     public function calculateActive(): array
     {
         $out = ['contests' => 0, 'new' => 0];
+        $this->matureProvisional();
         foreach (Contest::where('active', true)->get() as $c) {
             if (! $c->acceptsCalculation()) {
                 continue;

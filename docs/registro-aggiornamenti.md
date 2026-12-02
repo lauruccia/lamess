@@ -57,6 +57,20 @@
   ```
 - Senza le tabelle le due nuove voci di menu danno errore: eseguire l'SQL prima del deploy.
 
+## 2026-12-02 — Contest qualifica: premio provvisorio, pagabile dopo N mesi
+- Nel contest «qualifica» (modalità *nuove qualifiche*) c'è **Pagabile dopo (mesi)**, es. 3 per «se mantenuta o incrementata per almeno 3 mesi consecutivi». Il premio nasce **subito**, ma **provvisorio**: gli admin ricevono l'avviso, l'incaricato lo vede come «Provvisorio · dal gg/mm/aaaa», e non si può confermare.
+- Dopo N mesi chiusi dal giorno in cui la qualifica è in vigore, se in ognuno la qualifica era la stessa o più alta, diventa **da confermare** (nuova email agli admin) e l'admin lo conferma come gli altri. Se in uno di quei mesi la qualifica era più bassa, il premio decade da solo. Il controllo è orario e parte anche a ogni evento; un contest spento lascia i provvisori in attesa.
+- Migrazione `2026_12_02_130000_contests_payout_after`. Esegui in phpMyAdmin prima del deploy:
+  ```sql
+  ALTER TABLE contests ADD COLUMN payout_after_months TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER include_granted;
+  ALTER TABLE contest_awards
+    ADD COLUMN matures_at DATETIME NULL AFTER calculated_at,
+    ADD COLUMN matured_at DATETIME NULL AFTER matures_at;
+
+  INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_02_130000_contests_payout_after', MAX(batch) + 1 FROM migrations;
+  ```
+
 ## 2026-12-02 — Contest: premio calcolato subito e avviso agli admin
 - Il premio non si calcola più a mano né a fine contest: nasce nel momento in cui l'incaricato raggiunge l'obiettivo dentro le date (ordine pagato, qualifica raggiunta, cliente assegnato, nuovo incaricato attivo). Sul web il calcolo parte subito dopo la risposta all'utente, senza rallentarlo; resta anche il controllo orario `lamess:contest` come rete di sicurezza.
 - Il premio nasce **da confermare**: gli admin ricevono una email (stessi destinatari degli avvisi di nuovo ordine, solo se le email sono attive) e il menu «Premi dei contest» mostra il numero di premi da confermare. L'accredito in Tasca avviene alla conferma dell'admin.

@@ -31,7 +31,7 @@ class ContestAwardResource extends Resource
     use GatedByPermission;
 
     public const STATUS = [
-        ContestAward::CALCULATED => 'Da confermare', ContestAward::CONFIRMED => 'Confermato',
+        ContestAward::PROVISIONAL => 'Provvisorio', ContestAward::CALCULATED => 'Da confermare', ContestAward::CONFIRMED => 'Confermato',
         ContestAward::PAID => 'Pagato', ContestAward::CANCELLED => 'Annullato',
     ];
 
@@ -121,8 +121,9 @@ class ContestAwardResource extends Resource
             TextColumn::make('amount')->label('Premio')->formatStateUsing(fn ($state, ContestAward $r) => $r->contest?->money($state) ?? '€ '.number_format((float) $state, 2, ',', '.'))->alignEnd()->sortable(),
             TextColumn::make('status')->label('Stato')->badge()->formatStateUsing(fn ($state) => self::STATUS[$state] ?? $state)
                 ->color(fn ($state) => match ($state) {
-                    ContestAward::PAID => 'success', ContestAward::CONFIRMED => 'info', ContestAward::CANCELLED => 'gray', default => 'warning',
+                    ContestAward::PAID => 'success', ContestAward::CONFIRMED => 'info', ContestAward::CANCELLED, ContestAward::PROVISIONAL => 'gray', default => 'warning',
                 }),
+            TextColumn::make('matures_at')->label('Pagabile dal')->dateTime('d/m/Y')->timezone('Europe/Rome')->placeholder('—')->sortable(),
             TextColumn::make('calculated_at')->label('Calcolato il')->dateTime('d/m/Y H:i')->timezone('Europe/Rome')->sortable(),
             TextColumn::make('confirmer.name')->label('Confermato da')->placeholder('—')->toggleable(),
             TextColumn::make('paid_at')->label('Pagato il')->dateTime('d/m/Y H:i')->timezone('Europe/Rome')->placeholder('—'),

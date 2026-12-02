@@ -64,6 +64,12 @@ class Contest extends Model
     }
 
     /** Importo di un premio come lo vede l'utente: «€ 150,00» oppure «150 KY» (1 KY = 1 €). */
+    /** Premio provvisorio subito, pagabile dopo N mesi di qualifica mantenuta o incrementata. */
+    public function needsMaturity(): bool
+    {
+        return $this->goal_type === self::RANK && $this->rank_mode !== 'hold' && (int) $this->payout_after_months > 0;
+    }
+
     public function money(mixed $v): string
     {
         return $this->display_unit === 'ky' ? Money::ky($v).' KY' : '€ '.Money::eur($v);

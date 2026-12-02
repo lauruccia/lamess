@@ -157,7 +157,7 @@ final class IvdLetterSigning
             $pdf = Pdf::loadView('pdf.ivd-letter-version', [
                 'sig' => $sig, 'version' => $v, 'profile' => $profile, 'consultant' => $consultant, 'signedAt' => $now,
                 'decl' => $declarations, 'accepted' => $accepted, 'items' => $this->items($v), 'html' => $this->template->render($declarations, null, null, $v),
-                'regolamentoHtml' => app(RegolamentoDocument::class)->html(), 'regolamentoVersion' => app(RegolamentoDocument::class)->version(),
+                'regolamentoHtml' => app(RegolamentoDocument::class)->safeHtml(), 'regolamentoVersion' => app(RegolamentoDocument::class)->version(),
             ])->output();
             $path = "contracts/letter-{$sig->id}.pdf";
             Storage::put($path, $pdf);

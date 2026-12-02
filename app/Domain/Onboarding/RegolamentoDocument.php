@@ -46,6 +46,12 @@ final class RegolamentoDocument
         return (string) Str::markdown($md);
     }
 
+    /** Testo da mostrare o stampare: ripulito anche in uscita. L'impronta ({@see hash()}) resta calcolata sul testo salvato. */
+    public function safeHtml(): string
+    {
+        return app(LegalHtmlSanitizer::class)->clean($this->html());
+    }
+
     public function articles1341(): string
     {
         return filled($this->row()?->articles_1341) ? (string) $this->row()->articles_1341 : IvdAcceptances::REGOLAMENTO_1341;
@@ -128,6 +134,8 @@ final class RegolamentoDocument
 
     private function norm(string $html): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', strip_tags(str_replace(['&nbsp;', "\u{00A0}"], ' ', preg_replace('/<\/(p|li|h\d)>/i', ' ', $html)))));
+        $text = html_entity_decode(strip_tags(str_replace(['&nbsp;', "\u{00A0}"], ' ', (string) preg_replace('/<\/(p|li|h\d)>/i', ' ', $html))), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 }

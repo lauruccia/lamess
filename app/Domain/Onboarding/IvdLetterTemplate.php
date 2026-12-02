@@ -33,8 +33,6 @@ final class IvdLetterTemplate
 
     public const OPTIONAL_TOKENS = ['SE_CANONE', 'ALTRIMENTI', 'FINE_SE', 'IMPORTO_CANONE'];
 
-    private const ALLOWED_TAGS = '<p><br><strong><b><em><i><u><s><ul><ol><li><h1><h2><h3><h4><a><span><div><blockquote><table><thead><tbody><tr><td><th><hr>';
-
     public function current(): ?IvdLetterVersion
     {
         if (! Schema::hasTable('ivd_letter_versions')) {
@@ -76,7 +74,8 @@ final class IvdLetterTemplate
      */
     public function render(array $decl = [], ?bool $feeEnabled = null, mixed $feeAmount = null, ?IvdLetterVersion $v = null): string
     {
-        return $this->renderBody($this->body($v), $decl, $feeEnabled, $feeAmount);
+        // Si ripulisce anche in uscita: i testi salvati prima del nuovo filtro non devono più poter portare codice.
+        return $this->renderBody($this->sanitize($this->body($v)), $decl, $feeEnabled, $feeAmount);
     }
 
     /** @param  array<string,mixed>  $decl */
@@ -108,14 +107,10 @@ final class IvdLetterTemplate
         return '<div class="ivd-letter">'.$body.'</div>';
     }
 
-    /** Pulisce l'HTML dell'editor: solo i tag di un testo normale, niente script né attributi di evento. */
+    /** Pulisce l'HTML dell'editor: solo ciò che è nell'elenco di {@see LegalHtmlSanitizer}, niente script, stili o gestori di eventi. */
     public function sanitize(string $html): string
     {
-        $html = strip_tags($html, self::ALLOWED_TAGS);
-        $html = (string) preg_replace('/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
-        $html = (string) preg_replace('/(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2/i', '$1=$2#$2', $html);
-
-        return trim($html);
+        return app(LegalHtmlSanitizer::class)->clean($html);
     }
 
     /** Controlla che i segnaposto non siano stati rovinati dalla modifica. @throws OnboardingException */

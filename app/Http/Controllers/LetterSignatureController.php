@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Onboarding\IvdLetterSigning;
-use App\Domain\Onboarding\IvdLetterTemplate;
 use App\Domain\Onboarding\OnboardingException;
+use App\Domain\Onboarding\RegolamentoDocument;
 use App\Models\IvdLetterSignature;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +29,7 @@ class LetterSignatureController extends Controller
         return view('site.area.letter-sign', [
             'sig' => $sig, 'version' => $sig->version, 'user' => $user, 'items' => $signing->items($sig->version),
             'hint' => session('signature_hint'),
-            'regolamentoHtml' => app(\App\Domain\Onboarding\RegolamentoDocument::class)->html(), 'regolamentoVersion' => app(\App\Domain\Onboarding\RegolamentoDocument::class)->version(),
+            'regolamentoHtml' => app(RegolamentoDocument::class)->safeHtml(), 'regolamentoVersion' => app(RegolamentoDocument::class)->version(),
         ]);
     }
 

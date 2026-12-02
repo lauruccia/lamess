@@ -1,1 +1,1 @@
-<div class="legal-body">{!! app(\App\Domain\Onboarding\RegolamentoDocument::class)->html() !!}</div>
+<div class="legal-body">{!! app(\App\Domain\Onboarding\RegolamentoDocument::class)->safeHtml() !!}</div>

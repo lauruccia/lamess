@@ -53,7 +53,7 @@ class WalletController extends Controller
         try {
             $r = $svc->request($c, str_replace(',', '.', $data['amount']), $data['currency'] ?? WalletTransaction::EUR);
         } catch (WalletException $e) {
-            return back()->withErrors([($data['currency'] ?? 'eur') === WalletTransaction::KY ? 'amount_ky' : 'amount' => $e->getMessage()])->withInput();
+            return back()->withErrors(['amount' => $e->getMessage()])->withInput();
         }
         if ($r->isKy()) {
             return back()->with('status', 'Richiesta di prelievo in KY inviata. Ti avvisiamo per email quando viene pagata in KMoney.');

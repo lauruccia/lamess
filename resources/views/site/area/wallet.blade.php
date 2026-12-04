@@ -73,28 +73,30 @@
    </div>
   </section>
   @if($enabled)
-   <form method="post" action="/area/wallet/prelievo" class="panel accent" enctype="multipart/form-data">@csrf
+   @php($wCur = old('currency') === 'ky' ? 'ky' : 'eur')
+   <form method="post" action="/area/wallet/prelievo" class="panel accent" enctype="multipart/form-data" id="w-form">@csrf
     <header><h2>Chiedi un prelievo</h2></header>
     <div class="panel-body">
-     <label for="w-amount">Importo lordo (€)</label><input id="w-amount" name="amount" inputmode="decimal" value="{{ old('currency') === 'ky' ? '' : old('amount') }}" placeholder="0,00">
+     <label for="w-cur">Cosa vuoi prelevare</label>
+     <select id="w-cur" name="currency" onchange="wCur(this.value)">
+      <option value="eur" @selected($wCur === 'eur')>Euro (€) · disponibili € {{ $eur($s['available']) }}</option>
+      <option value="ky" @selected($wCur === 'ky')>KMoney (KY) · disponibili {{ \App\Support\Money::ky($sKy['available']) }} KY</option>
+     </select>
+     <label for="w-amount" style="margin-top:10px"><span id="w-amount-l">{{ $wCur === 'ky' ? 'Importo (KY)' : 'Importo lordo (€)' }}</span></label><input id="w-amount" name="amount" inputmode="decimal" value="{{ old('amount') }}" placeholder="0,00">
      @error('amount')<p class="err">{{ $message }}</p>@enderror
-     <label for="w-doc" style="margin-top:10px">Fattura o ricevuta (facoltativa)</label><input id="w-doc" type="file" name="document" accept=".pdf,.jpg,.jpeg,.png">
-     @error('document')<p class="err">{{ $message }}</p>@enderror
-     <p class="muted" style="margin:6px 0 0;font-size:13px">Puoi allegarla ora oppure aggiungerla dopo dalla richiesta. Non è obbligatoria per prelevare.</p>
-     <p class="muted" style="margin:10px 0 0;font-size:13px">Minimo € 15,00. Dal prelievo si detraggono la commissione bonifico di € {{ $eur($fee) }} e le eventuali trattenute fiscali, indicate nella ricevuta. Il bonifico parte entro 5 giorni lavorativi dall'approvazione.</p>
+     <div id="w-eur" @if($wCur === 'ky') hidden @endif>
+      <label for="w-doc" style="margin-top:10px">Fattura o ricevuta (facoltativa)</label><input id="w-doc" type="file" name="document" accept=".pdf,.jpg,.jpeg,.png">
+      @error('document')<p class="err">{{ $message }}</p>@enderror
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Puoi allegarla ora oppure aggiungerla dopo dalla richiesta. Non è obbligatoria per prelevare.</p>
+      <p class="muted" style="margin:10px 0 0;font-size:13px">Minimo € 15,00. Dal prelievo si detraggono la commissione bonifico di € {{ $eur($fee) }} e le eventuali trattenute fiscali, indicate nella ricevuta. Il bonifico parte entro 5 giorni lavorativi dall'approvazione.</p>
+     </div>
+     <div id="w-ky" @if($wCur === 'eur') hidden @endif>
+      <p class="muted" style="margin:10px 0 0;font-size:13px">Minimo {{ \App\Support\Money::ky($kyMin) }} KY, senza ritenute né commissioni. I KY vengono accreditati sul tuo conto KMoney dall'amministrazione e non servono fattura né ricevuta.</p>
+     </div>
      <div class="form-actions"><button>Invia la richiesta</button></div>
     </div>
    </form>
-   <form method="post" action="/area/wallet/prelievo" class="panel accent">@csrf
-    <input type="hidden" name="currency" value="ky">
-    <header><h2>Chiedi un prelievo in KY</h2></header>
-    <div class="panel-body">
-     <label for="w-amount-ky">Importo (KY)</label><input id="w-amount-ky" name="amount" inputmode="decimal" value="{{ old('currency') === 'ky' ? old('amount') : '' }}" placeholder="0">
-     @error('amount_ky')<p class="err">{{ $message }}</p>@enderror
-     <p class="muted" style="margin:10px 0 0;font-size:13px">Minimo {{ \App\Support\Money::ky($kyMin) }} KY, senza ritenute né commissioni. I KY vengono accreditati sul tuo conto KMoney dall'amministrazione e non servono fattura né ricevuta.</p>
-     <div class="form-actions"><button>Invia la richiesta in KY</button></div>
-    </div>
-   </form>
+   <script>function wCur(v){var ky=v==='ky';document.getElementById('w-eur').hidden=ky;document.getElementById('w-ky').hidden=!ky;document.getElementById('w-amount-l').textContent=ky?'Importo (KY)':'Importo lordo (€)';}</script>
   @else
    <section class="panel"><div class="panel-body"><strong>Pagamento automatico</strong><p class="muted" style="margin:4px 0 0">I compensi vengono pagati in automatico ogni mese: non serve chiedere il prelievo.</p></div></section>
   @endif

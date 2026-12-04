@@ -12,6 +12,7 @@ use App\Models\Consultant;
 use App\Models\Contest;
 use App\Models\ContestAward;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use App\Notifications\ContestAwardsToConfirm;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -127,7 +128,10 @@ final class ContestService
         return $credit ? $this->creditToTasca($award->refresh()) : $award;
     }
 
-    /** Accredita in Tasca (se attiva): da lì il premio è prelevabile e vale +25% sugli acquisti, come i compensi. Altrimenti resta confermato, da pagare a mano. */
+    /**
+     * Accredita in Tasca (se attiva), nella valuta del contest: € (prelevabili e +25% sugli acquisti, come i compensi) oppure KY
+     * (saldo KMoney separato, prelevabile con «Segna come pagato» dell'admin). Altrimenti resta confermato, da pagare a mano.
+     */
     public function creditToTasca(ContestAward $award): ContestAward
     {
         if ($award->status !== ContestAward::CONFIRMED || $award->wallet_credited_at !== null) {
@@ -143,8 +147,10 @@ final class ContestService
                 return $award;
             }
             $consultant = Consultant::withoutGlobalScopes()->findOrFail($locked->consultant_id);
-            $name = (string) Contest::query()->whereKey($locked->contest_id)->value('name');
-            $this->wallet->post($consultant, 'contest_award', (string) $locked->amount, 'Premio contest «'.$name.'» — '.$locked->tier_label);
+            $contest = Contest::query()->whereKey($locked->contest_id)->first(['id', 'name', 'display_unit']);
+            $name = (string) $contest?->name;
+            $currency = $contest?->display_unit === 'ky' ? WalletTransaction::KY : WalletTransaction::EUR;
+            $this->wallet->post($consultant, 'contest_award', (string) $locked->amount, 'Premio contest «'.$name.'» — '.$locked->tier_label, ['currency' => $currency]);
             $locked->forceFill(['status' => ContestAward::PAID, 'paid_at' => now(), 'wallet_credited_at' => now()])->save();
 
             return $locked;

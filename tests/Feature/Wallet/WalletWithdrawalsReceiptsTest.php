@@ -259,7 +259,7 @@ final class WalletWithdrawalsReceiptsTest extends TestCase
         app(PayoutService::class)->markPaid($payout, 'CRO999', new \DateTimeImmutable('2026-11-18'));
 
         $this->assertSame('paid', $r->refresh()->status);
-        $types = WalletTransaction::where('withdrawal_request_id', $r->id)->pluck('amount', 'type')->map(fn ($x) => (string) $x)->all();
+        $types = WalletTransaction::where('withdrawal_request_id', $r->id)->orderBy('id')->pluck('amount', 'type')->map(fn ($x) => (string) $x)->all();
         $this->assertSame(['withholding_tax' => '-17.94', 'transfer_fee' => '-2.50', 'withdrawal' => '-79.56'], $types);
         $this->assertSame('788.00', (string) app(WalletService::class)->balance($a->id)); // 888 − 100
         $this->assertSame(1, CommissionReceipt::count());

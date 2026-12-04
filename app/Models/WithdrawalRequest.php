@@ -40,6 +40,17 @@ class WithdrawalRequest extends Model
         return $this->belongsTo(Payout::class);
     }
 
+    public function isKy(): bool
+    {
+        return $this->currency === WalletTransaction::KY;
+    }
+
+    /** Lordo con l'unità della richiesta («€ 120,00» o «120 KY»). */
+    public function grossLabel(): string
+    {
+        return WalletTransaction::format($this->gross, (string) ($this->currency ?: WalletTransaction::EUR));
+    }
+
     /** Ancora impegna il saldo: richiesto o approvato ma non ancora pagato. */
     public function reservesBalance(): bool
     {

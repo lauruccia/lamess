@@ -22,9 +22,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class WalletService
 {
-    public function balance(int $consultantId): BigDecimal
+    /** Saldo in una valuta: «eur» (compensi) o «ky» (KMoney, premi dei contest in KY). Le due valute non si sommano mai. */
+    public function balance(int $consultantId, string $currency = WalletTransaction::EUR): BigDecimal
     {
-        return Num::money(BigDecimal::of((string) (WalletTransaction::where('consultant_id', $consultantId)->sum('amount') ?? 0)));
+        return Num::money(BigDecimal::of((string) (WalletTransaction::where('consultant_id', $consultantId)->where('currency', $currency)->sum('amount') ?? 0)));
     }
 
     /**
@@ -56,28 +57,29 @@ final class WalletService
     }
 
     /** Importo già impegnato da prelievi richiesti o approvati e non ancora pagati. */
-    public function reserved(int $consultantId, ?int $exceptRequestId = null): BigDecimal
+    public function reserved(int $consultantId, ?int $exceptRequestId = null, string $currency = WalletTransaction::EUR): BigDecimal
     {
-        $sum = WithdrawalRequest::where('consultant_id', $consultantId)->whereIn('status', [WithdrawalRequest::REQUESTED, WithdrawalRequest::APPROVED])
+        $sum = WithdrawalRequest::where('consultant_id', $consultantId)->where('currency', $currency)->whereIn('status', [WithdrawalRequest::REQUESTED, WithdrawalRequest::APPROVED])
             ->when($exceptRequestId, fn ($q) => $q->where('id', '!=', $exceptRequestId))->sum('gross');
 
         return Num::money(BigDecimal::of((string) ($sum ?? 0)));
     }
 
     /**
-     * Saldo, quota disponibile e quota bloccata (KYC non verificato, IBAN mancante, pagamenti sospesi) con i motivi.
+     * Saldo, quota disponibile e quota bloccata (KYC non verificato, IBAN mancante, pagamenti sospesi) con i motivi, nella valuta indicata.
+     * In KY non serve l'IBAN (il pagamento si fa in KMoney) e non esistono crediti «solo acquisti».
      *
      * @return array{balance:string, reserved:string, available:string, blocked:string, reasons:list<string>}
      */
-    public function situation(Consultant $c, ?int $exceptRequestId = null): array
+    public function situation(Consultant $c, ?int $exceptRequestId = null, string $currency = WalletTransaction::EUR): array
     {
-        $balance = $this->balance($c->id);
-        $reserved = $this->reserved($c->id, $exceptRequestId);
+        $balance = $this->balance($c->id, $currency);
+        $reserved = $this->reserved($c->id, $exceptRequestId, $currency);
         $reasons = [];
         if ($c->kyc_status !== 'verified') {
             $reasons[] = 'KYC non verificato';
         }
-        if (blank($c->iban)) {
+        if ($currency === WalletTransaction::EUR && blank($c->iban)) {
             $reasons[] = 'IBAN mancante';
         }
         if ($c->bonus_hold) {
@@ -86,7 +88,7 @@ final class WalletService
         if ($c->status === 'terminated') {
             $reasons[] = 'incarico cessato';
         }
-        $free = Num::max(Num::zero(), $balance->minus($reserved)->minus($this->purchaseOnlyCredit($c->id)));
+        $free = Num::max(Num::zero(), $balance->minus($reserved)->minus($currency === WalletTransaction::EUR ? $this->purchaseOnlyCredit($c->id) : Num::zero()));
         $blocked = $reasons === [] ? Num::zero() : Num::max(Num::zero(), $balance);
 
         return [
@@ -128,7 +130,7 @@ final class WalletService
     public function assertReversible(Period $period): void
     {
         $closedAt = $period->closed_at;
-        if ($closedAt !== null && WalletTransaction::whereIn('type', ['withdrawal', 'purchase_debit'])->where('created_at', '>=', $closedAt)->exists()) {
+        if ($closedAt !== null && WalletTransaction::where('currency', WalletTransaction::EUR)->whereIn('type', ['withdrawal', 'purchase_debit'])->where('created_at', '>=', $closedAt)->exists()) {
             throw new WalletException('Dopo la chiusura di questo mese sono stati pagati prelievi o acquisti con i compensi dal wallet: non si può riaprire. Correggi con una rettifica.');
         }
     }
@@ -157,7 +159,7 @@ final class WalletService
         return $tx;
     }
 
-    /** @param array{period_id?:int, settlement_id?:int, payout_id?:int, withdrawal_request_id?:int} $refs */
+    /** @param array{period_id?:int, settlement_id?:int, payout_id?:int, withdrawal_request_id?:int, order_id?:int, currency?:string} $refs */
     public function post(Consultant $c, string $type, BigDecimal|string $amount, string $description, array $refs = []): WalletTransaction
     {
         if (! isset(WalletTransaction::TYPES[$type])) {
@@ -167,10 +169,14 @@ final class WalletService
         return DB::transaction(function () use ($c, $type, $amount, $description, $refs): WalletTransaction {
             Consultant::whereKey($c->id)->lockForUpdate()->first(); // serializza le scritture sullo stesso wallet
             $amount = Num::money($amount);
-            $last = WalletTransaction::where('consultant_id', $c->id)->orderByDesc('id')->value('balance_after');
+            $currency = $refs['currency'] ?? WalletTransaction::EUR;
+            if (! in_array($currency, WalletTransaction::CURRENCIES, true)) {
+                throw new WalletException("Valuta sconosciuta: {$currency}");
+            }
+            $last = WalletTransaction::where('consultant_id', $c->id)->where('currency', $currency)->orderByDesc('id')->value('balance_after');
 
             return WalletTransaction::create([
-                'consultant_id' => $c->id, 'type' => $type, 'amount' => (string) $amount, 'description' => $description, 'created_by' => Actor::label(),
+                'consultant_id' => $c->id, 'type' => $type, 'currency' => $currency, 'amount' => (string) $amount, 'description' => $description, 'created_by' => Actor::label(),
                 'balance_after' => (string) Num::money(Num::of((string) ($last ?? '0'))->plus($amount)),
             ] + $refs);
         });
@@ -180,10 +186,10 @@ final class WalletService
     private function recomputeBalances(array $consultantIds): void
     {
         foreach ($consultantIds as $id) {
-            $run = BigDecimal::zero();
+            $run = [];
             foreach (WalletTransaction::where('consultant_id', $id)->orderBy('id')->get() as $t) {
-                $run = $run->plus((string) $t->amount);
-                $t->update(['balance_after' => (string) Num::money($run)]);
+                $run[$t->currency] = ($run[$t->currency] ?? BigDecimal::zero())->plus((string) $t->amount);
+                $t->update(['balance_after' => (string) Num::money($run[$t->currency])]);
             }
         }
     }

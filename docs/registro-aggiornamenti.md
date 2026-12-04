@@ -1312,3 +1312,26 @@ INSERT INTO `migrations` (`migration`,`batch`) VALUES ('2026_11_20_100000_i18n_l
 ```
 - **Dopo la migrazione**: nel pannello, *Traduzioni → «Cerca nuove stringhe»* porta nel database le frasi dei file `lang/xx.json` (stato «automatica»); poi *Lingue → Attiva* quando il traduttore ha finito. Nel `.env` basta `I18N_DRIVER` (default `fake`: nessuna chiamata esterna); per tradurre in automatico le frasi future servono `DEEPL_API_KEY`, `GOOGLE_TRANSLATE_API_KEY` o `ANTHROPIC_API_KEY`.
 - Test: `LocaleRoutingTest` (12), `TranslationAdminTest` (16).
+
+## 2026-12-04 — Tasca in € e KY, prelievi in KMoney, «Segna come pagato» una sola volta, email agli admin
+- **Saldi separati**: ogni movimento della Tasca ha la valuta (`eur`/`ky`); il saldo progressivo, il disponibile e l'impegnato dai prelievi si calcolano per valuta. I contest con «Mostra i premi in KMoney» accreditano in KY (prima accreditavano sempre in €); i premi già accreditati restano in €. Le righe esistenti restano in €.
+- **Pagina Tasca dell'incaricato**: riquadri separati per il saldo KY (compare quando c'è almeno un movimento o una richiesta in KY), movimenti con l'unità, modulo «Chiedi un prelievo in KY».
+- **Prelievo in KY**: KYC verificato + minimo (*Impostazioni → Prelievo minimo in KY*, default 15), niente IBAN/ritenute/commissioni. Approva → pagamento manuale in KMoney → **Segna come pagato** (scala i KY).
+- **Segna come pagato una sola volta** (€ e KY): richiesta e incaricato bloccati nella transazione, stato ricontrollato, indice unico (`withdrawal_request_id`, `type`) nei movimenti; `onPaid` dei € ora è idempotente. Nel pannello il pulsante è anche sulla richiesta in €.
+- **Email**: a ogni richiesta (€ o KY) avviso a tutti gli admin e super admin («Nome Cognome ha richiesto di prelevare X € / X KY»); all'incaricato conferma di ricezione, pagamento in KY e rifiuto. Best-effort: un errore di posta non blocca nulla.
+- Non incluso: pagamento di ordini con i KY della Tasca nel checkout (da fare a parte: tocca ordini e pagamenti); i KY non passano nei trasferimenti/eredità di rete (restano sull'incaricato originale); la Rettifica manuale resta solo in €.
+- **Migrazione `2026_12_04_100000_wallet_currency`** — sul sito live (senza terminale) va applicata a mano in phpMyAdmin:
+```sql
+ALTER TABLE `wallet_transactions` ADD COLUMN `currency` varchar(3) NOT NULL DEFAULT 'eur' AFTER `amount`;
+ALTER TABLE `wallet_transactions` ADD INDEX `wallet_tx_consultant_currency_idx` (`consultant_id`,`currency`,`id`);
+ALTER TABLE `wallet_transactions` ADD UNIQUE INDEX `wallet_tx_request_type_unique` (`withdrawal_request_id`,`type`);
+ALTER TABLE `withdrawal_requests` ADD COLUMN `currency` varchar(3) NOT NULL DEFAULT 'eur' AFTER `consultant_id`;
+ALTER TABLE `withdrawal_requests` ADD COLUMN `payment_reference` varchar(150) NULL;
+ALTER TABLE `withdrawal_requests` ADD COLUMN `paid_by` varchar(255) NULL;
+ALTER TABLE `withdrawal_requests` ADD INDEX `withdrawal_consultant_currency_status_idx` (`consultant_id`,`currency`,`status`);
+
+INSERT INTO `migrations` (`migration`,`batch`) VALUES ('2026_12_04_100000_wallet_currency', (SELECT IFNULL(MAX(b.batch),0)+1 FROM (SELECT batch FROM migrations) b));
+```
+- **Prima dell'indice unico** controlla che non ci siano doppioni (deve restituire 0 righe): `SELECT withdrawal_request_id, type, COUNT(*) c FROM wallet_transactions WHERE withdrawal_request_id IS NOT NULL GROUP BY withdrawal_request_id, type HAVING c > 1;` — se ne trova, correggili prima di creare l'indice.
+- Test: `WalletKyTest` (8), `ContestTest` (+1: contest in KY accredita in KY).
+

@@ -66,11 +66,13 @@ class WalletTransactionResource extends Resource
             TextColumn::make('consultant.code')->label('Codice')->searchable(),
             TextColumn::make('consultant.name')->label('Incaricato')->searchable(),
             TextColumn::make('type')->label('Tipo')->formatStateUsing(fn (string $state) => WalletTransaction::TYPES[$state] ?? $state)->badge(),
-            TextColumn::make('amount')->label('Importo €')->numeric(2),
-            TextColumn::make('balance_after')->label('Saldo €')->numeric(2),
+            TextColumn::make('currency')->label('Valuta')->badge()->formatStateUsing(fn (string $state) => $state === 'ky' ? 'KY' : '€')->color(fn (string $state) => $state === 'ky' ? 'warning' : 'gray'),
+            TextColumn::make('amount')->label('Importo')->numeric(2),
+            TextColumn::make('balance_after')->label('Saldo (nella valuta)')->numeric(2),
             TextColumn::make('description')->label('Descrizione')->limit(60),
         ])->filters([
             SelectFilter::make('type')->label('Tipo')->options(WalletTransaction::TYPES),
+            SelectFilter::make('currency')->label('Valuta')->options(['eur' => '€', 'ky' => 'KY (KMoney)']),
         ]);
     }
 

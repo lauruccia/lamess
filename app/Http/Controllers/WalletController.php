@@ -31,9 +31,13 @@ class WalletController extends Controller
     public function wallet(Request $request, WalletService $wallet)
     {
         $c = $this->me($request);
+        // I KY (KMoney) hanno un saldo a parte: la sezione compare solo se l'incaricato ha almeno un movimento o una richiesta in KY.
+        $hasKy = WalletTransaction::where('consultant_id', $c->id)->where('currency', WalletTransaction::KY)->exists()
+            || WithdrawalRequest::where('consultant_id', $c->id)->where('currency', WalletTransaction::KY)->exists();
 
         return view('site.area.wallet', [
             'enabled' => WithdrawalService::enabled(), 's' => $wallet->situation($c),
+            'hasKy' => $hasKy, 'sKy' => $wallet->situation($c, null, WalletTransaction::KY), 'kyMin' => (string) WithdrawalService::kyMinimum(),
             'transactions' => WalletTransaction::where('consultant_id', $c->id)->orderByDesc('id')->limit(100)->get(),
             'requests' => WithdrawalRequest::where('consultant_id', $c->id)->orderByDesc('id')->limit(20)->get(),
             'fee' => (string) config('lamess.fiscal.bank_fee'),
@@ -46,12 +50,16 @@ class WalletController extends Controller
         $c = $this->me($request);
         $data = $request->validate([
             'amount' => ['required', 'regex:/^\d{1,9}([.,]\d{1,2})?$/'],
+            'currency' => ['nullable', 'in:eur,ky'],
             'document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ], ['amount.regex' => 'Indica un importo valido, per esempio 120,50.', 'required' => 'Indica l\'importo.', 'document.mimes' => 'Il documento deve essere un PDF o un\'immagine JPG o PNG.', 'document.max' => 'Il documento può pesare al massimo 5 MB.']);
         try {
-            $r = $svc->request($c, str_replace(',', '.', $data['amount']));
+            $r = $svc->request($c, str_replace(',', '.', $data['amount']), $data['currency'] ?? WalletTransaction::EUR);
         } catch (WalletException $e) {
-            return back()->withErrors(['amount' => $e->getMessage()])->withInput();
+            return back()->withErrors([($data['currency'] ?? 'eur') === WalletTransaction::KY ? 'amount_ky' : 'amount' => $e->getMessage()])->withInput();
+        }
+        if ($r->isKy()) {
+            return back()->with('status', 'Richiesta di prelievo in KY inviata. Ti avvisiamo per email quando viene pagata in KMoney.');
         }
         if ($request->hasFile('document')) {
             $this->storeDocument($r, $request->file('document'));
@@ -69,7 +77,7 @@ class WalletController extends Controller
     public function addDocument(Request $request, WithdrawalRequest $withdrawal): RedirectResponse
     {
         $c = $this->me($request);
-        abort_unless((int) $withdrawal->consultant_id === (int) $c->id, 404);
+        abort_unless((int) $withdrawal->consultant_id === (int) $c->id && ! $withdrawal->isKy(), 404);
         $request->validate(['document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120']], ['document.required' => 'Scegli il file da allegare.', 'document.mimes' => 'Il documento deve essere un PDF o un\'immagine JPG o PNG.', 'document.max' => 'Il documento può pesare al massimo 5 MB.']);
         if (! in_array($withdrawal->status, [WithdrawalRequest::REQUESTED, WithdrawalRequest::APPROVED, WithdrawalRequest::PAID], true)) {
             return back()->withErrors(['amount' => 'A questa richiesta non si può più aggiungere un documento.']);

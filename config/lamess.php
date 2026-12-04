@@ -152,6 +152,8 @@ return [
     // Compensi della Tasca usati per acquistare (Regolamento 6.2): ogni € di compenso vale 1 + N % di prodotti a listino (25 → 120 € = 150 €).
     'tasca_purchase_enabled' => true,
     'tasca_bonus_percent' => 25,
+    // Prelievo minimo dei KY (KMoney) della Tasca: i KY non hanno trattenute né commissioni, si pagano a mano in KMoney.
+    'ky_min_withdrawal' => 15,
     // Metodi di pagamento offerti nel checkout (modificabili da Negozio → Pagamenti e spedizioni)
     'payments' => ['card' => true, 'transfer' => true, 'kmoney' => true],
     'bank_transfer_instructions' => env('LAMESS_BANK_INSTRUCTIONS', 'IBAN da configurare — causale: numero ordine'),

@@ -102,6 +102,8 @@ final class SystemSettings
             'help' => 'Acceso: l\'incaricato può pagare ordini e abbonamenti con i compensi dei mesi chiusi della sua Tasca (Regolamento 6.2). Spento: l\'opzione sparisce dal checkout; gli ordini già pagati non cambiano.', 'rules' => 'boolean'],
         'tasca_bonus_percent' => ['config' => 'lamess.tasca_bonus_percent', 'type' => 'int', 'group' => 'Metodi di pagamento', 'label' => 'Maggiorazione dei compensi usati per acquistare (%)',
             'help' => 'Con 25, 120 € di compensi pagano 150 € di prodotti. Vale per i nuovi ordini; gli ordini già fatti non cambiano. Il costo è registrato su ogni ordine.', 'rules' => 'integer|min:0|max:100'],
+        'ky_min_withdrawal' => ['config' => 'lamess.ky_min_withdrawal', 'type' => 'int', 'group' => 'Metodi di pagamento', 'label' => 'Prelievo minimo in KY (KMoney)',
+            'help' => 'Importo minimo che un incaricato può chiedere di prelevare dal saldo KY della Tasca (premi dei contest in KMoney). I KY non hanno ritenute né commissioni.', 'rules' => 'integer|min:1|max:100000'],
         'bank_transfer_instructions' => ['config' => 'lamess.bank_transfer_instructions', 'type' => 'text', 'group' => 'Ordini e fatture', 'label' => 'Istruzioni per il bonifico',
             'help' => 'Testo mostrato al cliente che sceglie il bonifico (IBAN e causale).', 'rules' => 'string|max:1000'],
         'private_document' => ['config' => 'lamess.private_document', 'type' => 'select', 'group' => 'Ordini e fatture', 'label' => 'Documento per i clienti privati',

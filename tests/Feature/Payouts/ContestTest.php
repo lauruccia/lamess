@@ -147,6 +147,22 @@ final class ContestTest extends TestCase
         $this->assertSame([$this->c->id], ContestAward::pluck('consultant_id')->all());
     }
 
+    public function test_a_contest_in_ky_credits_the_ky_balance_and_not_the_euro_one(): void
+    {
+        $this->sale($this->c);
+        $this->contest(Contest::NEW_CUSTOMERS, [['threshold' => 1, 'amount' => 20]], ['display_unit' => 'ky']);
+        $svc = app(ContestService::class);
+        $svc->calculateActive();
+
+        $paid = $svc->confirm(ContestAward::firstOrFail(), User::factory()->role(Roles::SUPER_ADMIN)->create());
+        $wallet = app(WalletService::class);
+
+        $this->assertSame(ContestAward::PAID, $paid->status);
+        $this->assertSame('20.00', (string) $wallet->balance($this->c->id, WalletTransaction::KY));
+        $this->assertSame('0.00', (string) $wallet->balance($this->c->id));
+        $this->assertSame('ky', WalletTransaction::where('type', 'contest_award')->firstOrFail()->currency);
+    }
+
     public function test_an_inactive_contest_calculates_nothing_and_confirm_credits_the_tasca_once(): void
     {
         $this->sale($this->c);

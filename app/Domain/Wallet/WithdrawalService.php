@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Wallet;
 
 use App\Domain\Access\Actor;
+use App\Domain\Access\Roles;
 use App\Domain\Audit\AuditLog;
 use App\Domain\Engine\Support\Num;
 use App\Domain\Payouts\FiscalCalculator;
@@ -12,10 +13,16 @@ use App\Models\CompPlanVersion;
 use App\Models\Consultant;
 use App\Models\Payout;
 use App\Models\Period;
+use App\Models\User;
+use App\Models\WalletTransaction;
 use App\Models\WithdrawalRequest;
+use App\Notifications\WithdrawalRequestedAdmin;
+use App\Notifications\WithdrawalStatusMail;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Prelievi dal wallet su richiesta (RF-086…087). Attivi solo se il piano in vigore ha la modalità di pagamento «su richiesta».
@@ -24,12 +31,22 @@ use Illuminate\Support\Facades\DB;
  *
  * Soglia minima del piano (15 €), importo ≤ quota disponibile, commissione bonifico (2,50 €) e trattenute fiscali sono
  * calcolate alla richiesta e ricalcolate all'approvazione. Il pagamento va fatto entro 5 giorni lavorativi dalla richiesta.
+ *
+ * Due valute con saldi separati: «eur» (flusso sopra, con Pagamento SEPA) e «ky» (KMoney, 1 KY = 1 €): in KY non ci sono IBAN, trattenute né
+ * commissioni; l'approvazione conferma la richiesta, l'admin accredita a mano in KMoney e preme «Segna come pagato» (`markPaid`).
+ * Il movimento che scala il saldo si scrive una sola volta per richiesta: stato controllato con la richiesta bloccata e indice unico nel database.
  */
 final class WithdrawalService
 {
     public const BUSINESS_DAYS = 5;
 
     public function __construct(private readonly WalletService $wallet) {}
+
+    /** Importo minimo di un prelievo in KY (impostazione «ky_min_withdrawal», default 15). */
+    public static function kyMinimum(): BigDecimal
+    {
+        return Num::money(BigDecimal::of((string) config('lamess.ky_min_withdrawal', '15')));
+    }
 
     /** True se il piano in vigore prevede i prelievi su richiesta. */
     public static function enabled(): bool
@@ -51,39 +68,49 @@ final class WithdrawalService
         return $d;
     }
 
-    public function request(Consultant $c, BigDecimal|string $amount): WithdrawalRequest
+    public function request(Consultant $c, BigDecimal|string $amount, string $currency = WalletTransaction::EUR): WithdrawalRequest
     {
+        if (! in_array($currency, WalletTransaction::CURRENCIES, true)) {
+            throw new WalletException('Valuta non valida.');
+        }
         if (! self::enabled()) {
             throw new WalletException('I prelievi su richiesta non sono attivi: i compensi vengono pagati ogni mese in automatico.');
         }
         $amount = Num::money($amount);
+        if (! $amount->isPositive()) {
+            throw new WalletException('Indica un importo maggiore di zero.');
+        }
+        $ky = $currency === WalletTransaction::KY;
 
         // Controllo del saldo e creazione della richiesta nella stessa transazione, con il consulente bloccato:
         // due richieste simultanee non possono impegnare entrambe la stessa quota disponibile.
-        return DB::transaction(function () use ($c, $amount): WithdrawalRequest {
+        $r = DB::transaction(function () use ($c, $amount, $currency, $ky): WithdrawalRequest {
             $c = Consultant::whereKey($c->id)->lockForUpdate()->firstOrFail();
-            $sit = $this->wallet->situation($c);
+            $sit = $this->wallet->situation($c, null, $currency);
             if ($sit['reasons'] !== []) {
                 throw new WalletException('Non puoi prelevare: '.implode(', ', $sit['reasons']).'.');
             }
-            $min = CompPlanVersion::inForce()->plan()->minPayout;
+            $min = $ky ? self::kyMinimum() : CompPlanVersion::inForce()->plan()->minPayout;
             if ($amount->isLessThan($min)) {
-                throw new WalletException("Il prelievo minimo è di {$min} €.");
+                throw new WalletException($ky ? 'Il prelievo minimo è di '.WalletTransaction::format($min, $currency).'.' : "Il prelievo minimo è di {$min} €.");
             }
             if ($amount->isGreaterThan($sit['available'])) {
-                throw new WalletException("Puoi prelevare al massimo {$sit['available']} €.");
+                throw new WalletException($ky ? 'Puoi prelevare al massimo '.WalletTransaction::format($sit['available'], $currency).'.' : "Puoi prelevare al massimo {$sit['available']} €.");
             }
-            $f = $this->fiscal($c, $amount);
+            $f = $ky ? ['withholding' => '0.00', 'inps_worker' => '0.00', 'fee' => '0.00', 'net' => (string) $amount] : $this->fiscal($c, $amount);
 
             $r = WithdrawalRequest::create([
-                'consultant_id' => $c->id, 'gross' => (string) $amount, 'withholding' => $f['withholding'], 'inps' => $f['inps_worker'], 'fee' => $f['fee'], 'net' => $f['net'],
-                'iban' => (string) $c->iban, 'iban_holder' => $c->iban_holder, 'bic' => $c->bic, 'status' => WithdrawalRequest::REQUESTED, 'requested_at' => now(),
+                'consultant_id' => $c->id, 'currency' => $currency, 'gross' => (string) $amount, 'withholding' => $f['withholding'], 'inps' => $f['inps_worker'], 'fee' => $f['fee'], 'net' => $f['net'],
+                'iban' => $ky ? '' : (string) $c->iban, 'iban_holder' => $ky ? null : $c->iban_holder, 'bic' => $ky ? null : $c->bic, 'status' => WithdrawalRequest::REQUESTED, 'requested_at' => now(),
                 'due_by' => self::dueBy(CarbonImmutable::now())->format('Y-m-d'),
             ]);
-            AuditLog::record('withdrawal.requested', "Prelievo di {$amount} € richiesto da {$c->code}", $r, ['netto' => $f['net']]);
+            AuditLog::record('withdrawal.requested', 'Prelievo di '.WalletTransaction::format($amount, $currency)." richiesto da {$c->code}", $r, ['netto' => $f['net'], 'valuta' => $currency]);
 
             return $r;
         });
+        $this->notifyRequested($r);
+
+        return $r;
     }
 
     /** L’incaricato ritira la richiesta finché non è approvata. */
@@ -108,6 +135,7 @@ final class WithdrawalService
         }
         $r->update(['status' => WithdrawalRequest::REJECTED, 'rejection_reason' => $reason, 'reviewed_by' => Actor::label()]);
         AuditLog::record('withdrawal.rejected', "Prelievo di {$r->consultant->code} respinto", $r, [], $reason);
+        $this->notifyConsultant($r->refresh(), WithdrawalStatusMail::REJECTED);
 
         return $r;
     }
@@ -117,6 +145,9 @@ final class WithdrawalService
     {
         if ($r->status !== WithdrawalRequest::REQUESTED) {
             throw new WalletException('Si approva solo una richiesta in attesa.');
+        }
+        if ($r->isKy()) {
+            return $this->approveKy($r);
         }
 
         return DB::transaction(function () use ($r): WithdrawalRequest {
@@ -152,11 +183,68 @@ final class WithdrawalService
         });
     }
 
-    /** Chiamato da PayoutService::markPaid: scrive i movimenti del wallet e chiude la richiesta. */
+    /** Prelievo in KY: ricontrolla il saldo con l'incaricato bloccato e conferma la richiesta (nessun Pagamento SEPA: si paga a mano in KMoney). */
+    private function approveKy(WithdrawalRequest $r): WithdrawalRequest
+    {
+        return DB::transaction(function () use ($r): WithdrawalRequest {
+            $c = Consultant::whereKey($r->consultant_id)->lockForUpdate()->firstOrFail();
+            $fresh = WithdrawalRequest::whereKey($r->id)->lockForUpdate()->firstOrFail();
+            if ($fresh->status !== WithdrawalRequest::REQUESTED) {
+                throw new WalletException('Si approva solo una richiesta in attesa.');
+            }
+            $sit = $this->wallet->situation($c, $fresh->id, WalletTransaction::KY);
+            if ($sit['reasons'] !== []) {
+                throw new WalletException('Non approvabile: '.implode(', ', $sit['reasons']).'.');
+            }
+            if (Num::of((string) $fresh->gross)->isGreaterThan($sit['available'])) {
+                throw new WalletException('Il saldo KY disponibile ('.WalletTransaction::format($sit['available'], WalletTransaction::KY).') non copre più la richiesta.');
+            }
+            $fresh->update(['status' => WithdrawalRequest::APPROVED, 'approved_at' => now(), 'reviewed_by' => Actor::label()]);
+            AuditLog::record('withdrawal.approved', 'Prelievo di '.$fresh->grossLabel()." di {$c->code} approvato: da pagare in KMoney", $fresh, ['valuta' => 'ky']);
+
+            return $fresh;
+        });
+    }
+
+    /**
+     * Segna come pagato un prelievo in KY (l'accredito in KMoney è stato fatto a mano): scala i KY dalla Tasca, una sola volta.
+     * I prelievi in € si segnano pagati dal Pagamento «da pagare» (PayoutService::markPaid → onPaid): stessa regola, stesso indice unico.
+     */
+    public function markPaid(WithdrawalRequest $r, ?string $reference = null): WithdrawalRequest
+    {
+        if (! $r->isKy()) {
+            throw new WalletException('I prelievi in € si segnano pagati dal pagamento «da pagare» (pagina Pagamenti).');
+        }
+        $paid = DB::transaction(function () use ($r, $reference): WithdrawalRequest {
+            $c = Consultant::whereKey($r->consultant_id)->lockForUpdate()->firstOrFail();
+            $fresh = WithdrawalRequest::whereKey($r->id)->lockForUpdate()->firstOrFail();
+            if ($fresh->status === WithdrawalRequest::PAID) {
+                throw new WalletException('Questa richiesta è già stata pagata: non si paga due volte.');
+            }
+            if ($fresh->status !== WithdrawalRequest::APPROVED) {
+                throw new WalletException('Si segna come pagata solo una richiesta approvata.');
+            }
+            $gross = Num::of((string) $fresh->gross);
+            if ($this->wallet->balance($c->id, WalletTransaction::KY)->isLessThan($gross)) {
+                throw new WalletException('Il saldo KY della Tasca ('.WalletTransaction::format($this->wallet->balance($c->id, WalletTransaction::KY), WalletTransaction::KY).') non copre più la richiesta.');
+            }
+            $when = now('Europe/Rome')->format('d/m/Y');
+            $this->wallet->post($c, 'withdrawal', $gross->negated(), "Prelievo in KY pagato il {$when}", ['withdrawal_request_id' => $fresh->id, 'currency' => WalletTransaction::KY]);
+            $fresh->update(['status' => WithdrawalRequest::PAID, 'paid_at' => now(), 'paid_by' => Actor::label(), 'payment_reference' => $reference !== null ? mb_substr(trim($reference), 0, 150) : null]);
+            AuditLog::record('withdrawal.paid', 'Prelievo di '.$fresh->grossLabel()." di {$c->code} segnato come pagato", $fresh, ['valuta' => 'ky', 'riferimento' => $reference]);
+
+            return $fresh;
+        });
+        $this->notifyConsultant($paid, WithdrawalStatusMail::PAID);
+
+        return $paid;
+    }
+
+    /** Chiamato da PayoutService::markPaid: scrive i movimenti del wallet e chiude la richiesta. Idempotente: una richiesta già pagata non scrive nulla. */
     public function onPaid(Payout $payout): void
     {
-        $r = WithdrawalRequest::where('payout_id', $payout->id)->first();
-        if ($r === null) {
+        $r = WithdrawalRequest::where('payout_id', $payout->id)->lockForUpdate()->first();
+        if ($r === null || $r->status === WithdrawalRequest::PAID) {
             return;
         }
         $c = $payout->consultant;
@@ -176,6 +264,40 @@ final class WithdrawalService
     {
         WithdrawalRequest::where('payout_id', $payout->id)->where('status', WithdrawalRequest::APPROVED)
             ->update(['status' => WithdrawalRequest::REQUESTED, 'payout_id' => null]);
+    }
+
+    /** Avvisa tutti gli admin e i super admin della nuova richiesta e conferma la ricezione all'incaricato. Best-effort: non blocca mai la richiesta. */
+    private function notifyRequested(WithdrawalRequest $r): void
+    {
+        if (! config('lamess.mail_enabled')) {
+            return;
+        }
+        try {
+            $r->loadMissing('consultant');
+            $to = collect(User::role([Roles::ADMIN, Roles::SUPER_ADMIN])->whereNotNull('email')->pluck('email'))
+                ->map(fn ($e) => strtolower(trim((string) $e)))->filter()->unique()->values()->all();
+            if ($to !== []) {
+                Notification::route('mail', $to)->notify(new WithdrawalRequestedAdmin($r));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Avviso agli admin per la richiesta di prelievo non inviato', ['richiesta' => $r->id, 'errore' => $e->getMessage()]);
+        }
+        $this->notifyConsultant($r, WithdrawalStatusMail::RECEIVED);
+    }
+
+    private function notifyConsultant(WithdrawalRequest $r, string $event): void
+    {
+        if (! config('lamess.mail_enabled')) {
+            return;
+        }
+        try {
+            $user = $r->consultant()->first()?->user;
+            if ($user !== null) {
+                $user->notify(new WithdrawalStatusMail($r, $event));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Avviso email all’incaricato sul prelievo non inviato', ['richiesta' => $r->id, 'evento' => $event, 'errore' => $e->getMessage()]);
+        }
     }
 
     /** @return array<string,string> */

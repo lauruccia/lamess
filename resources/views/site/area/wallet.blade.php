@@ -15,6 +15,13 @@
  <div class="kpi k-ok"><small>Disponibile per il prelievo</small><strong>€ {{ $eur($s['available']) }}</strong><span>@if((float) $s['reserved'] != 0)€ {{ $eur($s['reserved']) }} già richiesti @else Pronto da richiedere @endif</span></div>
  <div class="kpi {{ (float) $s['blocked'] != 0 ? 'k-warn' : '' }}"><small>Bloccato</small><strong>€ {{ $eur($s['blocked']) }}</strong><span>{{ (float) $s['blocked'] != 0 ? 'Vedi l\'avviso sopra' : 'Nessun blocco' }}</span></div>
 </div>
+@if($hasKy)
+ <div class="kpis">
+  <div class="kpi"><small>Saldo KY (KMoney)</small><strong>{{ \App\Support\Money::ky($sKy['balance']) }} KY</strong><span>Conteggiato a parte dai €</span></div>
+  <div class="kpi k-ok"><small>KY disponibili per il prelievo</small><strong>{{ \App\Support\Money::ky($sKy['available']) }} KY</strong><span>@if((float) $sKy['reserved'] != 0){{ \App\Support\Money::ky($sKy['reserved']) }} KY già richiesti @else Pronti da richiedere @endif</span></div>
+ </div>
+ @if($sKy['reasons'] && (float) $sKy['balance'] > 0)<div class="note note-info"><div><strong>Per prelevare i KY</strong>{{ implode(', ', $sKy['reasons']) }}</div><a class="btn" href="/area/onboarding">Completa i dati</a></div>@endif
+@endif
 @if(($tascaOn ?? false) && (float) $tascaUsable > 0)
  <div class="note note-info"><div><strong>Usa i compensi nel negozio: +{{ $tascaBonus }}%</strong>Hai € {{ $eur($tascaUsable) }} utilizzabili (mesi chiusi, senza trattenute): al checkout valgono € {{ $eur((float) $tascaUsable * (1 + $tascaBonus / 100)) }} di prodotti. La scelta è definitiva e quei compensi non si prelevano più.</div><a class="btn" href="/negozio">Vai al negozio</a></div>
 @endif
@@ -28,10 +35,11 @@
     <div class="list">
      @foreach($requests as $r)
       <div class="item">
-       <span class="main"><span class="t">€ {{ $eur($r->gross) }} <span class="st st-{{ in_array($r->status, ['paid','approved'], true) ? 'ok' : ($r->status === 'rejected' ? 'err' : 'warn') }}">{{ \App\Support\StatusLabels::label($r->status) }}</span></span>
-        <span class="m">Richiesta il {{ \App\Support\Ui::date($r->requested_at) }} · netto previsto € {{ $eur($r->net) }}@if((float) $r->withholding) (ritenuta € {{ $eur($r->withholding) }})@endif · pagamento entro il {{ $r->due_by->format('d/m/Y') }}@if($r->status === 'rejected') · motivo: {{ $r->rejection_reason }}@endif</span></span>
+       <span class="main"><span class="t">{{ $r->grossLabel() }} <span class="st st-{{ in_array($r->status, ['paid','approved'], true) ? 'ok' : ($r->status === 'rejected' ? 'err' : 'warn') }}">{{ \App\Support\StatusLabels::label($r->status) }}</span></span>
+        <span class="m">Richiesta il {{ \App\Support\Ui::date($r->requested_at) }}@if($r->isKy()) · in KMoney, pagata a mano dall'amministrazione @else · netto previsto € {{ $eur($r->net) }}@if((float) $r->withholding) (ritenuta € {{ $eur($r->withholding) }})@endif · pagamento entro il {{ $r->due_by->format('d/m/Y') }}@endif @if($r->status === 'paid' && $r->payment_reference) · rif. {{ $r->payment_reference }}@endif @if($r->status === 'rejected') · motivo: {{ $r->rejection_reason }}@endif</span></span>
        <span class="end" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        @if($r->document_path)<a href="/area/wallet/prelievo/{{ $r->id }}/documento">Documento: {{ $r->document_name }}</a>
+        @if($r->isKy())
+        @elseif($r->document_path)<a href="/area/wallet/prelievo/{{ $r->id }}/documento">Documento: {{ $r->document_name }}</a>
         @elseif(in_array($r->status, ['requested','approved','paid'], true))
          <form method="post" action="/area/wallet/prelievo/{{ $r->id }}/documento" enctype="multipart/form-data" style="display:flex;gap:6px;align-items:center">@csrf<input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" required aria-label="Documento fiscale"><button class="btn ghost" style="padding:7px 14px;font-size:13.5px">Aggiungi documento</button></form>
         @endif
@@ -51,7 +59,7 @@
      <thead><tr><th>Data</th><th>Descrizione</th><th class="num">Importo</th><th class="num">Saldo</th></tr></thead>
      <tbody>@foreach($transactions as $t)
       <tr><td data-l="Data">{{ \App\Support\Ui::date($t->created_at) }}</td><td data-l="Descrizione">{{ $t->description }}</td>
-       <td data-l="Importo" class="num"><strong style="color:var(--{{ (float) $t->amount < 0 ? 'err' : 'ok' }})">{{ (float) $t->amount < 0 ? '−' : '+' }} € {{ $eur(abs((float) $t->amount)) }}</strong></td><td data-l="Saldo" class="num">€ {{ $eur($t->balance_after) }}</td></tr>
+       <td data-l="Importo" class="num"><strong style="color:var(--{{ (float) $t->amount < 0 ? 'err' : 'ok' }})">{{ (float) $t->amount < 0 ? '−' : '+' }} {{ \App\Models\WalletTransaction::format(abs((float) $t->amount), $t->currency) }}</strong></td><td data-l="Saldo" class="num">{{ \App\Models\WalletTransaction::format($t->balance_after, $t->currency) }}</td></tr>
      @endforeach</tbody>
     </table></div>
    @endif
@@ -70,7 +78,7 @@
    <form method="post" action="/area/wallet/prelievo" class="panel accent" enctype="multipart/form-data">@csrf
     <header><h2>Chiedi un prelievo</h2></header>
     <div class="panel-body">
-     <label for="w-amount">Importo lordo (€)</label><input id="w-amount" name="amount" inputmode="decimal" value="{{ old('amount') }}" placeholder="0,00">
+     <label for="w-amount">Importo lordo (€)</label><input id="w-amount" name="amount" inputmode="decimal" value="{{ old('currency') === 'ky' ? '' : old('amount') }}" placeholder="0,00">
      @error('amount')<p class="err">{{ $message }}</p>@enderror
      <label for="w-doc" style="margin-top:10px">Fattura o ricevuta (facoltativa)</label><input id="w-doc" type="file" name="document" accept=".pdf,.jpg,.jpeg,.png">
      @error('document')<p class="err">{{ $message }}</p>@enderror
@@ -79,6 +87,18 @@
      <div class="form-actions"><button>Invia la richiesta</button></div>
     </div>
    </form>
+   @if($hasKy)
+   <form method="post" action="/area/wallet/prelievo" class="panel accent">@csrf
+    <input type="hidden" name="currency" value="ky">
+    <header><h2>Chiedi un prelievo in KY</h2></header>
+    <div class="panel-body">
+     <label for="w-amount-ky">Importo (KY)</label><input id="w-amount-ky" name="amount" inputmode="decimal" value="{{ old('currency') === 'ky' ? old('amount') : '' }}" placeholder="0">
+     @error('amount_ky')<p class="err">{{ $message }}</p>@enderror
+     <p class="muted" style="margin:10px 0 0;font-size:13px">Minimo {{ \App\Support\Money::ky($kyMin) }} KY, senza ritenute né commissioni. I KY vengono accreditati sul tuo conto KMoney dall'amministrazione e non servono fattura né ricevuta.</p>
+     <div class="form-actions"><button>Invia la richiesta in KY</button></div>
+    </div>
+   </form>
+   @endif
   @else
    <section class="panel"><div class="panel-body"><strong>Pagamento automatico</strong><p class="muted" style="margin:4px 0 0">I compensi vengono pagati in automatico ogni mese: non serve chiedere il prelievo.</p></div></section>
   @endif

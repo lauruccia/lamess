@@ -1336,3 +1336,7 @@ INSERT INTO `migrations` (`migration`,`batch`) VALUES ('2026_12_04_100000_wallet
 - **Prima dell'indice unico** controlla che non ci siano doppioni (deve restituire 0 righe): `SELECT withdrawal_request_id, type, COUNT(*) c FROM wallet_transactions WHERE withdrawal_request_id IS NOT NULL GROUP BY withdrawal_request_id, type HAVING c > 1;` — se ne trova, correggili prima di creare l'indice.
 - Test: `WalletKyTest` (9), `ContestTest` (+1: contest in KY accredita in KY).
 
+## 2026-12-04 — Pagina Tasca ridisegnata (desktop e mobile)
+- Due card di saldo (euro e KY) con «Preleva» che porta al modulo; un solo modulo di prelievo con scelta della valuta, pulsante «Tutto», avviso se mancano i requisiti (KYC, IBAN…) e pulsante disattivato; filtro «Tutto / € / KY» su richieste e movimenti.
+- Su telefono il modulo viene subito dopo i saldi, poi richieste, movimenti e documenti. Nessuna migrazione.
+- Test: `WalletKyTest` (10).

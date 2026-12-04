@@ -145,6 +145,21 @@ final class WalletKyTest extends TestCase
         $w->adjust($a, '10', 'Non consentito', WalletTransaction::KY);
     }
 
+    public function test_the_tasca_page_shows_both_balances_and_a_single_withdrawal_form(): void
+    {
+        $a = $this->incaricataWithEurAndKy();
+
+        $res = $this->actingAs($a->user)->get('/area/wallet')->assertOk()
+            ->assertSee('Compensi in euro')->assertSee('KMoney (KY)')->assertSee('500 KY')->assertSee('888,00')
+            ->assertSee('Preleva in euro')->assertSee('Preleva in KY');
+        $this->assertSame(1, substr_count($res->getContent(), 'action="/area/wallet/prelievo"'));
+
+        // un prelievo in KY dal modulo unico
+        $this->actingAs($a->user)->post('/area/wallet/prelievo', ['currency' => 'ky', 'amount' => '120'])->assertRedirect();
+        $this->assertSame('ky', WithdrawalRequest::firstOrFail()->currency);
+        $this->actingAs($a->user)->post('/area/wallet/prelievo', ['currency' => 'ky', 'amount' => '900'])->assertSessionHasErrors('amount');
+    }
+
     public function test_ky_withdrawal_needs_verified_kyc(): void
     {
         $a = $this->incaricataWithEurAndKy();

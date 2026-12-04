@@ -31,13 +31,10 @@ class WalletController extends Controller
     public function wallet(Request $request, WalletService $wallet)
     {
         $c = $this->me($request);
-        // I KY (KMoney) hanno un saldo a parte: la sezione compare solo se l'incaricato ha almeno un movimento o una richiesta in KY.
-        $hasKy = WalletTransaction::where('consultant_id', $c->id)->where('currency', WalletTransaction::KY)->exists()
-            || WithdrawalRequest::where('consultant_id', $c->id)->where('currency', WalletTransaction::KY)->exists();
 
         return view('site.area.wallet', [
             'enabled' => WithdrawalService::enabled(), 's' => $wallet->situation($c),
-            'hasKy' => $hasKy, 'sKy' => $wallet->situation($c, null, WalletTransaction::KY), 'kyMin' => (string) WithdrawalService::kyMinimum(),
+            'sKy' => $wallet->situation($c, null, WalletTransaction::KY), 'kyMin' => (string) WithdrawalService::kyMinimum(),
             'transactions' => WalletTransaction::where('consultant_id', $c->id)->orderByDesc('id')->limit(100)->get(),
             'requests' => WithdrawalRequest::where('consultant_id', $c->id)->orderByDesc('id')->limit(20)->get(),
             'fee' => (string) config('lamess.fiscal.bank_fee'),

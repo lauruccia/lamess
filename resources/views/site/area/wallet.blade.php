@@ -15,13 +15,11 @@
  <div class="kpi k-ok"><small>Disponibile per il prelievo</small><strong>€ {{ $eur($s['available']) }}</strong><span>@if((float) $s['reserved'] != 0)€ {{ $eur($s['reserved']) }} già richiesti @else Pronto da richiedere @endif</span></div>
  <div class="kpi {{ (float) $s['blocked'] != 0 ? 'k-warn' : '' }}"><small>Bloccato</small><strong>€ {{ $eur($s['blocked']) }}</strong><span>{{ (float) $s['blocked'] != 0 ? 'Vedi l\'avviso sopra' : 'Nessun blocco' }}</span></div>
 </div>
-@if($hasKy)
- <div class="kpis">
+<div class="kpis">
   <div class="kpi"><small>Saldo KY (KMoney)</small><strong>{{ \App\Support\Money::ky($sKy['balance']) }} KY</strong><span>Conteggiato a parte dai €</span></div>
   <div class="kpi k-ok"><small>KY disponibili per il prelievo</small><strong>{{ \App\Support\Money::ky($sKy['available']) }} KY</strong><span>@if((float) $sKy['reserved'] != 0){{ \App\Support\Money::ky($sKy['reserved']) }} KY già richiesti @else Pronti da richiedere @endif</span></div>
  </div>
  @if($sKy['reasons'] && (float) $sKy['balance'] > 0)<div class="note note-info"><div><strong>Per prelevare i KY</strong>{{ implode(', ', $sKy['reasons']) }}</div><a class="btn" href="/area/onboarding">Completa i dati</a></div>@endif
-@endif
 @if(($tascaOn ?? false) && (float) $tascaUsable > 0)
  <div class="note note-info"><div><strong>Usa i compensi nel negozio: +{{ $tascaBonus }}%</strong>Hai € {{ $eur($tascaUsable) }} utilizzabili (mesi chiusi, senza trattenute): al checkout valgono € {{ $eur((float) $tascaUsable * (1 + $tascaBonus / 100)) }} di prodotti. La scelta è definitiva e quei compensi non si prelevano più.</div><a class="btn" href="/negozio">Vai al negozio</a></div>
 @endif
@@ -87,7 +85,6 @@
      <div class="form-actions"><button>Invia la richiesta</button></div>
     </div>
    </form>
-   @if($hasKy)
    <form method="post" action="/area/wallet/prelievo" class="panel accent">@csrf
     <input type="hidden" name="currency" value="ky">
     <header><h2>Chiedi un prelievo in KY</h2></header>
@@ -98,7 +95,6 @@
      <div class="form-actions"><button>Invia la richiesta in KY</button></div>
     </div>
    </form>
-   @endif
   @else
    <section class="panel"><div class="panel-body"><strong>Pagamento automatico</strong><p class="muted" style="margin:4px 0 0">I compensi vengono pagati in automatico ogni mese: non serve chiedere il prelievo.</p></div></section>
   @endif

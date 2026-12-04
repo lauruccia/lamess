@@ -1319,7 +1319,8 @@ INSERT INTO `migrations` (`migration`,`batch`) VALUES ('2026_11_20_100000_i18n_l
 - **Prelievo in KY**: KYC verificato + minimo (*Impostazioni → Prelievo minimo in KY*, default 15), niente IBAN/ritenute/commissioni. Approva → pagamento manuale in KMoney → **Segna come pagato** (scala i KY).
 - **Segna come pagato una sola volta** (€ e KY): richiesta e incaricato bloccati nella transazione, stato ricontrollato, indice unico (`withdrawal_request_id`, `type`) nei movimenti; `onPaid` dei € ora è idempotente. Nel pannello il pulsante è anche sulla richiesta in €.
 - **Email**: a ogni richiesta (€ o KY) avviso a tutti gli admin e super admin («Nome Cognome ha richiesto di prelevare X € / X KY»); all'incaricato conferma di ricezione, pagamento in KY e rifiuto. Best-effort: un errore di posta non blocca nulla.
-- Non incluso: pagamento di ordini con i KY della Tasca nel checkout (da fare a parte: tocca ordini e pagamenti); i KY non passano nei trasferimenti/eredità di rete (restano sull'incaricato originale); la Rettifica manuale resta solo in €.
+- Il riquadro **KY** nella Tasca è sempre visibile («0 KY» per chi non ne ha). **Rettifica manuale** anche in KY, solo super admin (servizio e pulsante).
+- Non incluso: pagamento di ordini con i KY della Tasca nel checkout (da fare a parte: tocca ordini e pagamenti); i KY non passano nei trasferimenti/eredità di rete (restano sull'incaricato originale).
 - **Migrazione `2026_12_04_100000_wallet_currency`** — sul sito live (senza terminale) va applicata a mano in phpMyAdmin:
 ```sql
 ALTER TABLE `wallet_transactions` ADD COLUMN `currency` varchar(3) NOT NULL DEFAULT 'eur' AFTER `amount`;
@@ -1333,5 +1334,5 @@ ALTER TABLE `withdrawal_requests` ADD INDEX `withdrawal_consultant_currency_stat
 INSERT INTO `migrations` (`migration`,`batch`) VALUES ('2026_12_04_100000_wallet_currency', (SELECT IFNULL(MAX(b.batch),0)+1 FROM (SELECT batch FROM migrations) b));
 ```
 - **Prima dell'indice unico** controlla che non ci siano doppioni (deve restituire 0 righe): `SELECT withdrawal_request_id, type, COUNT(*) c FROM wallet_transactions WHERE withdrawal_request_id IS NOT NULL GROUP BY withdrawal_request_id, type HAVING c > 1;` — se ne trova, correggili prima di creare l'indice.
-- Test: `WalletKyTest` (8), `ContestTest` (+1: contest in KY accredita in KY).
+- Test: `WalletKyTest` (9), `ContestTest` (+1: contest in KY accredita in KY).
 

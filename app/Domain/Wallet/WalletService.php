@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Wallet;
 
 use App\Domain\Access\Actor;
+use App\Domain\Access\Superadmin;
 use App\Domain\Audit\AuditLog;
 use App\Domain\Engine\Support\Num;
 use App\Models\Consultant;
@@ -143,9 +144,15 @@ final class WalletService
         $this->recomputeBalances(WalletTransaction::query()->distinct()->pluck('consultant_id')->all());
     }
 
-    /** Rettifica manuale: motivo obbligatorio, sempre nel log di audit. */
-    public function adjust(Consultant $c, BigDecimal|string $amount, string $reason): WalletTransaction
+    /** Rettifica manuale: motivo obbligatorio, sempre nel log di audit. In KY solo il super admin. */
+    public function adjust(Consultant $c, BigDecimal|string $amount, string $reason, string $currency = WalletTransaction::EUR): WalletTransaction
     {
+        if (! in_array($currency, WalletTransaction::CURRENCIES, true)) {
+            throw new WalletException('Valuta non valida.');
+        }
+        if ($currency === WalletTransaction::KY && ! Superadmin::is()) {
+            throw new WalletException('La rettifica dei KY è riservata al super admin.');
+        }
         $amount = Num::money($amount);
         if ($amount->isZero()) {
             throw new WalletException('L\'importo della rettifica non può essere zero.');
@@ -153,8 +160,8 @@ final class WalletService
         if (trim($reason) === '') {
             throw new WalletException('Il motivo della rettifica è obbligatorio.');
         }
-        $tx = $this->post($c, 'manual_adjustment', $amount, 'Rettifica: '.$reason);
-        AuditLog::record('wallet.adjusted', "Rettifica di {$amount} € sul wallet di {$c->code}", $c, ['importo' => (string) $amount], $reason);
+        $tx = $this->post($c, 'manual_adjustment', $amount, 'Rettifica: '.$reason, ['currency' => $currency]);
+        AuditLog::record('wallet.adjusted', 'Rettifica di '.WalletTransaction::format($amount, $currency)." sul wallet di {$c->code}", $c, ['importo' => (string) $amount, 'valuta' => $currency], $reason);
 
         return $tx;
     }

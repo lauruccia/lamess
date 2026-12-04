@@ -130,6 +130,21 @@ final class WalletKyTest extends TestCase
         $svc->request($a, '150', WalletTransaction::KY);
     }
 
+    public function test_manual_ky_adjustment_is_for_the_super_admin_only(): void
+    {
+        $a = $this->incaricataWithEurAndKy(); // agisce come super admin
+        $w = app(WalletService::class);
+
+        $w->adjust($a, '50', 'Accredito di prova', WalletTransaction::KY);
+        $this->assertSame('550.00', (string) $w->balance($a->id, WalletTransaction::KY));
+        $this->assertSame('888.00', (string) $w->balance($a->id)); // i € non si toccano
+        $this->assertSame('ky', WalletTransaction::where('type', 'manual_adjustment')->firstOrFail()->currency);
+
+        $this->actingAs(User::factory()->role(Roles::ADMIN)->create());
+        $this->expectException(WalletException::class);
+        $w->adjust($a, '10', 'Non consentito', WalletTransaction::KY);
+    }
+
     public function test_ky_withdrawal_needs_verified_kyc(): void
     {
         $a = $this->incaricataWithEurAndKy();

@@ -82,7 +82,7 @@
   <small>KMoney (KY) · conteggiati a parte</small>
   <span class="big">{{ $ky($sKy['available']) }} KY</span>
   <span class="cap">disponibili per il prelievo</span>
-  <span class="meta">Saldo {{ $ky($sKy['balance']) }} KY@if((float) $sKy['reserved'] != 0) · {{ $ky($sKy['reserved']) }} KY già richiesti @endif</span>
+  <span class="meta">Saldo {{ $ky($sKy['balance']) }} KY @if((float) $sKy['reserved'] != 0) · {{ $ky($sKy['reserved']) }} KY già richiesti @endif</span>
   @if($enabled)<button type="button" class="btn" data-pick="ky">Preleva in KY</button>@endif
  </section>
 </div>

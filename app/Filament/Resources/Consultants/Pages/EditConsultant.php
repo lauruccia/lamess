@@ -286,6 +286,10 @@ class EditConsultant extends EditRecord
             return null;
         }
 
+        if (\App\Domain\Consultants\Consultant360::canSeeFullIban()) {
+            return trim(chunk_split($iban, 4, ' '));
+        }
+
         return strlen($iban) <= 8 ? str_repeat('•', strlen($iban)) : substr($iban, 0, 4).str_repeat('•', strlen($iban) - 8).substr($iban, -4);
     }
 

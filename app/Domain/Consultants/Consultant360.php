@@ -363,11 +363,23 @@ final class Consultant360
 
     // ───────────────────────── utilità ─────────────────────────
 
+    /** L'IBAN si vede per intero a chi è admin o super_admin; agli altri ruoli resta mascherato. */
+    public static function canSeeFullIban(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && method_exists($user, 'hasAnyRole') && $user->hasAnyRole([\App\Domain\Access\Roles::ADMIN, \App\Domain\Access\Roles::SUPER_ADMIN]);
+    }
+
     public function maskIban(?string $iban): string
     {
         $iban = preg_replace('/\s+/', '', (string) $iban);
         if ($iban === '') {
             return '— (mancante)';
+        }
+
+        if (self::canSeeFullIban()) {
+            return trim(chunk_split($iban, 4, ' '));
         }
 
         return strlen($iban) <= 8 ? str_repeat('•', strlen($iban)) : substr($iban, 0, 4).str_repeat('•', max(0, strlen($iban) - 8)).substr($iban, -4);

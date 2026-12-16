@@ -99,7 +99,7 @@ final class PageHelp
             'negozio-pagamenti' => ['scopo' => 'Metodi di pagamento offerti ai clienti, istruzioni per il bonifico, documento per i privati e regole degli abbonamenti.',
                 'nota' => 'Le chiavi di Stripe e di KMoney non si cambiano da qui: sono nel file .env del server.'],
             'SubscriptionResource' => ['scopo' => 'Abbonamenti dei clienti: acquisti ricorrenti con impegno minimo.',
-                'colonne' => ['Impegno (mesi)' => 'Durata minima concordata.', 'Cicli' => 'Addebiti già eseguiti.', 'Ultimo errore' => 'Motivo dell\'ultimo addebito non riuscito.', 'Disdetta anticipata' => 'Se è stato chiesto di chiudere prima dell\'impegno.'],
+                'colonne' => ['Impegno (mesi)' => 'Durata minima concordata.', 'Cicli' => 'Addebiti già eseguiti.', 'Ultimo errore' => 'Motivo dell\'ultimo addebito non riuscito.', 'Impegno rispettato' => 'Spunta verde: nessuna disdetta anticipata. X rossa: chiuso prima della fine dell\'impegno.'],
                 'azioni' => ['Pausa' => 'Sospende gli addebiti.', 'Riprendi' => 'Riattiva gli addebiti.', 'Annulla' => 'Chiude l\'abbonamento.']],
             'InvoiceResource' => ['scopo' => 'Fatture emesse dal negozio, con invio al Sistema di Interscambio.',
                 'colonne' => ['Tipo' => 'Fattura o altro documento.', 'Consegna' => 'Stato dell\'invio elettronico.'],

@@ -66,12 +66,14 @@ class SubscriptionResource extends Resource
             TextColumn::make('started_at')->label('Avvio')->dateTime('d/m/Y', 'Europe/Rome')->sortable(),
             TextColumn::make('commitment_months')->label('Durata')
                 ->formatStateUsing(fn ($state) => (int) $state > 0 ? $state.' mesi' : 'Senza impegno'),
-            IconColumn::make('free_shipping')->label('Sped. gratuita')->boolean(),
             TextColumn::make('cycles_done')->label('Cicli')
                 ->formatStateUsing(fn ($state, Subscription $record) => $record->commitment_months > 0 ? $state.'/'.$record->commitmentCycles() : (string) $state),
             TextColumn::make('next_run_at')->label('Prossimo addebito')->dateTime('d/m/Y', 'Europe/Rome')->placeholder('—'),
             TextColumn::make('last_error')->label('Ultimo errore')->placeholder('—')->limit(40),
-            IconColumn::make('early_cancel')->label('Disdetta anticipata')->boolean(),
+            // Mostrata in positivo: spunta verde = nessuna disdetta anticipata, X rossa = disdetto prima dei 12 mesi.
+            IconColumn::make('early_cancel')->label('Impegno rispettato')->boolean()
+                ->state(fn (Subscription $record) => ! $record->early_cancel)
+                ->tooltip(fn (Subscription $record) => $record->early_cancel ? 'Disdetto prima della fine dell\'impegno' : 'Nessuna disdetta anticipata'),
         ])->filters([
             SelectFilter::make('status')->label('Stato')->options(['active' => 'Attivi', 'paused' => 'In pausa', 'cancelled' => 'Annullati']),
         ])->recordActions([

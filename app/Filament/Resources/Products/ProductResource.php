@@ -431,6 +431,21 @@ class ProductResource extends Resource
                                     TextInput::make('qty')->label('Quantità')->numeric()->minValue(1)->default(1)->required(),
                                 ]),
                         ]),
+                        Tab::make('Box componibile')->icon('heroicon-o-squares-plus')->badge(fn (Get $get) => (int) $get('mix_boxes') > 0 ? 'attiva' : null)->visible(fn (Get $get) => blank($get('variants')))->schema([
+                            Text::make('Una box componibile ha un numero fisso di scatole (per esempio 10 scatole da 20 pezzi = 200 pezzi) e il cliente sceglie quante scatole di ogni gusto metterci, anche tutte diverse. Il prezzo è quello della box. La composizione scelta compare nell\'ordine, nella mail, nella fattura e nell\'abbonamento. Ogni gusto è un prodotto «scatola» a parte, che puoi tenere non pubblicato: serve per il nome e per la giacenza.')->color('gray'),
+                            Grid::make(['default' => 1, 'md' => 2])->schema([
+                                TextInput::make('mix_boxes')->label('Scatole nella box')->numeric()->integer()->minValue(1)->maxValue(500)->live(onBlur: true)
+                                    ->helperText('Vuoto = prodotto normale. Esempio: 10 per una box da 200 pezzi con scatole da 20.'),
+                                TextInput::make('mix_box_pieces')->label('Pezzi per scatola')->numeric()->integer()->minValue(1)->maxValue(1000)
+                                    ->helperText(fn (Get $get) => (int) $get('mix_boxes') > 0 && (int) $get('mix_box_pieces') > 0 ? 'Totale: '.((int) $get('mix_boxes') * (int) $get('mix_box_pieces')).' pezzi. Serve solo per mostrarlo al cliente.' : 'Facoltativo: serve solo per mostrare al cliente i pezzi totali.'),
+                            ]),
+                            Select::make('mix_choices')->label('Gusti tra cui scegliere')->multiple()->searchable()->preload()
+                                ->required(fn (Get $get) => (int) $get('mix_boxes') > 0)->visible(fn (Get $get) => (int) $get('mix_boxes') > 0)
+                                ->options(fn (?Product $record) => Product::query()->where('is_kit', false)->whereNull('mix_boxes')->whereDoesntHave('variants')
+                                    ->when($record, fn ($q) => $q->whereKeyNot($record->id))->orderBy('name')->pluck('name', 'id'))
+                                ->dehydrateStateUsing(fn ($state) => array_values(array_map('intval', (array) $state)))
+                                ->helperText('Il cliente li vede nell\'ordine in cui li scegli qui. Per aggiungere un gusto nuovo crea prima il prodotto «scatola» (anche non pubblicato), poi sceglilo qui. Se un gusto ha la giacenza, quando finisce non si può più scegliere.'),
+                        ]),
                         Tab::make('Punti (vecchio piano)')->icon('heroicon-o-star')->columns(1)->visible(fn (): bool => LegacyPlan::visible())->schema([
                             Section::make('Punti del vecchio piano')->description('Non servono al Piano Incaricati, che calcola sul V.A.P. (sezione «Commissioni e durata» sopra). Restano per il piano attuale a punti.')
                                 ->columns(['default' => 1, 'md' => 3])->schema([

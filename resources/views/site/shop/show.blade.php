@@ -77,8 +77,31 @@
    @else
     <input type="hidden" name="product_id" value="{{ $product->id }}">
    @endif
+   @if(! $withVariants && $product->isMix())
+    @php($mixTotal = (int) $product->mix_boxes)
+    @php($mixPieces = (int) $product->mix_box_pieces)
+    <fieldset class="mixbox" data-mix data-total="{{ $mixTotal }}" data-pieces="{{ $mixPieces }}">
+     <legend>{{ __('Componi la tua box') }}</legend>
+     <p class="muted small">{{ $mixPieces > 0 ? __('Scegli :n scatole da :p pezzi, anche tutte diverse.', ['n' => $mixTotal, 'p' => $mixPieces]) : __('Scegli :n scatole, anche tutte diverse.', ['n' => $mixTotal]) }}</p>
+     <ul class="mixbox-list">
+      @foreach($product->mixChoiceProducts() as $choice)
+       @php($left = $choice->availableQty())
+       @php($cap = $left === null ? $mixTotal : min($mixTotal, $left))
+       <li class="mixbox-row @if($left === 0) is-out @endif">
+        <span class="mixbox-name">{{ $choice->displayName() }}@if($left === 0) <em class="muted">{{ __('esaurito') }}</em>@endif</span>
+        <div class="qty sm" data-qty><button type="button" data-step="-1" aria-label="{{ __('Togli una scatola di :p', ['p' => $choice->displayName()]) }}">−</button><input type="number" name="mix[{{ $choice->id }}]" value="{{ (int) old('mix.'.$choice->id, 0) }}" min="0" max="{{ $cap }}" data-cap="{{ $cap }}" inputmode="numeric" aria-label="{{ __('Scatole di :p', ['p' => $choice->displayName()]) }}"><button type="button" data-step="1" aria-label="{{ __('Aggiungi una scatola di :p', ['p' => $choice->displayName()]) }}">+</button></div>
+       </li>
+      @endforeach
+     </ul>
+     <p class="mixbox-count" data-mix-count aria-live="polite">{{ __('Scatole scelte') }}: <b data-mix-done>0</b> / {{ $mixTotal }}@if($mixPieces > 0) · <span data-mix-pz>0</span> / {{ $mixTotal * $mixPieces }} {{ __('pezzi') }}@endif</p>
+     <button type="button" class="linkbtn" data-mix-reset>{{ __('Svuota la box') }}</button>
+    </fieldset>
+    <input type="hidden" name="qty" value="1">
+    <button class="btn accent buy-btn" data-mix-submit>{{ __('Aggiungi al carrello') }}</button>
+   @else
    <div class="qty" data-qty><button type="button" data-step="-1" aria-label="{{ __('Diminuisci') }}">−</button><input type="number" name="qty" value="1" min="1" max="{{ $max ?? 99 }}" inputmode="numeric" aria-label="{{ __('Quantità') }}"><button type="button" data-step="1" aria-label="{{ __('Aumenta') }}">+</button></div>
    <button class="btn accent buy-btn">{{ __('Aggiungi al carrello') }}</button>
+   @endif
   </form>
   @endunless
   @if($withVariants)

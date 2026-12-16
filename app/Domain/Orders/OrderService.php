@@ -64,8 +64,9 @@ final class OrderService
      * @param  list<string>  $discountCodes  codici sconto inseriti dal cliente (gli sconti automatici si applicano da soli)
      * @param  string|null  $kmoneyRest  con pagamento KMoney: metodo per il resto (card|transfer) quando la % KMoney dei prodotti non copre tutto
      * @param  bool  $useTasca  paga con i compensi della Tasca (+ maggiorazione) quanto possibile; il resto col metodo scelto (card|transfer). Non insieme a KMoney.
+     * @param  array<string,array<int,int>>  $mixes  box componibili: «me:{product_id}» o «{user_id}:{product_id}» => [id scatola => scatole] (vedi MixBox)
      */
-    public function place(User $buyer, array $lines, string $country, string $method, array $billing, ?DateTimeImmutable $now = null, ?string $notes = null, array $forOthers = [], ?Subscription $subscription = null, array $discountCodes = [], ?string $kmoneyRest = null, bool $useTasca = false): Order
+    public function place(User $buyer, array $lines, string $country, string $method, array $billing, ?DateTimeImmutable $now = null, ?string $notes = null, array $forOthers = [], ?Subscription $subscription = null, array $discountCodes = [], ?string $kmoneyRest = null, bool $useTasca = false, array $mixes = []): Order
     {
         $now ??= CarbonImmutable::now();
         if (! in_array($method, ['card', 'transfer', 'kmoney'], true)) {
@@ -88,16 +89,17 @@ final class OrderService
         // Assegnazioni: chi ordina (se ha righe) e, per l'ordine multiplo, ogni destinatario con le sue righe.
         $allocations = [];
         if ($lines !== []) {
-            $allocations[] = ['user' => $buyer, 'lines' => $lines];
+            $allocations[] = ['user' => $buyer, 'lines' => $lines, 'key' => 'me'];
         }
         foreach ($forOthers as $uid => $l) {
             $recipient = User::find($uid) ?? throw new OrderException('Destinatario non trovato.');
             $this->assertCanOrderFor($buyer, $recipient);
-            $allocations[] = ['user' => $recipient, 'lines' => $l];
+            $allocations[] = ['user' => $recipient, 'lines' => $l, 'key' => (string) $uid];
         }
 
         $allIds = collect($allocations)->flatMap(fn ($a) => array_keys($a['lines']))->unique()->all();
         $products = Product::with('components.component')->whereIn('id', $allIds)->get()->keyBy('id');
+        $mixChoices = Product::whereIn('id', $products->flatMap(fn (Product $p) => $p->mixChoiceIds())->unique()->all())->get()->keyBy('id');
         $rules = BundleRule::with('gift')->where('active', true)->get();
         $items = [];
         foreach ($allocations as $alloc) {
@@ -114,7 +116,16 @@ final class OrderService
                 if (! $p->sellableIn($country)) {
                     throw new OrderException("«{$p->name}» non è disponibile.");
                 }
-                $items[] = ['product' => $p, 'qty' => (int) $qty, 'gift' => false, 'parent' => null] + $meta;
+                // Box componibile: la composizione scelta dal cliente deve riempire esattamente le scatole della box.
+                $mix = null;
+                if ($p->isMix()) {
+                    $mix = MixBox::normalize($mixes[$alloc['key'].':'.$pid] ?? []);
+                    if (($why = MixBox::problem($p, $mix, (int) $qty)) !== null) {
+                        throw new OrderException($why);
+                    }
+                    $mix = MixBox::snapshot($mix, $mixChoices);
+                }
+                $items[] = ['product' => $p, 'qty' => (int) $qty, 'gift' => false, 'parent' => null, 'mix' => $mix] + $meta;
             }
             // Omaggi automatici (RF-042): in base alle quantità del singolo destinatario.
             foreach ($rules as $rule) {
@@ -221,6 +232,7 @@ final class OrderService
                     'vap_mode' => $gift ? null : $p->vapSetting()[0] ?? null, 'vap_value' => $gift ? null : $p->vapSetting()[1] ?? null,
                     'validity_months' => $gift ? null : $p->customerValidityMonthsFor((int) $it['qty']), 'client_count' => $gift ? null : $p->customerCount(), 'makes_client' => ! $gift && $p->makesClient(),
                     'recipient_user_id' => $it['recipient']->id, 'beneficiary_consultant_id' => $it['beneficiary']?->id, 'pv_kind' => $it['kind'],
+                    'mix' => $it['mix'] ?? null,
                 ]);
                 if (! $gift) {
                     $pvTotal = $pvTotal->plus(Num::of($pvUnit)->multipliedBy($it['qty']));
@@ -799,6 +811,10 @@ final class OrderService
             } else {
                 $sold[$id] = ($sold[$id] ?? 0) + $it['qty'];
             }
+            // Box componibile: escono dal magazzino anche le scatole dei gusti scelti.
+            foreach ((array) ($it['mix'] ?? []) as $row) {
+                $sold[(int) $row['product_id']] = ($sold[(int) $row['product_id']] ?? 0) + (int) $row['boxes'];
+            }
         }
         $products = Product::whereIn('id', array_unique(array_merge(array_keys($sold), array_keys($gifted))))->lockForUpdate()->get()->keyBy('id');
         foreach ($sold as $id => $qty) {
@@ -822,6 +838,9 @@ final class OrderService
         $byProduct = [];
         foreach ($order->items()->whereNull('parent_item_id')->get() as $it) {
             $byProduct[$it->product_id] = ($byProduct[$it->product_id] ?? 0) + $it->qty;
+            foreach ((array) ($it->mix ?? []) as $row) {
+                $byProduct[(int) $row['product_id']] = ($byProduct[(int) $row['product_id']] ?? 0) + (int) $row['boxes'];
+            }
         }
         foreach ($byProduct as $id => $qty) {
             Product::whereKey($id)->whereNotNull('stock_qty')->increment('stock_qty', $qty);

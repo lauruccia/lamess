@@ -201,6 +201,7 @@ Route::middleware(['auth', 'feature'])->prefix('area')->group(function () {
     Route::post('/abbonamenti/{subscription}/{action}', [ShopController::class, 'subscriptionAction'])->whereIn('action', ['pausa', 'riprendi', 'annulla', 'salta', 'tasca-si', 'tasca-no'])->middleware('impersonation.safe')->middleware('throttle:20,1');
     Route::post('/abbonamenti/{subscription}/carta', [ShopController::class, 'subscriptionCard'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::post('/abbonamenti/{subscription}/indirizzo', [ShopController::class, 'subscriptionAddress'])->middleware('impersonation.safe')->middleware('throttle:20,1');
+    Route::post('/abbonamenti/{subscription}/box', [ShopController::class, 'subscriptionMix'])->middleware('impersonation.safe')->middleware('throttle:20,1');
     Route::get('/ordini', [ShopController::class, 'orders']);
     Route::get('/ordini/{order}', [ShopController::class, 'order']);
     Route::get('/kmoney/collega', [KMoneyController::class, 'connect'])->middleware('impersonation.safe')->middleware('throttle:20,1');

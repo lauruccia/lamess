@@ -86,6 +86,33 @@
      @endif
      <form method="post" action="/area/abbonamenti/{{ $s->id }}/annulla" class="sub-cancel" onsubmit="return confirm('Vuoi davvero annullare questo abbonamento? L\'operazione non si può annullare.')">@csrf<button class="btn-link-danger">{{ __('Annulla abbonamento') }}</button></form>
     </div>
+    @foreach((array) $s->lines as $pid => $q)
+     @php($mixProduct = \App\Models\Product::find((int) $pid))
+     @continue(! $mixProduct || ! $mixProduct->isMix())
+     @php($current = \App\Domain\Orders\MixBox::normalize(((array) ($s->mixes ?? []))['me:'.$pid] ?? []))
+     @php($mixTotal = (int) $mixProduct->mix_boxes * (int) $q)
+     @php($mixPieces = (int) $mixProduct->mix_box_pieces)
+     @php($choices = $mixProduct->mixChoiceProducts())
+     <p class="sub-mix"><strong>{{ $nice($pid) }}</strong> · {{ __('Composizione') }}: {{ \App\Domain\Orders\MixBox::summary(\App\Domain\Orders\MixBox::snapshot($current, $choices)) ?? '—' }}</p>
+     <details class="sub-addr"><summary>{{ __('Cambia la composizione di :p', ['p' => $nice($pid)]) }}</summary>
+      <form method="post" action="/area/abbonamenti/{{ $s->id }}/box">@csrf
+       <input type="hidden" name="key" value="me:{{ $pid }}">
+       <fieldset class="mixbox" data-mix data-total="{{ $mixTotal }}" data-pieces="{{ $mixPieces }}">
+        <legend>{{ __('Scegli :n scatole', ['n' => $mixTotal]) }}</legend>
+        <ul class="mixbox-list">
+         @foreach($choices as $choice)
+          <li class="mixbox-row"><span class="mixbox-name">{{ $choice->displayName() }}</span>
+           <div class="qty sm" data-qty><button type="button" data-step="-1" aria-label="{{ __('Togli una scatola di :p', ['p' => $choice->displayName()]) }}">−</button><input type="number" name="mix[{{ $choice->id }}]" value="{{ $current[$choice->id] ?? 0 }}" min="0" max="{{ $mixTotal }}" data-cap="{{ $mixTotal }}" inputmode="numeric" aria-label="{{ __('Scatole di :p', ['p' => $choice->displayName()]) }}"><button type="button" data-step="1" aria-label="{{ __('Aggiungi una scatola di :p', ['p' => $choice->displayName()]) }}">+</button></div>
+          </li>
+         @endforeach
+        </ul>
+        <p class="mixbox-count" data-mix-count aria-live="polite">{{ __('Scatole scelte') }}: <b data-mix-done>0</b> / {{ $mixTotal }}@if($mixPieces > 0) · <span data-mix-pz>0</span> / {{ $mixTotal * $mixPieces }} {{ __('pezzi') }}@endif</p>
+       </fieldset>
+       <p class="muted" style="font-size:13px">{{ __('Vale dal prossimo addebito; gli ordini già fatti non cambiano.') }}</p>
+       <button class="btn accent" data-mix-submit data-label="{{ __('Salva composizione') }}">{{ __('Salva composizione') }}</button>
+      </form>
+     </details>
+    @endforeach
     <details class="sub-addr"><summary>{{ __('Cambia indirizzo di spedizione') }}</summary>
      <form method="post" action="/area/abbonamenti/{{ $s->id }}/indirizzo">@csrf
       @include('site.shop._ship_picker', ['addresses' => $addresses, 'max' => $maxAddresses, 'selected' => ($sh['id'] ?? null) ?: 'new'])
@@ -105,6 +132,7 @@
     <ul class="sub-help">
      <li>{!! __('<strong>Riordino periodico.</strong> Parte ogni mese o ogni 2 mesi, secondo l\'abbonamento scelto, alla data indicata, con la carta usata al checkout oppure sul tuo saldo KMoney.') !!}</li>
      <li>{!! __('<strong>In vacanza?</strong> Salta il prossimo mese, oppure metti in pausa e riprendi senza perdere i cicli fatti.') !!}</li>
+     <li>{!! __('<strong>Box da comporre.</strong> Ogni riordino ripete la stessa composizione: puoi cambiarla qui prima del prossimo addebito.') !!}</li>
      <li>{!! __('<strong>Indirizzo.</strong> Cambialo quando vuoi (uno dei tuoi indirizzi salvati o uno nuovo): vale dal prossimo ordine.') !!}</li>
      <li>{!! __('<strong>Spedizione gratuita</strong> su ogni riordino. Puoi annullare quando vuoi.') !!}</li>
      <li>{!! __('<strong>Addebito non riuscito?</strong> Carta rifiutata o saldo KMoney insufficiente: riproviamo dopo :p e ti avvisiamo ogni volta; se anche l\'ultimo tentativo non riesce, l\'abbonamento va in pausa e lo riprendi da qui. Se KMoney chiede la tua conferma, usa il pulsante nell\'email.', ['p' => e($retryText)]) !!}</li>

@@ -1,5 +1,27 @@
 # Registro aggiornamenti
 
+## 2026-12-16 — Box componibile: il cliente sceglie i gusti (es. Box Tisane Mista)
+- **Cosa c'è**: un prodotto può diventare una **box componibile** con un numero fisso di scatole (es. 10 scatole da 20 pezzi = 200 pezzi). Nella pagina del prodotto il cliente vede l'elenco dei gusti con − / + e il contatore «Scatole scelte 7 / 10 · 140 / 200 pezzi»; «Aggiungi al carrello» si attiva solo a box piena (il pulsante dice quante scatole mancano) e non si può superare il totale. Due box uguali con composizioni diverse si sommano nella stessa riga (2 box = 20 scatole).
+- **Admin**: scheda prodotto → tab **Box componibile**: «Scatole nella box», «Pezzi per scatola» (solo per mostrare i pezzi), «Gusti tra cui scegliere». Ogni gusto è un prodotto «scatola» a parte, anche non pubblicato: dà il nome e, se ha la giacenza, la scala (un gusto esaurito non si può scegliere). Per una taglia nuova (400, 600…) si crea un altro prodotto con le sue scatole e il suo prezzo; per un gusto nuovo si crea la scatola e la si aggiunge all'elenco. La tab non compare sui prodotti con varianti.
+- **Dove si vede la composizione**: carrello e cassetto, checkout, pagina dell'ordine del cliente, scheda ordine nel back-office, email «Nuovo ordine» e «Abbonamento pagato», **descrizione della riga in fattura** (e quindi nell'XML Easyfatt): «200pz Box Tisane misto - Composizione: 6 × Camomilla, 4 × Detox». Nessuna riga a 0 € per i gusti.
+- **Carrello**: la quantità di una box non si cambia con + / − (la composizione è legata alle box): si rimuove, oppure se ne compone un'altra dalla sua pagina. Le box componibili non si aggiungono dall'«Ordine per altri».
+- **Abbonamenti**: ogni rinnovo ripete la stessa composizione; il cliente la cambia da *I miei abbonamenti* («Cambia la composizione di…») e vale dal prossimo addebito.
+- **Giacenze**: all'ordine scendono la box e le scatole dei gusti che hanno una giacenza; tornano su con l'annullamento e con il reso (in proporzione alle box rese).
+- File: `MixBox` (nuovo), `Product`, `OrderItem`, `Subscription`, `OrderService`, `ReturnService`, `SubscriptionService`, `InvoiceService`, `NewOrderAdmin`, `ShopController`, `PendingCart`, `ProductResource`, `ViewOrder`, viste `site/shop/show`, `_line`, `checkout`, `order`, `subscriptions`, `routes/web.php`, `public/js/lamess-shop.js`, `public/css/lamess-shop.css`, manuali. Test: `MixBoxTest` (7).
+- Migrazione `2026_12_16_120000_mix_boxes`. Sul sito live esegui **prima del deploy**, in phpMyAdmin → scheda SQL:
+  ```sql
+  ALTER TABLE products
+    ADD COLUMN mix_boxes SMALLINT UNSIGNED NULL,
+    ADD COLUMN mix_box_pieces SMALLINT UNSIGNED NULL,
+    ADD COLUMN mix_choices JSON NULL;
+  ALTER TABLE order_items ADD COLUMN mix JSON NULL;
+  ALTER TABLE subscriptions ADD COLUMN mixes JSON NULL;
+  ALTER TABLE invoice_lines MODIFY description TEXT NOT NULL;
+  ALTER TABLE credit_note_lines MODIFY description TEXT NOT NULL;
+  INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_16_120000_mix_boxes', MAX(batch) + 1 FROM migrations;
+  ```
+
 ## 2026-12-16 — Lamèss Point: mappa pubblica dei locali, gestione dal back-office e richieste «Diventa Lamèss Point»
 - **Pagina pubblica `/lamess-point`** (stile del sito): mappa con i locali dove si acquista Lamèss sul posto, segnaposto terracotta raggruppati quando sono vicini, elenco a schede (foto, indirizzo, orari, «Indicazioni» che apre Google Maps, «Chiama», sito e social), ricerca per città/CAP/nome, filtro per paese (compare se ci sono punti in più paesi) e **Vicino a me** (posizione del telefono, ordina per distanza). Voce «Lamèss Point» nel menu e nel piè di pagina. In fondo il modulo **Diventa Lamèss Point** (nome del locale, referente, email, telefono, città, paese, messaggio, consenso privacy): la richiesta arriva nel back-office e parte un'email ad admin e super admin (se le email del portale sono attive). Il pulsante «Apri un Lamèss Point» di *Contatti* porta al modulo.
 - **Mappa**: Leaflet + OpenStreetMap, gratis e senza chiavi. I file di Leaflet sono in `public/vendor/leaflet` (nessuna compilazione). Le tessere si possono cambiare dal `.env` con `LAMESS_MAPPA_TILES` e `LAMESS_MAPPA_ATTRIBUZIONE`.

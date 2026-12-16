@@ -106,6 +106,7 @@ Se il database è sul sito di prova o ha un prefisso alle tabelle, adatta i nomi
 | `2026_11_14_100000_account_suspension` | sospensione e ban degli accessi (`users`) | ALTER |
 | `2026_11_15_100000_site_analytics` | statistiche delle visite (due tabelle) | CREATE |
 | `2026_12_16_100000_lamess_points` | Lamèss Point e richieste «Diventa Lamèss Point» (due tabelle) | CREATE |
+| `2026_12_16_120000_mix_boxes` | box componibile: colonne su prodotti, righe d'ordine e abbonamenti; descrizioni di fattura più lunghe | ALTER |
 
 Le pagine nuove **danno errore finché la loro tabella non esiste**: Agenti regalati, Lettera di incarico e Regolamento (admin e `/area/lettera`), Tasca, Statistiche. Applica le migrazioni **prima** di aprire il rilascio, non dopo. Nel `INSERT INTO migrations` usa `MAX(batch)` oppure `MAX(batch) + 1`: per il registro è indifferente.
 

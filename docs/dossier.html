@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Lamèss — Dossier</title><style>body{font:15px/1.5 system-ui;max-width:900px;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 8px;font-size:13px}code{background:#f3f3f3;padding:0 3px}section{margin-top:3rem;border-top:2px solid #333}</style></head><body><h1>Lamèss — Dossier</h1><p>Generato il 10/11/2026 15:54</p><ul><li><a href="#manuale-utente">Manuale utente</a></li><li><a href="#manuale-admin">Manuale amministratore</a></li><li><a href="#manuale-sviluppatori">Manuale sviluppatori</a></li><li><a href="#installazione-cpanel">Installazione su cPanel</a></li><li><a href="#messa-online">Messa online e piano di ritorno</a></li><li><a href="#guida-breve-admin">Guida breve per l'amministratore</a></li><li><a href="#specifica-motore">Specifica del motore</a></li><li><a href="#architettura">Architettura</a></li><li><a href="#decisioni-aperte">Decisioni aperte</a></li><li><a href="#parametri">Parametri</a></li><li><a href="#registro-aggiornamenti">Registro aggiornamenti</a></li></ul><section id="manuale-utente"><h1>Manuale dell'incaricato e del cliente</h1>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Lamèss — Dossier</title><style>body{font:15px/1.5 system-ui;max-width:900px;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 8px;font-size:13px}code{background:#f3f3f3;padding:0 3px}section{margin-top:3rem;border-top:2px solid #333}</style></head><body><h1>Lamèss — Dossier</h1><p>Generato il 16/12/2026 14:21</p><ul><li><a href="#manuale-utente">Manuale utente</a></li><li><a href="#manuale-admin">Manuale amministratore</a></li><li><a href="#manuale-sviluppatori">Manuale sviluppatori</a></li><li><a href="#installazione-cpanel">Installazione su cPanel</a></li><li><a href="#messa-online">Messa online e piano di ritorno</a></li><li><a href="#guida-breve-admin">Guida breve per l'amministratore</a></li><li><a href="#specifica-motore">Specifica del motore</a></li><li><a href="#architettura">Architettura</a></li><li><a href="#decisioni-aperte">Decisioni aperte</a></li><li><a href="#parametri">Parametri</a></li><li><a href="#registro-aggiornamenti">Registro aggiornamenti</a></li></ul><section id="manuale-utente"><h1>Manuale dell'incaricato e del cliente</h1>
 <blockquote>
 <p>Aggiornato il 28/10/2026. Il portale è ancora chiuso al pubblico: si apre quando lo decide il Consorzio.
 Qui trovi come funzionano acquisti, abbonamenti e compensi, e come si usano le pagine dell'area riservata.
@@ -71,6 +71,7 @@ Dove si parla di «incaricato» (prima «consulente») ci si riferisce a chi ha 
 <h2>Negozio e ordini</h2>
 <ul>
 <li><strong>Catalogo</strong> su <code>/negozio</code>; aggiungi al carrello. <strong>I prezzi sono sempre IVA inclusa</strong>: nei riepiloghi leggi solo l'aliquota (es. «IVA 22% inclusa»). Se un acquisto fa scattare un omaggio (es. 5+1) lo vedi già nel carrello.</li>
+<li><strong>Box da comporre</strong> (es. Box Tisane Mista): nella pagina del prodotto scegli quante scatole di ogni gusto mettere, anche tutte diverse; il contatore ti dice quante ne mancano e il pulsante si attiva quando la box è piena. Nel carrello vedi la composizione; per cambiarla rimuovi la box e componila di nuovo.</li>
 <li>Il <strong>carrello non si svuota</strong> se torni indietro dal checkout: resta finché l'ordine non è pagato.</li>
 <li><strong>Checkout</strong> (serve l'accesso; chi si registra con il carrello pieno torna direttamente al checkout): è in <strong>4 passi su pagine separate</strong> (fatturazione, spedizione, pagamento e consegna, riepilogo), descritti in fondo a questo manuale in «Checkout e KMoney: cosa cambia». I dati di fatturazione sono quelli del tuo profilo e per confermare l'ordine <strong>codice fiscale</strong> (per chi è in Italia, privati e aziende) e <strong>telefono</strong> sono obbligatori: se mancano nel profilo li inserisci al passo 1 e premi «Salva i dati». Le aziende hanno ragione sociale, partita IVA e codice SDI o PEC.</li>
 <li><strong>Indirizzi</strong>: puoi salvare fino a <strong>10 indirizzi di spedizione</strong> e scegliere quello da usare per ogni ordine; l'<strong>indirizzo di fatturazione</strong> è uno solo, nei tuoi dati. Ogni indirizzo di spedizione deve avere la <strong>via e il numero civico</strong> (il piano o la scala da soli non bastano; se la strada non ha numero scrivi «snc»): il portale non fa proseguire con un indirizzo incompleto, e lo stesso vale per un indirizzo già salvato, che va corretto in «I miei dati».</li>
@@ -85,6 +86,7 @@ Dove si parla di «incaricato» (prima «consulente») ci si riferisce a chi ha 
 <ul>
 <li><strong>1 KY = 1 €</strong>. Con KMoney tutti gli importi sono mostrati in <strong>KY</strong>. Ogni prodotto indica la <strong>percentuale pagabile in KMoney</strong>; il resto si paga con altro metodo. Se tutto il carrello è pagabile al 100% in KMoney, anche la spedizione si paga in KMoney.</li>
 <li><strong>Prima di pagare devi collegare il tuo conto KMoney</strong> da <em>I miei dati → Conto KMoney</em> (<code>/area/profilo#kmoney</code>): <strong>collega</strong> il conto, <strong>autorizza i pagamenti</strong> e, se vuoi, <strong>scollega</strong>. L'accesso si fa sul sito di KMoney: il portale non vede né salva le tue credenziali. Se non hai un conto puoi aprirlo dal link indicato. Se il conto non è collegato il checkout ti rimanda lì.</li>
+<li><strong>Se su KMoney scegli «No, preferisco confermare ogni volta»</strong> il conto resta collegato e puoi pagare lo stesso gli ordini singoli: con «Conferma ordine» ti portiamo su KMoney a confermare il pagamento e poi torni all'ordine. Per pagare in un clic, e per gli abbonamenti, serve l'autorizzazione: la dai quando vuoi da <em>I miei dati → Conto KMoney</em>.</li>
 <li>Dopo «Conferma ordine» ti chiediamo di <strong>confermare esplicitamente l'addebito</strong> in KY dal tuo conto. <strong>Prima si paga la quota KMoney</strong>, poi scegli come pagare il resto (carta o bonifico).</li>
 </ul>
 <h2>Abbonamento mensile o bimestrale</h2>
@@ -96,7 +98,7 @@ Dove si parla di «incaricato» (prima «consulente») ci si riferisce a chi ha 
 <li>Nel checkout trovi il campo <strong>Nazione</strong> (Italia selezionata): la spedizione si calcola in base alla nazione dell'indirizzo di consegna. Se compri da fuori Italia il codice fiscale non è obbligatorio (il telefono sì); la fattura riporta il tuo paese. Un ordine con bonifico non pagato entro la fine del mese viene annullato in automatico: se vuoi ancora i prodotti, rifai l'ordine.</li>
 <li><strong>Spedizione gratuita</strong> su ogni ordine dell'abbonamento; l'<strong>ordine singolo</strong> paga la spedizione.</li>
 <li>L'<strong>impegno è di 12 mesi, ma non è vincolante</strong>: puoi interrompere quando vuoi.</li>
-<li>In <strong>I miei abbonamenti</strong> (<code>/area/abbonamenti</code>) puoi <strong>cambiare l'indirizzo di spedizione</strong> (vale dal prossimo ordine), <strong>saltare il prossimo mese</strong>, <strong>mettere in pausa</strong> e riprendere, <strong>cambiare carta</strong> o <strong>annullare</strong>.</li>
+<li>In <strong>I miei abbonamenti</strong> (<code>/area/abbonamenti</code>) puoi <strong>cambiare la composizione di una box da comporre</strong> (vale dal prossimo addebito; altrimenti si ripete uguale), <strong>cambiare l'indirizzo di spedizione</strong> (vale dal prossimo ordine), <strong>saltare il prossimo mese</strong>, <strong>mettere in pausa</strong> e riprendere, <strong>cambiare carta</strong> o <strong>annullare</strong>.</li>
 <li>La pagina mostra <strong>una riga per abbonamento</strong> (prodotto, stato, prossimo addebito); cliccandola si apre il dettaglio con indirizzo, cicli e i pulsanti per saltare, mettere in pausa, cambiare carta o annullare. Gli abbonamenti annullati restano in fondo all'elenco, in grigio.</li>
 <li>Se un addebito non va a buon fine (carta rifiutata o saldo KMoney insufficiente) il sistema riprova <strong>dopo 1 giorno, poi dopo 3 e poi dopo 5</strong>, e a ogni tentativo ti scrive un'email diversa: «Addebito non riuscito», «Secondo avviso», «Ultimo avviso: il tuo abbonamento andrà in pausa». Se anche l'ultimo tentativo fallisce l'abbonamento va in <strong>pausa</strong> (non ti viene addebitato più nulla) e lo riprendi tu da <em>I miei abbonamenti</em>. Cambiando carta dall'email o dalla pagina l'addebito viene ritentato subito. Se invece è il <strong>primo</strong> addebito a fallire, l'abbonamento non parte e vedi l'errore nel checkout.</li>
 <li><strong>KMoney chiede la conferma</strong>: se KMoney non può addebitare in automatico, l'ordine del mese resta in sospeso (non viene annullato) e ricevi subito un'email «Conferma l'addebito» con il pulsante che porta su KMoney. Dopo la conferma l'ordine si completa da solo, senza un secondo addebito.</li>
@@ -107,7 +109,7 @@ Dove si parla di «incaricato» (prima «consulente») ci si riferisce a chi ha 
 <li><strong>Dettaglio compensi</strong> (<code>/area/compensi</code>, solo incaricati; si apre dal riquadro <em>Compensi provvisori</em> della panoramica, dalla pagina <em>Il mio ramo</em> e dal menu <em>Compensi</em>): il mese scelto (in alto a destra; quello in corso è provvisorio, i chiusi sono definitivi) con sei riquadri (<em>Compensi del mese</em>, <em>Diretti</em>, <em>Indiretti</em>, <em>Bonus istantaneo</em>, <em>Trattenuto</em>, <em>Non maturato</em>) e, sotto, le sezioni <strong>Compensi diretti</strong>, <strong>Compensi indiretti</strong> e <strong>Bonus istantaneo (Bonus di Struttura)</strong>. Ogni sezione ha un riepilogo per aliquota o per livello e poi <strong>ogni compenso con la sua frase</strong>: da quale ordine nasce, la base di calcolo (66,6% dell'importo IVA inclusa), la percentuale, la catena di chi ha generato l'ordine, i clienti personali che hai e quanti ne servono per lo scaglione successivo, e il motivo se è trattenuto. Il Bonus istantaneo mostra anche lo stato (<em>In calcolo</em>, <em>Confermato</em>, <em>Pagato</em>, <em>In Tasca</em>) e non entra nel totale mensile. In fondo trovi <strong>Compensi non maturati</strong> (per livello: requisiti, quello che hai e cosa manca per sbloccarli) e le <strong>Regole del piano</strong> usate. Gli storni per reso compaiono in una sezione a parte. Sola lettura: i numeri sono quelli dell'ultimo calcolo, gli stessi dello statino.</li>
 <li><strong>Statini mensili</strong> (<code>/area/statini</code>, solo incaricati): per ogni mese chiuso c'è uno statino. In alto trovi il <strong>Totale del mese</strong>, il <strong>Trattenuto</strong>, il <strong>Residuo precedente</strong> e lo stato del <strong>Pagamento</strong>; sotto, le voci divise in <strong>Dirette</strong> e <strong>Indirette</strong> (gli indiretti estesi stanno dentro le Indirette, con l'etichetta «esteso»), ciascuna con base di calcolo, percentuale e motivo. Eventuali altre voci (per esempio gli storni) compaiono in sezioni a parte dopo le Indirette. Si scarica anche in PDF (<em>Scarica PDF</em>). Il <strong>Bonus di Struttura non è nello statino mensile</strong>: ha il suo statino settimanale.</li>
 <li><strong>Statini bonus settimanali</strong> (pulsante <em>Statini bonus settimanali</em>, <code>/area/statini-bonus</code>): uno statino per ogni settimana (da lunedì a domenica) in cui un Bonus di Struttura è stato <strong>confermato</strong>. L'elenco ha le colonne Settimana, Dal, Bonus, Totale e il link PDF; aprendo una settimana vedi, per ogni bonus, la persona da cui nasce, la data del 3° cliente, il motivo, l'importo e lo stato (<em>Confermato</em>, <em>Pagato</em> oppure <em>In Tasca</em>). Da qui l'importo è definitivo. Finché non ce n'è nessuno la pagina mostra «Ancora nessun bonus».</li>
-<li><strong>Compensi della Tasca nel negozio (+25%)</strong>: al checkout, dopo i metodi di pagamento, trovi l'interruttore <strong>«Usa i compensi della Tasca»</strong>. Con 120 € di compensi paghi 150 € di prodotti; con la Tasca la spedizione è gratuita; se i compensi coprono l'intero ordine è pagato subito, altrimenti il resto lo paghi con carta o bonifico. Si usano solo i compensi dei mesi chiusi (estratto conto non più contestabile, nessuna trattenuta). Non si combina con KMoney. La scelta è definitiva e va confermata nel riepilogo: i compensi usati non si prelevano più. Se annulli l'ordine prima del pagamento tornano nella Tasca; in caso di reso tornano senza la maggiorazione e si possono usare solo per nuovi acquisti. Per un abbonamento con carta puoi attivare <strong>«Usa la Tasca nei rinnovi»</strong> da <em>Abbonamenti</em>: se il saldo non basta si addebita la carta.</li>
+<li><strong>Compensi della Tasca nel negozio (+25%)</strong>: al checkout, prima dei metodi di pagamento, trovi la scelta <strong>«Paga con i compensi della Tasca»</strong> (se i compensi coprono tutto l'ordine, gli altri metodi spariscono). Con 120 € di compensi paghi 150 € di prodotti; con la Tasca la spedizione è gratuita; se i compensi coprono l'intero ordine è pagato subito, altrimenti il resto lo paghi con carta o bonifico. Si usano solo i compensi dei mesi chiusi (estratto conto non più contestabile, nessuna trattenuta). Non si combina con KMoney. La scelta è definitiva e va confermata nel riepilogo: i compensi usati non si prelevano più. Se annulli l'ordine prima del pagamento tornano nella Tasca; in caso di reso tornano senza la maggiorazione e si possono usare solo per nuovi acquisti. Per un abbonamento con carta puoi attivare <strong>«Usa la Tasca nei rinnovi»</strong> da <em>Abbonamenti</em>: se il saldo non basta si addebita la carta.</li>
 <li><strong>Quando e come si incassa</strong>: con il Piano Incaricati in vigore il pagamento è <strong>su richiesta</strong>. Il totale del mese viene accreditato nella <strong>Tasca</strong> alla chiusura del mese e ogni Bonus di Struttura confermato viene accreditato nella Tasca subito (una sola volta); poi sei tu a chiedere il prelievo (vedi la sezione successiva). Se il Consorzio tornasse al pagamento automatico mensile, i compensi sarebbero invece pagati con bonifico dal 15 del mese successivo, con le stesse regole di importo minimo.</li>
 <li><strong>Cosa serve per prelevare (o essere pagato)</strong>: documento d'identità verificato, IBAN con intestatario inseriti nell'onboarding (e BIC/SWIFT se l'IBAN è fuori area SEPA), nessun blocco sui bonus. I controlli valgono al momento del prelievo.</li>
 <li><strong>Importo minimo</strong>: 15 €; sotto questa soglia non si preleva e l'importo resta in Tasca.</li>
@@ -159,6 +161,8 @@ Dove si parla di «incaricato» (prima «consulente») ci si riferisce a chi ha 
 <li><strong>Eventi e corsi</strong> (<em>Area → Eventi</em>): iscriviti o annulla; se i posti sono finiti entri in <strong>lista d'attesa</strong> e sali se qualcuno annulla.</li>
 <li><strong>Referral</strong> (<em>Area → Referral</em>, solo incaricati): il tuo link personale, il <strong>QR code</strong> da stampare o condividere e i pulsanti per inviarlo via WhatsApp o email.</li>
 </ul>
+<h2>Lamèss Point</h2>
+<p>Dal menu del sito, <strong>Lamèss Point</strong> apre la mappa dei locali dove si assaggia e si acquista Lamèss sul posto. Puoi cercare per città, CAP o nome, filtrare per paese e premere <strong>Vicino a me</strong> (il telefono chiede il permesso di usare la posizione) per ordinarli dal più vicino. Ogni scheda ha orari, telefono e <strong>Indicazioni</strong>, che apre il navigatore. Hai un locale e vuoi diventare Lamèss Point? Compila il modulo in fondo alla pagina: ti ricontattiamo per l'accordo.</p>
 <h2>La mia pagina personale (incaricati)</h2>
 <p>Ogni incaricato attivo ha una pagina pubblica da condividere con chi vuoi presentare il prodotto: <code>lamèss.it/i/il-tuo-nome</code>. Chi si registra da lì entra nella tua struttura, come dal link referral.</p>
 <ul>
@@ -185,7 +189,7 @@ Dove si parla di «incaricato» (prima «consulente») ci si riferisce a chi ha 
 <p>I <strong>campi obbligatori hanno l'asterisco</strong> (*): per i privati nome, cognome e codice fiscale, per le aziende ragione sociale, partita IVA e SDI o PEC. Se qualcosa non va, in cima alla pagina compare un riquadro rosso con l'elenco degli errori (la pagina scorre da sola fin lì) e i campi da correggere hanno il bordo rosso, come la casella della privacy. Anche l'<strong>indirizzo di consegna</strong> deve avere via e numero civico (o «snc»): senza non si procede. Se il primo addebito di un abbonamento non riesce, l'abbonamento non parte e vedi l'errore al posto della conferma.</p>
 <p>Dopo «Conferma ordine» con bonifico ricevi l'email con i dati di pagamento (IBAN, importo, causale).</p>
 <h2>I miei clienti (incaricati)</h2>
-<p>Il primo cliente in elenco sei tu (i tuoi acquisti, perché sei anche cliente di te stesso). Scegli il <strong>mese</strong> in alto (il filtro «Mese»): <strong>verde</strong> chi dà il punto nel mese, <strong>arancione</strong> chi sta per scadere, <strong>grigio</strong> chi non ha ordini (vale 0).</p>
+<p>Il primo cliente in elenco sei tu (i tuoi acquisti, perché sei anche cliente di te stesso). Scegli il <strong>mese</strong> in alto (il filtro «Mese»): <strong>verde</strong> chi dà il punto nel mese, <strong>arancione</strong> chi sta per scadere, <strong>grigio</strong> chi non ha ordini (vale 0). In alto: <strong>Clienti iscritti</strong> (chi si è iscritto con il tuo link o ti è stato assegnato, tu escluso), <strong>Clienti personali</strong> (quelli che contano per il piano nel mese, tu compreso se i tuoi acquisti valgono: è lo stesso numero della Panoramica e di «Il mio ramo») e <strong>Venduto ai clienti</strong> (solo gli ordini dei clienti; i tuoi acquisti sono indicati a parte).</p>
 </section>
 <section id="manuale-admin"><h1>Manuale amministratore</h1>
 <blockquote>
@@ -291,6 +295,7 @@ Le istruzioni che richiedono <code>php artisan</code> non si possono eseguire su
 <li><strong>Canone annuale</strong>: 19 € IVA compresa, dal secondo anno (il primo è gratuito). In <em>Impostazioni di sistema → Canone annuale</em> si può cambiare l'importo, i giorni di tolleranza e <strong>disattivarlo</strong> («Canone annuale attivo» spento: nessun canone, rinnovi gratuiti).</li>
 <li><strong>Ricevute provvigionali e ritenuta d'acconto: preparate ma SPENTE</strong> (<code>LAMESS_RECEIPTS_ENABLED</code>, <code>LAMESS_WITHHOLDING_ENABLED</code> = false, oppure <em>Impostazioni → Ricevute e trattenute</em>) finché non risponde il commercialista. Spente: nessuna ricevuta e il bonifico è pari al lordo. I valori di ritenuta (23% su quota imponibile 78%), INPS e commissione bancaria sono <strong>provvisori</strong>. Per accenderle: <em>Impostazioni di sistema → Ricevute e trattenute</em> (super_admin), oppure modificare il <code>.env</code> da File Manager (INPS resta spento).</li>
 <li><strong>Bonus di Struttura (PearlQ)</strong>: <em>Compensi → Bonus di Struttura</em> elenca i bonus (Calcolato / Trattenuto / Confermato / Pagato / Annullato). Il calcolo è settimanale (giorno e ora in <em>Impostazioni → Bonus di Struttura (settimanale)</em>, acceso o spento) oppure subito con <strong>Calcola ora</strong>. Il calcolo usa solo i dati <strong>fino al taglio settimanale</strong>: la fine (23:59:59) dell'ultima domenica già trascorsa (campo <em>Dati considerati fino a</em>, di default Domenica; <em>Nessun taglio</em> usa tutto fino al momento del calcolo). Esempi: calcolo di lunedì → dati fino a domenica sera; di mercoledì → fino a domenica; di domenica → fino alla domenica prima. Alla chiusura del mese il registro si aggiorna con tutti i dati del mese. Sulle righe selezionate: <strong>Conferma</strong>, <strong>Segna come pagati</strong> (riferimento del bonifico), <strong>Annulla</strong> (motivo). Con il pagamento «su richiesta» (Tasca) un bonus <strong>confermato</strong> è accreditato subito nella Tasca, una sola volta: risulta «Pagato» con riferimento «Tasca» e non va pagato a parte. I bonus confermati hanno uno <strong>statino settimanale</strong> separato dallo statino mensile (vedi <em>Statino</em>).</li>
+<li><strong>Contest e bonus temporanei</strong>: <em>Compensi → Contest e bonus temporanei</em>. <strong>Nuovo contest</strong>: nome, descrizione, <strong>obiettivo</strong> (raggiungere una qualifica · nuovi clienti nel periodo · fatturato nel periodo, solo i suoi clienti o tutta la sua rete, IVA esclusa · nuovi incaricati sponsorizzati), una o più <strong>soglie con il premio in euro</strong>, date di inizio e fine, interruttore <strong>Attivo</strong>. «Solo la soglia più alta» paga una soglia sola (la più alta raggiunta); «si sommano» paga tutte quelle raggiunte. I premi si calcolano <strong>da soli, subito</strong>: appena un incaricato raggiunge l'obiettivo dentro le date compare in «Premi dei contest» come <em>da confermare</em> (con il numero accanto alla voce di menu) e arriva un'email agli admin; tu confermi e il premio va in Tasca. Non serve premere «Calcola ora». Per i contest sulla <strong>qualifica</strong> si sceglie <em>Come si premia</em>: <em>Nuove qualifiche raggiunte nel periodo</em> oppure <em>Mantengono una qualifica già acquisita</em> per almeno N mesi (contati da quando l'hanno ottenuta o dall'inizio del contest; serve averla già prima dell'inizio). <em>Come si premia</em> → <strong>Raggiungono i requisiti</strong> è la modalità per chi ha una qualifica importata o garantita: conta solo quando ne raggiunge i requisiti veri (es. 3 clienti per Pearl) e li mantiene per i mesi indicati. <strong>Pagabile dopo (mesi)</strong> (contest sulle nuove qualifiche): il premio nasce subito come <em>provvisorio</em> e diventa <em>da confermare</em> solo dopo N mesi chiusi in cui la qualifica è mantenuta o più alta; se scende, decade. L'interruttore <strong>Includi qualifiche garantite o forzate</strong> è spento di default: così non contano chi ha «mantieni fino al…» e le qualifiche assegnate a mano, ma solo quelle ottenute con i requisiti del piano. <strong>Mostra i premi in</strong>: euro (€) o KMoney (KY), per ogni contest; 1 KY = 1 €, cambia solo come compaiono a chi li vede. Un cliente è <em>nuovo</em> se il suo primo ordine pagato cade nel periodo (si può chiedere un primo ordine minimo). <strong>Spegnere</strong> il contest (interruttore in elenco) ferma i calcoli; i premi già maturati restano. <strong>Duplica</strong> crea una copia spenta dopo la fine dell'originale. <strong>Calcola ora</strong> calcola subito; altrimenti il calcolo gira ogni ora per i contest in corso (fino a 3 giorni dopo la fine, per i pagamenti arrivati all'ultimo) e non crea mai doppioni. I premi compaiono in <em>Compensi → Premi dei contest</em> come «Da confermare»: <strong>Conferma e accredita in Tasca</strong> (con la Tasca attiva il premio va subito nella Tasca, prelevabile e +25% sugli acquisti come i compensi, una sola volta), <strong>Segna come pagati (a mano)</strong> se la Tasca è spenta, <strong>Annulla</strong> (motivo). Un premio già pagato non si annulla. Le due voci di menu si possono nascondere da <em>Funzionalità e viste</em>. Permessi: vedere = <code>payouts.view</code>, modificare e confermare = <code>payouts.manage</code>.</li>
 <li><strong>Piano compensi</strong>: nuova bozza con <em>Nuova bozza</em> o <em>Crea bozza «Piano Incaricati»</em>; sulla versione <strong>Simula impatto</strong> (nulla viene scritto), <strong>Duplica come bozza</strong>. Pubblicare richiede, per default, l'<strong>approvazione a quattro occhi</strong>: chi ha il permesso <code>plan.manage</code> preme <strong>Chiedi approvazione</strong> (data di efficacia e motivo); un <strong>secondo</strong> admin con <code>plan.approve</code> sceglie <strong>Approva e pubblica</strong> o <strong>Rifiuta</strong> (motivo obbligatorio). Chi ha chiesto non può approvare la propria richiesta, ma può <strong>Ritirare la richiesta</strong>. Il super_admin pubblica direttamente (il pulsante è <strong>Attiva</strong>, o <strong>Rimetti in vigore</strong> per una versione archiviata); lo stesso vale per tutti con l'impostazione dei quattro occhi spenta. Le versioni già attive non si modificano e i periodi già chiusi non cambiano.</li>
 <li><strong>Confronto qualifiche</strong> (permesso <code>plan.compare</code>): confronta la qualifica del sistema precedente con quella del Piano Incaricati. Sparisce se il piano precedente è nascosto.</li>
 <li><strong>Simulazione incaricati</strong> (permesso <code>plan.compare</code>, voce <em>Compensi → Simulazione incaricati</em>): risponde a «cosa succede se…» senza scrivere nulla nel database (nessun cliente, ordine, agente, qualifica o compenso viene creato; usa lo stesso motore del Piano Incaricati, prima e dopo).
@@ -340,8 +345,8 @@ Le istruzioni che richiedono <code>php artisan</code> non si possono eseguire su
 <p><strong>Nuovo ordine a mano</strong> (<em>Vendite → Ordini → Nuovo ordine</em>): scegli cliente, prodotti, nazione e metodo di pagamento; con «Già pagato» l'ordine si conferma subito (fattura e piano). I founder pagano il prezzo founder anche qui.</p>
 <p><strong>Inserire un incaricato a mano</strong> (<em>Rete → Incaricati → Nuovo</em>): la scheda ha quattro sezioni. <strong>Iscrizione</strong>: codice attività (automatico, lo cambia solo il super_admin), <strong>sponsor facoltativo</strong> (si cerca per nome o codice; se resta vuoto l'incaricato entra senza sponsor e dopo l'iscrizione non si cambia) e data della lettera. <strong>Anagrafica</strong>: nome, cognome, data di nascita (solo maggiorenni), luogo di nascita, codice fiscale. <strong>Residenza e contatti</strong>: indirizzo, città, CAP, provincia, nazione, telefono, PEC ed <strong>email di accesso</strong> (obbligatoria se compili anagrafica o contatti, perché i dati si salvano nel profilo dell'utente; manda l'invito per scegliere la password). <strong>Pagamento delle provvigioni (facoltativo)</strong>: IBAN e intestatario, validati al salvataggio, e <strong>BIC/SWIFT</strong> (obbligatorio solo se l'IBAN è di un paese fuori dall'area SEPA); se vuoti li inserisce l'incaricato nell'onboarding. Chi si registra da solo dal link referral ha invece lo sponsor del link, bloccato.</p>
 <p>La scheda ha le schede <em>Riepilogo</em> (con <strong>Avanzamento di carriera</strong>: qualifica attuale e prossima, e i <strong>requisiti mancanti per la prossima qualifica col nuovo piano</strong>: clienti personali, Pearl al 1° livello, struttura), <em>Anagrafica</em>, <em>Rete</em>, <em>Commissioni</em>, <em>Pagamenti</em>, <em>Ordini</em>, <em>Documenti</em>, <em>Audit</em> (e <em>Volumi e rank</em> se il piano precedente è visibile). Nella sezione Rete la tabella <strong>«Incaricati diretti (1° livello)»</strong> mostra per ciascuno <strong>Ordini del mese</strong> e <strong>Importo del mese</strong> (ordini pagati del mese, IVA inclusa); accanto c'è l'elenco dei clienti diretti con gli stessi dati.</p>
-<p><strong>Albero della rete</strong>: albero interattivo con ricerca, zoom, apri/chiudi tutto e pannello «cosa manca per il livello successivo». Ogni qualifica ha il <strong>colore della sua pietra</strong> (Pearl, Crystal, Sapphire, Ruby, Emerald, Diamond) e il nome è sempre scritto; i cessati sono nascosti di default.</p>
-<p><strong>Elenco per livelli</strong>: gli incaricati in ordine di ramo con rientro per livello (0 = chi scegli come «Parti da», 1 = il suo 1° liv.…). Filtri: punto di partenza, «Fino al livello», stato. La colonna <strong>«Hanno acquistato»</strong> conta i clienti assegnati all'incaricato con almeno un ordine pagato nel periodo scelto (ogni cliente vale uno anche con più ordini); il periodo si sceglie fra <em>Mese in corso</em>, <em>Mese scorso</em>, <em>Ultimi 3 mesi</em>, <em>Anno in corso</em>, <em>Periodo a scelta…</em>. Ci si arriva anche dal pulsante <em>Elenco per livelli</em> nell'elenco incaricati.</p>
+<p><strong>Albero della rete</strong>: albero interattivo con ricerca, zoom, apri/chiudi tutto e pannello «cosa manca per il livello successivo». Ogni qualifica ha il <strong>colore della sua pietra</strong> (Pearl, Crystal, Sapphire, Ruby, Emerald, Diamond) e il nome è sempre scritto. I <strong>cessati non compaiono</strong> nell'albero (né in «Il mio ramo» degli incaricati): i loro dati restano nella scheda «Cessati» dell'elenco incaricati.</p>
+<p><strong>Elenco per livelli</strong>: gli incaricati in ordine di ramo con rientro per livello (0 = chi scegli come «Parti da», 1 = il suo 1° liv.…). Filtri: punto di partenza, «Fino al livello», stato (di partenza <strong>«In essere»</strong>: i cessati non si vedono; si ritrovano con «Solo cessati» o «Tutti, anche i cessati»). La colonna <strong>«Hanno acquistato»</strong> conta i clienti assegnati all'incaricato con almeno un ordine pagato nel periodo scelto (ogni cliente vale uno anche con più ordini); il periodo si sceglie fra <em>Mese in corso</em>, <em>Mese scorso</em>, <em>Ultimi 3 mesi</em>, <em>Anno in corso</em>, <em>Periodo a scelta…</em>. Ci si arriva anche dal pulsante <em>Elenco per livelli</em> nell'elenco incaricati.</p>
 <p><strong>Domande IVD</strong>: elenco predefinito «Da accettare». <strong>Accetta</strong> (rigenera il tesserino PDF, che esiste già dalla firma, e invia la mail di benvenuto) o <strong>Rifiuta</strong> (l'account torna Cliente; gli acquisti dei suoi clienti nel frattempo restano allo sponsor proposto). <strong>Lettera firmata</strong> apre il PDF e <strong>Certificato di firma</strong> il certificato di completamento (non registra la geolocalizzazione). <strong>Cosa ha accettato</strong>: il PDF della lettera firmata riporta il testo completo, le dichiarazioni dell'art. 12 (reddito, previdenza, plurimandato) e le caselle spuntate (☒/☐), con la firma del Consorzio; il <strong>certificato di firma</strong> elenca dichiarazioni, accettazioni, versioni dei documenti (lettera, Regolamento, Piano compensi, liberatoria foto) e orario. Le accettazioni obbligatorie bloccano la firma; la liberatoria foto è facoltativa e compare come ☐ se non data. Chi ha firmato prima (modello 2026-1 o Odoo) mantiene il suo PDF.</p>
 <p><strong>Lettera di incarico</strong> (<em>Rete → Lettera di incarico</em>, permesso <code>network.manage</code>; si nasconde da <em>Funzionalità e viste</em>): è il testo che gli incaricati firmano, modificabile da qui. In alto: versione in vigore (con il numero di correzioni di refuso e la data di pubblicazione) e tre contatori: <strong>Hanno firmato</strong>, <strong>Da firmare (inviata)</strong>, <strong>Non ancora inviata a</strong>. Le parole tra doppie quadre, come <code>[[IMPORTO_CANONE]]</code> o <code>[[CASELLE_REDDITO]]</code>, le compila il sistema: non cancellarle né cambiarle; le caselle dell'art. 12 devono esserci tutte. Dopo aver modificato il testo scegli che tipo di modifica è (il modulo mostra quante parole sono state aggiunte e tolte e se cambiano numeri, importi o date):</p>
 <ul>
@@ -401,7 +406,11 @@ Sotto: la tabella <strong>Firme</strong> della versione (stato Da firmare / Firm
 <li><strong>Bonus di Struttura</strong>: quando li confermi sono accreditati subito nella Tasca (una sola volta) e risultano «Pagato» con riferimento «Tasca».</li>
 <li><strong>Prelievo</strong>: l'incaricato lo chiede dal suo spazio (minimo 15 €, il pagamento minimo del piano), con <strong>fattura o ricevuta facoltativa</strong> (PDF, JPG o PNG, fino a 5 MB), che può aggiungere anche dopo, finché la richiesta è richiesta, approvata o pagata. Blocchi (KYC, IBAN, sospensione, cessazione) e soglia valgono al momento del prelievo; ritenuta e INPS (spente finché non risponde il commercialista) si applicano lì.</li>
 <li><em>Prelievi su richiesta</em>: richiesto → approvato → pagato (o respinto/annullato); <strong>Approva</strong> (permesso <code>payouts.manage</code>) crea il pagamento «da pagare», che si paga col file SEPA come gli altri; bonifico entro 5 giorni lavorativi. La colonna <strong>Documento</strong> mostra se c'è la fattura/ricevuta e l'icona la scarica.</li>
-<li><em>Movimenti Tasca</em>: registro dei movimenti, con <strong>Rettifica manuale</strong> (importo con segno, motivo obbligatorio, nel log).</li>
+<li><em>Movimenti Tasca</em>: registro dei movimenti, con <strong>Rettifica manuale</strong> (valuta € oppure KY, importo con segno, motivo obbligatorio, nel log); la rettifica in <strong>KY</strong> la può fare solo il super admin (serve anche per provare i prelievi in KY).</li>
+<li><strong>Due valute nella Tasca: € e KY (KMoney).</strong> I compensi del piano sono sempre in €. I premi dei contest con «Mostra i premi in KMoney (KY)» vanno nel <strong>saldo KY</strong>, separato e mai sommato ai €. L'incaricato li vede nella Tasca (due riquadri: saldo € e saldo KY) e può chiedere il prelievo di ciascuna valuta con richieste separate. In <em>Prelievi su richiesta</em> e <em>Movimenti Tasca</em> c'è la colonna <strong>Valuta</strong> e il filtro.</li>
+<li><strong>Prelievo in KY</strong>: serve il KYC verificato e un importo minimo (<em>Impostazioni → Metodi di pagamento → Prelievo minimo in KY</em>, default 15); niente IBAN, ritenute, commissioni né ricevuta. <strong>Approva</strong> conferma la richiesta (nessun pagamento SEPA); poi accrediti i KY a mano in KMoney e premi <strong>Segna come pagato</strong> (riferimento facoltativo): solo allora i KY sono scalati dalla Tasca e non sono più disponibili.</li>
+<li><strong>Segna come pagato, una sola volta</strong>, per € e KY: per i € si usa il pulsante nella richiesta (oppure <em>Compensi → Pagamenti → Segna pagato</em>, con il riferimento del bonifico); per i KY il pulsante nella richiesta. Una richiesta già pagata non si può pagare di nuovo (controllo nel servizio e indice unico nel database); un pagamento sbagliato si corregge con una <em>Rettifica manuale</em> motivata, mai a mano sul database.</li>
+<li><strong>Email</strong>: a ogni richiesta di prelievo (€ o KY) tutti gli admin e super admin ricevono «<em>Nome Cognome ha richiesto di prelevare X € / X KY</em>» con il link alle richieste (il numero accanto a <em>Prelievi su richiesta</em> conta le richieste da gestire); l'incaricato riceve la conferma della richiesta e un'email quando un prelievo in KY è pagato o una richiesta è respinta (per i € vale l'avviso del bonifico). Le email partono solo con la posta attiva e un errore di invio non blocca mai la richiesta.</li>
 <li><em>Ricevute provvigionali</em>: vedi sopra (spente).</li>
 </ul>
 <h2>Vendite, ordini e fatture</h2>
@@ -410,6 +419,7 @@ Sotto: la tabella <strong>Firme</strong> della versione (stato Da firmare / Firm
 <p><strong>Prodotti e catalogo</strong>:</p>
 <ul>
 <li><em>Prodotti</em>: scheda con foto, varianti (ogni variante ha il suo prezzo), kit, giacenza, categoria, pagina e testi per Google. I valori si congelano sull'ordine: cambiare un prodotto non tocca gli ordini già fatti. «Paesi» vuoto = tutti i paesi abilitati.</li>
+<li><em>Box componibile</em> (tab nella scheda prodotto): per una box che il cliente riempie scegliendo i gusti (es. «Box Tisane Mista 200 pz» = 10 scatole da 20). Imposta <strong>Scatole nella box</strong> (vuoto = prodotto normale), <strong>Pezzi per scatola</strong> (facoltativo, per mostrare i pezzi totali) e <strong>Gusti tra cui scegliere</strong>. Ogni gusto è un prodotto «scatola» a parte (es. «Camomilla … », codice <code>20-CAMOMILLAC</code>, prezzo 0, <strong>non pubblicato</strong>): serve per il nome e per la giacenza, e se finisce non si può più scegliere. Per una taglia nuova (400, 600, 800…) crea un altro prodotto con le sue scatole, il suo prezzo, clienti, mesi e V.A.P.; per un gusto nuovo crea la scatola e aggiungila all'elenco di ogni box. La composizione scelta compare nell'ordine, nelle email agli admin e nella descrizione della riga in fattura/Easyfatt; negli abbonamenti si ripete uguale finché il cliente non la cambia da <em>I miei abbonamenti</em>. Non si usa insieme alle varianti.</li>
 <li><em>Omaggi (bundle)</em>: «compra N di X → M omaggi di Y», con periodo di validità. <em>Sconti</em>: codice o automatici, percentuale, importo fisso, scaglioni, spedizione gratuita sopra una spesa minima.</li>
 <li><em>Spedizioni</em>: tariffe per paese e fascia di peso, IVA inclusa (predefinita Italia 9,00 €). Ogni prodotto può avere un costo proprio (vuoto = tariffa generale, 0 = gratis); con più prodotti si paga la voce più alta.</li>
 <li><em>Pagamenti e spedizioni</em>: metodi di pagamento attivi, istruzioni per il bonifico, abbonamenti. Le chiavi di Stripe e KMoney stanno nel <code>.env</code> (non da pannello).</li>
@@ -422,10 +432,10 @@ Sotto: la tabella <strong>Firme</strong> della versione (stato Da firmare / Firm
 <li><strong>Indirizzi</strong>: ogni utente ha fino a <strong>10 indirizzi di spedizione</strong> e <strong>un solo indirizzo di fatturazione</strong> (nel profilo).</li>
 <li>Numerazione per anno: <code>FT/2026/00001</code>, <code>NC/2026/00001</code>, <code>ORD-2026-00001</code>.</li>
 </ul>
-<p><strong>Abbonamenti</strong> (<em>Vendite → Abbonamenti</em>): l'abbonamento mensile ha <strong>spedizione gratuita</strong>; l'impegno di 12 mesi <strong>non è vincolante</strong>: si interrompe quando si vuole (la colonna «Disdetta anticipata» è solo informativa). Un <strong>ordine singolo</strong> paga la spedizione. Si paga con carta (Stripe: la carta resta salvata e viene addebitata ogni mese) o KMoney. Il cliente può <strong>sospendere</strong> (pausa e ripresa) o <strong>saltare un mese</strong> (fino a 3 mesi in anticipo) dalla sua area; l'admin ha <strong>Pausa</strong>, <strong>Riprendi</strong>, <strong>Annulla</strong> (con motivo). Se l'addebito non riesce si riprova dopo <strong>1, 3 e 5 giorni</strong> (poi sempre 5), con email diverse al cliente: addebito non riuscito, secondo avviso, ultimo avviso prima della pausa e «in pausa»; dopo l'addebito fallito numero 4 (il primo più tre nuovi tentativi) l'abbonamento va in <strong>pausa</strong> e il cliente può riprenderlo. In <em>Impostazioni → Abbonamenti e spedizione</em> si cambiano «Giorni tra i tentativi» (un numero solo = sempre uguale) e «Tentativi prima della pausa». <strong>KMoney</strong>: se l'addebito richiede la <strong>conferma del cliente</strong> l'ordine resta in sospeso (non viene più annullato), il cliente riceve subito l'email con il pulsante «Conferma l'addebito» e, alla conferma, il mese si chiude senza un secondo addebito; nell'elenco <em>Abbonamenti</em>, sugli abbonamenti attivi con errore, l'icona <strong>Invia email di conferma KMoney</strong> riprova l'addebito e rimanda l'email (non consuma tentativi). Il cliente riceve anche l'avviso dei 12 mesi completati (nel promemoria prima dell'addebito), la data del prossimo addebito nella conferma di pagamento e l'avviso di carta in scadenza (Stripe). Ogni giorno alle <strong>08:15</strong> l'amministrazione riceve un <strong>riepilogo degli abbonamenti</strong> per email, agli indirizzi in <code>LAMESS_ABBONAMENTI_MAIL_TO</code> (virgole) oppure, se vuoto, agli utenti admin. Gli abbonamenti partono ogni notte alle 04:00.</p>
+<p><strong>Abbonamenti</strong> (<em>Vendite → Abbonamenti</em>): l'abbonamento mensile ha <strong>spedizione gratuita</strong>; l'impegno di 12 mesi <strong>non è vincolante</strong>: si interrompe quando si vuole (la colonna «Rinnovo attivo» è solo informativa: spunta verde se non c'è disdetta anticipata, X rossa se l'abbonamento è stato chiuso prima della fine dell'impegno; la colonna della spedizione gratuita non è mostrata perché vale per tutti). Un <strong>ordine singolo</strong> paga la spedizione. Si paga con carta (Stripe: la carta resta salvata e viene addebitata ogni mese) o KMoney. Il cliente può <strong>sospendere</strong> (pausa e ripresa) o <strong>saltare un mese</strong> (fino a 3 mesi in anticipo) dalla sua area; l'admin ha <strong>Pausa</strong>, <strong>Riprendi</strong>, <strong>Annulla</strong> (con motivo). Se l'addebito non riesce si riprova dopo <strong>1, 3 e 5 giorni</strong> (poi sempre 5), con email diverse al cliente: addebito non riuscito, secondo avviso, ultimo avviso prima della pausa e «in pausa»; dopo l'addebito fallito numero 4 (il primo più tre nuovi tentativi) l'abbonamento va in <strong>pausa</strong> e il cliente può riprenderlo. In <em>Impostazioni → Abbonamenti e spedizione</em> si cambiano «Giorni tra i tentativi» (un numero solo = sempre uguale) e «Tentativi prima della pausa». <strong>KMoney</strong>: se l'addebito richiede la <strong>conferma del cliente</strong> l'ordine resta in sospeso (non viene più annullato), il cliente riceve subito l'email con il pulsante «Conferma l'addebito» e, alla conferma, il mese si chiude senza un secondo addebito; nell'elenco <em>Abbonamenti</em>, sugli abbonamenti attivi con errore, l'icona <strong>Invia email di conferma KMoney</strong> riprova l'addebito e rimanda l'email (non consuma tentativi). Il cliente riceve anche l'avviso dei 12 mesi completati (nel promemoria prima dell'addebito), la data del prossimo addebito nella conferma di pagamento e l'avviso di carta in scadenza (Stripe). A ogni <strong>addebito riuscito</strong> (ogni mese o ogni due mesi, secondo la cadenza) l'amministrazione riceve l'email <strong>«Abbonamento pagato - ordine N da spedire»</strong> con cliente, prodotti e indirizzo di spedizione, agli stessi indirizzi dell'avviso «Nuovo ordine»; si spegne in <em>Impostazioni → Abbonamenti e spedizione</em>. Ogni giorno alle <strong>08:15</strong> l'amministrazione riceve un <strong>riepilogo degli abbonamenti</strong> per email, agli indirizzi in <code>LAMESS_ABBONAMENTI_MAIL_TO</code> (virgole) oppure, se vuoto, agli utenti admin. Gli abbonamenti partono ogni notte alle 04:00.</p>
 <p><strong>Ordini per conto di altri</strong>: un incaricato attivo può comprare per i suoi clienti e per gli incaricati diretti; un solo ordine e una sola spedizione, con il vantaggio al destinatario.</p>
 <p><strong>Fatture e note di credito</strong>: elenco con PDF di cortesia, <strong>XML</strong>, e stato di consegna al gestionale (pendente / inviata / errore); <strong>Reinvia</strong> riprova, e ogni ora il portale riprova da solo (al massimo 200 documenti per giro: se ne restano, proseguono al giro successivo). Ogni fattura (TD01) e nota di credito (TD04) è un XML FatturaPA 1.2.2 validato, con il numero d'ordine del portale (blocco DatiOrdineAcquisto); le ricevute per i privati (<code>private_document = receipt</code>) non sono fatture elettroniche. Il driver (<code>LAMESS_INVOICE_SINK</code>): <code>file</code> scrive in <code>storage/app/private/sdi-out</code>, <code>mail</code> lo spedisce anche a <code>LAMESS_SDI_MAIL_TO</code>; la trasmissione allo SdI la fa chi riceve il file. <strong>Invio in blocco</strong>: in <em>Impostazioni di sistema → Ordini e fatture → «Invio degli XML delle fatture»</em> si sceglie «Subito, all'emissione» (predefinito) oppure «In blocco»: in blocco le fatture e note di credito restano «Da inviare» e partono tutte insieme (una email con XML per documento) col pulsante <strong>Invia le fatture in coda (n)</strong> in <em>Vendite → Fatture</em> (al massimo 50 per pressione: se ne restano, si preme ancora) oppure da sole il 1° di ogni mese alle 08:30. Serve driver <code>mail</code>, <code>LAMESS_SDI_MAIL_TO</code> e «Invio email attivo»; se manca una di queste cose il pulsante spiega quale e non invia nulla. In blocco il giro orario non invia più; da riga di comando <code>php artisan lamess:fatture --tutte</code>. Errori tipici: dati del venditore incompleti (<em>Impostazioni → Venditore</em>), cliente senza codice fiscale o partita IVA, indirizzo incompleto. Codice destinatario <code>0000000</code> per i privati italiani. <strong>Clienti esteri</strong>: nel file vanno il paese reale, codice destinatario <code>XXXXXXX</code> (nessuna PEC), partita IVA senza prefisso del paese e, per un privato senza partita IVA, il codice <code>0000000</code>; il codice fiscale non serve. <strong>IVA 0</strong>: le righe senza IVA portano la <em>Natura</em> (N3.1 fuori UE, N3.2 azienda UE con partita IVA, altrimenti <code>LAMESS_VAT_ZERO_NATURE</code>, di norma N2.2) e, dove previsto, il bollo virtuale da 2 € sopra 77,47 €. Quale IVA applicare ai clienti esteri (oggi l'aliquota del prodotto) e la Natura vanno confermate con il commercialista.</p>
-<p><strong>Easyfatt</strong> (<em>Vendite → Fatture</em>, permesso <code>orders.manage</code>): il pulsante <strong>Esporta per Easyfatt (XML)</strong> crea un file Easyfatt-Xml con fatture e note di credito del periodo («Dal», «Al»), da importare in Easyfatt con <em>Utilità → Importa documenti Easyfatt-Xml</em>. Non è il file per lo SdI e non cambia nulla nel portale; Easyfatt assegna il suo numero ai documenti importati (sezionale /FT e /NC, righe, pagamento incassato, riferimenti a portale e ordine nelle note interne). Interruttori: <strong>Solo i documenti non ancora esportati</strong> (acceso), <strong>Includi anche le ricevute dei privati</strong> (spento: entrano come fattura), <strong>Segna i documenti come esportati</strong> (acceso; spegnilo per una prova). Nell'elenco <em>Fatture</em> e <em>Note di credito</em> la colonna <strong>Easyfatt</strong> dice Esportata / Da esportare (filtro «Esportate / Da esportare») e un'azione di riga segna o rimette da esportare a mano. Ogni esportazione è nel log (<code>export.easyfatt</code>).</p>
+<p><strong>Easyfatt</strong> (<em>Vendite → Fatture</em>, permesso <code>orders.manage</code>): il pulsante <strong>Esporta per Easyfatt (XML)</strong> crea un file Easyfatt-Xml con fatture e note di credito del periodo («Dal», «Al»), da importare in Easyfatt con <em>Utilità → Importa documenti Easyfatt-Xml</em>. Non è il file per lo SdI e non cambia nulla nel portale; Easyfatt assegna il suo numero ai documenti importati (sezionale /FT e /NC, righe, pagamento incassato, numero d'ordine del portale nelle note interne). Lo <strong>sponsor dell'ordine</strong>, scritto «codice nome» (es. «LM00012 Mario Rossi»), è nel <strong>primo campo libero</strong> del documento (in Easyfatt si può mostrare come colonna dell'elenco e filtrare) e nel campo <strong>Agente</strong>. Easyfatt accetta l'Agente solo se esiste già nella sua tabella agenti con lo stesso nome: altrimenti avvisa «Agente sconosciuto», importa comunque il documento e lo sponsor resta nel campo libero. Chi è lo sponsor: per un cliente è l'incaricato a cui era assegnato al momento dell'ordine; per un incaricato che compra per sé è l'incaricato sopra di lui. Se lo sponsor non c'è (cliente senza incaricato, incaricato in cima alla rete) non viene scritto. La nota di credito riporta lo stesso sponsor della fattura. Interruttori: <strong>Solo i documenti non ancora esportati</strong> (acceso), <strong>Includi anche le ricevute dei privati</strong> (spento: entrano come fattura), <strong>Segna i documenti come esportati</strong> (acceso; spegnilo per una prova). Nell'elenco <em>Fatture</em> e <em>Note di credito</em> la colonna <strong>Easyfatt</strong> dice Esportata / Da esportare (filtro «Esportate / Da esportare») e un'azione di riga segna o rimette da esportare a mano. Ogni esportazione è nel log (<code>export.easyfatt</code>).</p>
 <p><strong>Cruscotto vendite</strong>: vendite per finestra di tempo (30/90 giorni…, con avanti e indietro). Non ha più i riquadri «Preventivi»; i «nuovi clienti» non contano gli incaricati.</p>
 <p><strong>Statistiche sito</strong> (<em>Sistema → Statistiche sito</em>, permesso <code>kpi.view</code>; si nasconde da <em>Funzionalità e viste</em> come le altre voci): chi visita il portale, per il <strong>sito pubblico e l'area riservata</strong> oppure per il <strong>back-office</strong> (si sceglie in alto, insieme al periodo: oggi, 7, 30, 90 o 180 giorni).</p>
 <ul>
@@ -453,6 +463,16 @@ Sotto: la tabella <strong>Firme</strong> della versione (stato Da firmare / Firm
 <li><strong>Pagamento automatico con KMoney</strong> (spento di default): in <em>Impostazioni → Rete</em> l'interruttore <em>Pagine personali: pagamento automatico con KMoney</em> e il campo <em>conto KMoney che incassa (KNM)</em>. Si accende solo dopo che nel file <code>.env</code> del sito sono inseriti <code>KMONEY_KNM_API_TOKEN</code> (token API con abilità <em>write</em> del conto di KNM) e <code>KMONEY_KNM_WEBHOOK_SECRET</code>, e che su KMoney è registrato, per il conto di KNM, un webhook per l'evento <code>payment_request.paid</code> verso <code>https://&lt;sito&gt;/webhooks/kmoney-pagine</code> con lo stesso segreto. I 150 KY vanno al conto di KNM, non a Kadeo Group. La pagina si attiva da sola; ogni pagamento lascia una riga nel registro di audit (<em>page.payment_started</em>, e in caso di anomalia <em>page.payment_mismatch</em> o <em>page.payment_unmatched</em>: importo diverso o pagamento senza richiesta abbinata, la pagina NON si attiva e la titolare decide a mano da <em>Assistenza → Pagine personali</em>). La procedura manuale resta come ripiego. Fatturazione: l'incasso è di KNM mentre il portale fattura per il Consorzio: da chiarire con la commercialista prima di accendere.</li>
 <li>Controlla in particolare presentazione e storia: niente promesse di risultato né indicazioni sanitarie. Ogni operazione è nel registro di audit.</li>
 </ul>
+<h2>Lamèss Point (mappa pubblica)</h2>
+<p>I Lamèss Point sono i locali dove Lamèss si acquista <strong>sul posto</strong> (non online). Compaiono sulla mappa pubblica <code>/lamess-point</code>.</p>
+<ul>
+<li><strong>Accendere la pagina</strong>: <em>Sistema → Funzionalità e viste → Sito pubblico → Pagina «Lamèss Point» (mappa)</em>. È spenta finché non la accendi: spenta, l'indirizzo rimanda alla home e la voce sparisce dal menu. Lì c'è anche l'interruttore del modulo <strong>Diventa Lamèss Point</strong>.</li>
+<li><strong>Inserire un punto</strong>: <em>Vendite → Lamèss Point → Nuovo Lamèss Point</em>. Compila nome, indirizzo, città, paese, contatti e orari (testo libero, una riga per fascia), carica una foto e accendi <strong>Visibile sulla mappa</strong>. Le <strong>coordinate</strong> si calcolano da sole dall'indirizzo quando salvi; dopo il salvataggio la scheda mostra un'anteprima della posizione. Se il segnaposto non è preciso correggi latitudine e longitudine a mano (su Google Maps: tasto destro sul punto, si copiano le coordinate) e salva. Il pulsante a destra della latitudine le ricalcola dall'indirizzo senza salvare. Se cambi l'indirizzo e non tocchi le coordinate, si ricalcolano da sole.</li>
+<li><strong>Sulla mappa</strong> (colonna dell'elenco) indica se ci sono le coordinate: senza, il punto non compare anche se è visibile.</li>
+<li><strong>Incaricato collegato e note</strong> sono solo interni e non compaiono sul sito. Un Lamèss Point può essere a sua volta un incaricato, inserito nella struttura di un altro incaricato come qualsiasi iscrizione.</li>
+<li><strong>Richieste</strong> (<em>Vendite → Richieste Lamèss Point</em>, numero nel menu = da contattare): arrivano dal modulo in fondo alla pagina pubblica, con un'email ad admin e super admin. Ricontatta la persona e fate l'accordo; con <strong>Aggiorna</strong> cambi lo stato (Da contattare, Contattato, Accordo fatto, Non procede) e scrivi note interne. <strong>Crea il Lamèss Point</strong> crea il punto, spento, con i dati della richiesta: completi indirizzo e foto e poi lo rendi visibile.</li>
+<li>Ogni creazione e modifica finisce nel log di audit. Servono i permessi dei contenuti (vedere / gestire).</li>
+</ul>
 <h2>Assistenza</h2>
 <ul>
 <li><strong>Ticket e reclami</strong> (<code>support.view/manage</code>): categorie domanda generale, problema tecnico, <strong>reclamo su estratto conto</strong>, <strong>segnalazione su ricevuta</strong>, segnalazione di comportamento, altro. L'elenco mostra <strong>Creato da</strong> (nome e ruolo: incaricato con codice, cliente) e si può cercare per nome o email; filtri <strong>Non presi in carico</strong> e <strong>In carico a me</strong>; colonne «Incaricato» e «Aperto il» attivabili dal pulsante colonne. Nella scheda del ticket compaiono chi l'ha creato, quando, e chi lo ha in carico; nella conversazione ogni messaggio porta il nome di chi l'ha scritto (i super admin appaiono come «Assistenza»). Azioni: <strong>Prendi in carico</strong>, <strong>Rispondi</strong> (anche <em>nota interna</em>), <strong>Chiudi</strong>, <strong>Riapri</strong>. Gli estratti si pubblicano alla chiusura del mese; l'incaricato ha <strong>10 giorni</strong> (impostabili) per un reclamo; senza reclamo l'estratto è «accettato». Per decidere usa <strong>Decidi il reclamo</strong> (accolto/respinto): la correzione economica si fa con una <strong>rettifica</strong> nel mese aperto. Da una segnalazione di comportamento si apre un caso con <strong>Apri un caso di conformità</strong>.</li>
@@ -468,7 +488,7 @@ Sotto: la tabella <strong>Firme</strong> della versione (stato Da firmare / Firm
 <h2>Impostazioni di sistema (solo super_admin)</h2>
 <p>Gruppi: <strong>Sito</strong> (<em>Sito aperto al pubblico</em>: spento = pagina «Lamèss apre presto»; gli amministratori collegati vedono comunque il sito per provarlo; <strong>accendere solo quando la titolare decide di aprire</strong>), <em>Registrazione solo su invito</em> (acceso: ci si iscrive solo dal link referral di un incaricato; spento: registrazione aperta a tutti), <em>Negozio visibile con prezzi solo dopo l'accesso</em> (acceso: chi non è collegato vede i prodotti senza prezzi né carrello; spento: tutto visibile a tutti), <strong>Piano di marketing</strong> (nascondi il vecchio piano), <strong>Email</strong> (interruttore invio e avvisi), <strong>Rete</strong> (giorni per ri-iscriversi, cookie referral, incaricato «casa», prima box obbligatoria), <strong>Canone annuale</strong>, <strong>Metodi di pagamento</strong>, <strong>Ordini e fatture</strong>, <strong>Chiusura mensile</strong>, <strong>Bonus di Struttura (settimanale)</strong>, <strong>Piano compensi</strong> (quattro occhi), <strong>Compensi</strong> (giorni per i reclami), <strong>Ricevute e trattenute</strong>, <strong>Wallet e prelievi</strong>, <strong>Abbonamenti e spedizione</strong>, <strong>Bonifici SEPA</strong>, <strong>Venditore</strong> (ragione sociale, P.IVA, indirizzo, regime: compaiono su fatture e statini; la dashboard avvisa finché c'è il testo provvisorio). Il valore del pannello vince sul <code>.env</code>; «Motivo» facoltativo finisce nel log. Le chiavi di sicurezza (2FA, driver, chiavi di Stripe e KMoney) restano nel <code>.env</code> e il pannello le mostra solo in lettura.</p>
 <h2>Cruscotto e controllo del cron</h2>
-<p>Il Cruscotto ha il filtro <em>Periodo</em> e mostra il fatturato (importo in euro IVA inclusa degli acquisti confermati), compensi maturati e trattenuti, payout ratio, incaricati attivi, nuovi incaricati e FAN, e le code di lavoro (contratti da accettare, documenti KYC, canoni da incassare), più i grafici (qualifiche, compensi per tipo). Il riquadro <strong>«Operazioni automatiche»</strong> → «Cron del server» deve dire <strong>Attivo</strong>; se dice «Fermo» o «Mai partito» il cron di cPanel non gira e nulla di automatico (canoni, fatture, abbonamenti, pagamenti) parte. <strong>Aggiornamento</strong>: per non sovraccaricare l'hosting i numeri dei riquadri vengono da un'istantanea tenuta in memoria per <strong>60 secondi</strong> (i tre riquadri leggono la stessa) e non si aggiornano più da soli ogni 5 secondi; solo «Operazioni automatiche» si rinfresca ogni 60 secondi. Se un numero sembra vecchio, attendi un minuto e ricarica la pagina. Gli indicatori «FAN» contano i soli clienti non incaricati.</p>
+<p>Il Cruscotto ha il filtro <em>Periodo</em> e mostra fatturato (CV), compensi maturati e trattenuti, payout ratio, incaricati attivi, nuovi incaricati e FAN, e le code di lavoro (contratti da accettare, documenti KYC, canoni da incassare), più i grafici (qualifiche, compensi per tipo). Il riquadro <strong>«Operazioni automatiche»</strong> → «Cron del server» deve dire <strong>Attivo</strong>; se dice «Fermo» o «Mai partito» il cron di cPanel non gira e nulla di automatico (canoni, fatture, abbonamenti, pagamenti) parte. <strong>Aggiornamento</strong>: per non sovraccaricare l'hosting i numeri dei riquadri vengono da un'istantanea tenuta in memoria per <strong>60 secondi</strong> (i tre riquadri leggono la stessa) e non si aggiornano più da soli ogni 5 secondi; solo «Operazioni automatiche» si rinfresca ogni 60 secondi. Se un numero sembra vecchio, attendi un minuto e ricarica la pagina. Gli indicatori «FAN» contano i soli clienti non incaricati.</p>
 <h2>Aggiornare e gestire il sito online (cPanel, senza terminale)</h2>
 <p>Sul sito online si usano solo <strong>cPanel</strong>, <strong>phpMyAdmin</strong> e <strong>File Manager</strong>.</p>
 <ol>
@@ -509,6 +529,74 @@ Sotto: la tabella <strong>Firme</strong> della versione (stato Da firmare / Firm
 <li><strong>Scansione</strong>: dopo una modifica alle pagine, «Cerca nuove stringhe» aggiunge le frasi che non ci sono ancora. «Esporta per il traduttore» e «Importa dal traduttore» scambiano un file CSV con il traduttore.</li>
 <li>L'interruttore «Mostra le traduzioni non ancora riviste» è in <em>Impostazioni di sistema → Lingue</em>.</li>
 </ul>
+<h2>Quando il sito mostra una pagina di errore</h2>
+<p>Se qualcosa va storto sul server, il sito non mostra più un generico «errore 500»: la pagina spiega <strong>che cosa è successo</strong>, <strong>che cosa ne è stato dell'operazione</strong> e <strong>che cosa fare</strong>. In fondo c'è sempre un <strong>codice</strong> (es. <code>LM-261112-1021-K7QD</code>).</p>
+<ul>
+<li><strong>Se un cliente ti segnala un errore, fatti dare il codice.</strong> Con quello si trova la riga esatta nel log del giorno (cPanel → File Manager → <code>storage/logs/laravel-AAAA-MM-GG.log</code>, cerca il codice).</li>
+<li><strong>Ordini</strong>: se l'errore capita mentre il cliente conferma l'ordine, la pagina gli dice se l'ordine è stato registrato (con numero e stato) oppure no. Così non rifà un ordine già registrato e non resta nel dubbio.</li>
+<li>Quando sei collegata al back-office vedi in più il riquadro <strong>«Per chi gestisce il sito»</strong>, con che cosa controllare. I casi più frequenti:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>La pagina dice</th>
+<th>Che cosa vuol dire</th>
+<th>Che cosa fare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Il sito è stato aggiornato, ma l'aggiornamento non è completo</td>
+<td>Dopo il deploy non è stato lanciato l'SQL</td>
+<td>phpMyAdmin: lancia l'SQL dell'ultima voce del registro aggiornamenti (il riquadro dice quale tabella o colonna manca)</td>
+</tr>
+<tr>
+<td>L'aggiornamento del sito non è completo</td>
+<td>Un file non è arrivato</td>
+<td>cPanel: «Update from Remote» e poi «Deploy HEAD Commit»</td>
+</tr>
+<tr>
+<td>Il database non risponde</td>
+<td>Troppi accessi insieme o fermo dell'hosting</td>
+<td>Di solito passa in pochi minuti; se dura, controlla i dati del database nel file <code>.env</code></td>
+</tr>
+<tr>
+<td>Non siamo riusciti a inviare un'email</td>
+<td>La casella di posta ha rifiutato l'invio</td>
+<td>L'operazione (es. pagamento registrato) di norma è salvata: <strong>controlla lo stato prima di ripeterla</strong>; poi verifica casella e limiti di invio in cPanel</td>
+</tr>
+<tr>
+<td>Un servizio collegato non ha risposto</td>
+<td>Stripe o KMoney lenti o fermi</td>
+<td>Riprova dopo qualche minuto</td>
+</tr>
+<tr>
+<td>Due operazioni sugli stessi dati nello stesso momento</td>
+<td>Due salvataggi contemporanei sullo stesso ordine/prodotto</td>
+<td>Ripeti l'operazione: è stata annullata per intero</td>
+</tr>
+<tr>
+<td>Questo dato risulta già registrato</td>
+<td>Doppio clic o modulo inviato due volte</td>
+<td>Controlla: la prima volta è quasi sempre andata a buon fine</td>
+</tr>
+<tr>
+<td>Un dato inserito non è accettato</td>
+<td>Testo troppo lungo o in formato errato</td>
+<td>Correggi il dato; segnala il codice a chi sviluppa</td>
+</tr>
+<tr>
+<td>Lo spazio sul server è esaurito</td>
+<td>Quota cPanel piena</td>
+<td>Libera spazio (log vecchi in <code>storage/logs</code>, backup)</td>
+</tr>
+<tr>
+<td>Questa pagina ha un errore nostro</td>
+<td>Errore nel programma</td>
+<td>Manda il codice a chi sviluppa: riprovare non serve</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="manuale-sviluppatori"><h1>Manuale per sviluppatori</h1>
 <p>Aggiornato al 28 ottobre 2026 sul codice. Cronologia di ogni passo: <code>registro-aggiornamenti.md</code>. Regole del motore: <code>specifica-motore.md</code>; valori: <code>parametri.md</code>; struttura: <code>architettura.md</code>; installazione e aggiornamento del sito: <code>installazione-cpanel.md</code> e <code>messa-online.md</code>.</p>
@@ -730,12 +818,26 @@ php artisan lamess:audit-verifica                  # controlla la catena del log
 <li>Numeri: <code>SiteStats::build($area, $giorni, $conStaff)</code> (solo SQL semplice, valido su SQLite e MySQL); pagina <code>SiteStatsPage</code> (<code>backoffice.page.statistiche_sito</code>, permesso <code>kpi.view</code>). Pulizia: <code>lamess:statistiche-pulizia</code>. Test: <code>tests/Feature/Analytics/SiteStatsTest.php</code>.</li>
 <li>Il negozio passa il numero di risultati della ricerca con <code>$request-&gt;attributes-&gt;set('analytics.results', …)</code> (<code>ShopController::index</code>).</li>
 </ul>
+<h3>Box componibile (<code>App\Domain\Orders\MixBox</code>)</h3>
+<ul>
+<li><code>products.mix_boxes</code> (scatole per box; null = prodotto normale), <code>mix_box_pieces</code> (solo etichette), <code>mix_choices</code> (JSON, id dei prodotti «scatola» nell'ordine voluto). <code>Product::isMix()</code> richiede scatole &gt; 0 e almeno un gusto. Niente varianti.</li>
+<li>Composizione = <code>[id scatola =&gt; scatole]</code> riferita a tutta la riga (qty box × mix_boxes). Nel carrello sta in sessione <code>cart_mix</code>, con le chiavi del prezzo (<code>me:{pid}</code>, <code>{uid}:{pid}</code>); <code>tidyCart()</code> toglie le righe con composizione non valida. <code>OrderService::place(..., mixes:)</code> la valida con <code>MixBox::problem()</code> e la salva come fotografia in <code>order_items.mix</code> (<code>[{product_id, sku, name, boxes}]</code>); <code>OrderItem::mixSummary()</code> la rende in una riga (fattura, email, pagine).</li>
+<li>Giacenza: <code>reserveStock</code> / <code>restoreStock</code> / <code>ReturnService</code> scalano e rimettono anche le scatole. Abbonamenti: <code>subscriptions.mixes</code>, passato a ogni <code>runCycle</code>; <code>SubscriptionService::updateMix()</code> (rotta <code>POST /area/abbonamenti/{id}/box</code>).</li>
+</ul>
+<h3>Lamèss Point (<code>App\Domain\Points</code>)</h3>
+<ul>
+<li>Tabelle <code>lamess_points</code> e <code>lamess_point_requests</code> (migrazione <code>2026_12_16_100000_lamess_points</code>). Modelli <code>LamessPoint</code> (scope <code>onMap()</code>: attivi e con coordinate) e <code>LamessPointRequest</code>.</li>
+<li>Pagina pubblica <code>LamessPointController</code> (<code>/lamess-point</code>, feature <code>site.front.point</code>, spenta di default; POST <code>/lamess-point/richiesta</code> con <code>site.front.point_request</code>, trappola <code>website</code> per i robot, una sola richiesta aperta per email). I dati vanno alla vista come JSON (<code>#lp-data</code>); <code>public/js/lamess-points.js</code> disegna mappa, cluster, elenco, ricerca e «Vicino a me». Leaflet 1.9.4 e MarkerCluster 1.5.3 sono copiati in <code>public/vendor/leaflet</code> (licenze BSD/MIT accanto ai file). Tessere: <code>config('lamess.points.tiles_url')</code>.</li>
+<li>Geocoding: <code>PointGeocoder</code> (Nominatim, nessuna chiave, User-Agent con <code>APP_URL</code>, timeout 8 s, <code>null</code> se fallisce). Lo chiama <code>LamessPointResource::withCoordinates()</code> al salvataggio solo se mancano le coordinate o se è cambiato l'indirizzo e le coordinate no. Nei test usare <code>Http::fake</code>.</li>
+<li>Paesi: <code>Countries::options()</code> dall'estensione intl (nomi in italiano). Foto su disco <code>local</code> in <code>shop/points</code>, servite dalla rotta <code>/media/shop/...</code> esistente.</li>
+<li>Avviso: <code>LamessPointRequestedAdmin</code> ad admin e super admin (best-effort, solo con <code>lamess.mail_enabled</code>). Test: <code>tests/Feature/Points/LamessPointTest.php</code>.</li>
+</ul>
 <h2>8. Anagrafica, onboarding, ordini e pagamenti</h2>
 <pre><code>App\Domain\Customers     ReferralResolver (link → cookie → codice a mano → incaricato «casa» OPEN-20), CustomerService,
                           ShippingAddressBook (fino a 10 indirizzi per utente: lamess.max_shipping_addresses); AddressCheck::problem() rifiuta indirizzi di consegna senza via o senza numero civico (usato da rubrica, checkout e dall'azione admin OrderService::updateShippingAddress)
 App\Domain\Onboarding    IvdService (apply → requestSignature → sign → accept|reject), SignatureProvider (+ FakeSignatureProvider, EmailSignatureProvider), IvdLetterTemplate / IvdLetterSigning (lettera a versioni), RegolamentoDocument,
                           KycService, OnboardingService (missing()), BadgeService, FeeService (process / markPaid), Iban
-App\Domain\Orders        OrderService (place → payByCard|payByKMoney|markPaid → ship|cancel), CartPricer, PendingCart, ReturnService,
+App\Domain\Orders        OrderService (place → payByCard|payByKMoney|markPaid → ship|cancel), CartPricer, PendingCart, ReturnService, MixBox,
                           ReturnRequestService, RefundService, PeriodResolver, PaymentProvider (+ Fake, Stripe), KMoneyProvider (+ Fake, Api, Disabled)
 App\Domain\Subscriptions SubscriptionService
 App\Domain\Billing       InvoiceService, FatturaPaBuilder, InvoiceSink (+ Fake, File, Mail), DocumentNumbers
@@ -755,10 +857,14 @@ App\Domain\Billing       InvoiceService, FatturaPaBuilder, InvoiceSink (+ Fake, 
 <li><strong>Abbonamenti</strong>: <code>SubscriptionService::runDue()</code> dal comando <code>lamess:abbonamenti</code>; ogni ciclo è un ordine normale pagato con carta o KMoney. Impegno di 12 mesi <strong>non vincolante</strong> passato da <code>ShopController</code> (la disdetta è sempre libera e solo registrata) e spedizione sempre gratuita; il vecchio impegno minimo configurabile non esiste più. <code>Order::subscription()</code> lega l'ordine all'abbonamento. Ordine per altri: <code>OrderService::place(..., $forOthers, $subscription)</code>, destinatari in <code>recipientsFor</code>; dal 23/10/2026 è <strong>nascosto</strong> dal carrello (<code>lamess.order_for_others</code>, <code>LAMESS_ORDER_FOR_OTHERS=false</code>), codice e rotte restano.</li>
 <li><strong>Abbonamenti: cadenza, tentativi, avvisi</strong>. <code>subscriptions.interval_months</code> = 1 (mensile) o 2 (bimestrale), attivabili da Impostazioni (<code>subscription.monthly_enabled</code>, <code>bimonthly_enabled</code>); <code>reminded_for</code> evita il promemoria doppio. Un addebito fallito (<code>SubscriptionService::fail</code>) ritenta dopo <code>lamess.subscription.retry_days</code> = <code>[1, 3, 5]</code> giorni (l'ultimo valore vale per i successivi; un numero solo = sempre uguale) e al <code>max_retries</code> = 4 mette l'abbonamento in pausa; un rilancio dell'admin (<code>runCycle(..., manual: true)</code>, <code>requestConfirmation()</code> per KMoney) non consuma tentativi né sposta le scadenze. Con KMoney, quando serve la conferma del cliente, <code>ConfirmationRequired</code> lascia l'ordine in sospeso fino al webhook. Notifiche: <code>SubscriptionChargeReminder</code>, <code>SubscriptionChargeFailed</code> (testo diverso a ogni tentativo), <code>SubscriptionCardExpiring</code> (<code>card_expiry_days</code>) e il riepilogo giornaliero all'amministrazione <code>SubscriptionsAdminDigest</code> (<code>SubscriptionDigest</code>, comando <code>lamess:abbonamenti-riepilogo</code> alle 08:15, destinatari <code>LAMESS_ABBONAMENTI_MAIL_TO</code> o admin e super admin). Test: <code>SubscriptionConfirmationTest</code>, <code>SubscriptionPaymentMethodsTest</code>.</li>
 <li><strong>Email degli ordini</strong>: <code>OrderPaymentDetails</code> (IBAN e causale per il bonifico, oppure il link per pagare o confermare) parte alla registrazione dell'ordine e con il pulsante admin «Invia di nuovo i dati di pagamento» (<code>OrderService</code>, <code>OrderResource</code>); l'avviso «Nuovo ordine» va a tutti gli utenti admin e super admin o a <code>LAMESS_ORDINI_MAIL_TO</code>; entrambi rispettano <code>LAMESS_MAIL_ENABLED</code> e non bloccano mai l'ordine. Il motivo di un pagamento non completato è scritto nella cronologia dell'ordine (<code>OrderEvent</code>); il filtro dell'elenco ordini nasconde gli ordini annullati degli abbonamenti ancora attivi o in pausa.</li>
-<li><strong>Fatture</strong>: oltre all'XML per lo SdI, <code>EasyfattXmlBuilder</code> produce il file «Easyfatt-Xml» per il gestionale (azione «Esporta per Easyfatt» in <code>ListInvoices</code>; <code>invoices.easyfatt_exported_at</code> e <code>credit_notes.easyfatt_exported_at</code>, migrazione <code>2026_11_08_110000_easyfatt_exported_at</code>, evitano di importare due volte lo stesso documento); non sostituisce <code>FatturaPaBuilder</code>.</li>
+<li><strong>Fatture</strong>: oltre all'XML per lo SdI, <code>EasyfattXmlBuilder</code> produce il file «Easyfatt-Xml» per il gestionale (azione «Esporta per Easyfatt» in <code>ListInvoices</code>; <code>invoices.easyfatt_exported_at</code> e <code>credit_notes.easyfatt_exported_at</code>, migrazione <code>2026_11_08_110000_easyfatt_exported_at</code>, evitano di importare due volte lo stesso documento); lo sponsor dell'ordine va nei tag <code>CustomField1</code> (primo campo libero) e <code>SalesAgent</code> come «codice nome» (<code>EasyfattXmlBuilder::sponsors()</code>: <code>orders.beneficiary_consultant_id</code>, oppure il suo <code>sponsor_id</code> quando <code>buyer_type</code> è <code>consultant</code>); non sostituisce <code>FatturaPaBuilder</code>.</li>
 <li><strong>Export per il commercialista (ECONS/TeamSystem)</strong>: <code>AccountingExport::forPeriod($dal, $al)</code> costruisce uno ZIP con gli XML di <code>FatturaPaBuilder</code> (cartella <code>xml/</code>), <code>riepilogo.csv</code> (una riga per documento e aliquota; note di credito negative; celle che iniziano con <code>=</code>, <code>+</code>, <code>@</code> o <code>-</code> non numerico prefissate da apostrofo) e <code>LEGGIMI.txt</code>. Azione <code>accountingZip</code> in <code>ListInvoices</code> (permesso <code>orders.manage</code>, audit <code>export.accounting</code>); richiede <code>ext-zip</code> (<code>AccountingExport::available()</code>). Non segna i documenti: nessuna migrazione. Ricevute dei privati escluse; i documenti con dati incompleti restano senza XML con «ERRORE» nella colonna Esito. Test: <code>AccountingExportTest</code>.</li>
 <li><strong>Pagamento che reindirizza (Stripe)</strong>: <code>OrderService::usesRedirectCheckout()</code> e <code>startCardCheckout()</code>; la conferma arriva solo da <code>StripeWebhook::handle</code> → <code>markPaid</code> (idempotente; importo o valuta diversi non confermano). Firma: <code>StripeWebhook::verify</code> (HMAC-SHA256 su <code>t.payload</code>, tolleranza 5 minuti). Nessuna libreria Stripe: solo <code>Http</code> di Laravel.</li>
-<li><strong>KMoney</strong>: <code>KMoneyProvider</code>, driver <code>fake|api|off</code> (<code>LAMESS_KMONEY_DRIVER</code>); <code>KMoneyApiProvider</code> fa OAuth2 con PKCE, mandato di pagamento (pagina di KMoney) e addebiti col mandato; <code>KMoneyLink</code> conserva i token cifrati e <code>mandate_uuid</code>; <code>KMoneyController</code> gestisce collegamento, ritorno, scollegamento e webhook firmato (<code>hash_hmac</code> sha256 con <code>KMONEY_WEBHOOK_SECRET</code>). Il pannello «Conto KMoney» sta in <code>/area/profilo#kmoney</code>; il checkout rimanda lì se il conto non è collegato. La % KMoney è per prodotto (<code>kmoney_percent</code>); il vantaggio mostrato nel checkout è <code>kmoney_bonus_percent</code>. Con un carrello 100% KMoney anche la spedizione si paga in KMoney; il resto si paga con carta o bonifico. Gli importi KMoney sono in KY. Test: <code>KMoneyMandateFlowTest</code>, <code>KMoneyProfileLinkTest</code>, <code>SubscriptionKMoneySyncTest</code>, <code>SubscriptionPaymentMethodsTest</code>.</li>
+<li><strong>KMoney</strong>: <code>KMoneyProvider</code>, driver <code>fake|api|off</code> (<code>LAMESS_KMONEY_DRIVER</code>); <code>KMoneyApiProvider</code> fa OAuth2 con PKCE, mandato di pagamento (pagina di KMoney) e addebiti col mandato; <code>KMoneyLink</code> conserva i token cifrati e <code>mandate_uuid</code>; <code>KMoneyController</code> gestisce collegamento, ritorno, scollegamento e webhook firmato (<code>hash_hmac</code> sha256 con <code>KMONEY_WEBHOOK_SECRET</code>). Il pannello «Conto KMoney» sta in <code>/area/profilo#kmoney</code>; il checkout rimanda lì se il conto non è collegato. La % KMoney è per prodotto (<code>kmoney_percent</code>); il vantaggio mostrato nel checkout è <code>kmoney_bonus_percent</code>. Con un carrello 100% KMoney anche la spedizione si paga in KMoney; il resto si paga con carta o bonifico. Gli importi KMoney sono in KY. Test: <code>KMoneyMandateFlowTest</code>, <code>KMoneyProfileLinkTest</code>, <code>SubscriptionKMoneySyncTest</code>, <code>SubscriptionPaymentMethodsTest</code>.
+<ul>
+<li><strong>Senza mandato</strong> («preferisco confermare ogni volta»): se c'è <code>KMONEY_API_TOKEN</code> (<code>KMoneyApiProvider::confirmsEachPayment()</code>), <code>charge()</code> di un ordine singolo apre col token del venditore una richiesta <code>POST /api/v1/payment-requests</code> (riferimento = numero d'ordine) e restituisce l'indirizzo di conferma; prima controlla fra le richieste già incassate, così un ordine non viene mai chiesto due volte. Al ritorno <code>KMoneyController::back()</code> chiude l'ordine con <code>paidReference()</code>; il webhook <code>payment_request.paid</code> fa lo stesso. Gli abbonamenti richiedono sempre il mandato (<code>ShopController::kmoneyNotLinked</code>).</li>
+</ul>
+</li>
 <li><strong>Bonifici in sospeso e competenza</strong>: <code>PendingTransfers</code> (<code>confirmInPeriod</code>, <code>deferToNext</code>, <code>cancel</code>, <code>assertResolved</code>) lavora sul perimetro di <code>cancelPendingOrders()</code> ma solo per <code>payment_method = transfer</code>. <code>OrderService::markPaid($order, $ref, $at, $competenceAt)</code>: <code>$at</code> è l'incasso reale (pagamento, fattura), <code>$competenceAt</code> decide periodo ed <code>event_at</code> dei movimenti PV (di norma uguale a <code>$at</code>). <code>PeriodService::calculate($p, 'official')</code> chiama <code>assertResolved()</code>: blocca solo se il mese è finito. <code>orders.deferred_to_period</code> esclude l'ordine dall'annullo automatico dei mesi precedenti. <code>OrderService::reopen()</code> (solo super_admin dall'azione <code>reopen</code> di <code>OrderResource</code>) riporta <code>cancelled</code> → <code>pending_payment</code>. Test: <code>PendingTransfersTest</code>, <code>PendingTransfersPageTest</code>, <code>ReopenOrderTest</code>.</li>
 <li><strong>Chiusura e ordini in sospeso</strong>: <code>PeriodService::close()</code> chiama <code>cancelPendingOrders()</code>, che annulla (<code>OrderService::cancel</code> o <code>refundKMoneyAndCancel</code>) gli ordini <code>pending_payment</code> con righe PV in attesa nel mese o creati entro <code>ends_at</code>; i falliti restano e fanno scattare il blocco sui movimenti in attesa.</li>
 <li><strong>Fattura elettronica</strong>: <code>FatturaPaBuilder::build($doc)</code> restituisce <code>['filename','xml']</code> (FPR12, TD01/TD04); errori di dati → <code>BillingException</code>, salvati in <code>sink_error</code>. Il paese viene da <code>buyer.country_code</code> (assente = IT): estero → <code>XXXXXXX</code>, <code>IdFiscaleIVA</code> del paese (<code>0000000</code> se privato), niente provincia/PEC, CAP <code>00000</code> se non a 5 cifre. Le righe con aliquota 0 hanno <code>Natura</code> (<code>FatturaPaBuilder::nature()</code>: N3.1 extra-UE, N3.2 azienda UE con P.IVA, altrimenti <code>lamess.vat_zero_nature</code>) e <code>RiferimentoNormativo</code>; per N1/N2.x/N3.5/N3.6/N4 sopra 77,47 € si scrive <code>DatiBollo</code>. Le ricevute (<code>type = receipt</code>) non si trasmettono. Lo schema ufficiale è in <code>tests/Fixtures/fatturapa/</code> e i test validano ogni XML. Driver: <code>lamess.invoice_sink_driver</code> (<code>fake|file|mail</code>); per GestionaleK implementare <code>InvoiceSink::send()</code> e aggiungere il driver al <code>match</code> di <code>AppServiceProvider</code>.</li>
@@ -814,6 +920,14 @@ App\Domain\Billing       InvoiceService, FatturaPaBuilder, InvoiceSink (+ Fake, 
 <p><code>App\Domain\Customers\BillingData</code>; <code>ShopController::saveBilling</code>/<code>checkoutConnectKMoney</code>; massimale KMoney <code>lamess.kmoney.mandate_limit_ky</code> (<code>KMONEY_MANDATE_LIMIT_KY</code>).</p>
 <h2>Checkout a passi (pagine separate) e «Ordine per altri»</h2>
 <p>Quattro pagine, un'unica vista <code>site.shop.checkout</code> che mostra la sezione di <code>$step</code>: <code>GET /area/checkout</code> (fatturazione), <code>/spedizione</code>, <code>/pagamento</code>, <code>/riepilogo</code>; <code>POST /area/checkout/passo/{1..3}</code> salva il passo nel modulo di sessione (<code>checkout_draft</code>, che <code>keepDraft()</code> unisce senza perdere i passi precedenti), controlla e passa al successivo. Il passo 4 reinvia in un colpo solo la bozza (più i dati del profilo, che hanno la precedenza) a <code>POST /area/checkout</code>, che resta l'unico punto in cui si crea l'ordine. <code>ShopController::STEPS</code> elenca indirizzi e titoli; i passi non si saltano (redirect al primo incompleto). La bozza si azzera con <code>?nuovo=1</code> (link del carrello) e all'apertura della pagina ordine. «Ordine per altri» è spento di default: <code>lamess.order_for_others</code> (<code>LAMESS_ORDER_FOR_OTHERS</code>), codice e rotte restano.</p>
+<h2>Pagine di errore che spiegano l'errore (<code>App\Support\Errors\ErrorExplainer</code>)</h2>
+<ul>
+<li><code>bootstrap/app.php</code> passa ogni risposta 5xx a <code>ErrorExplainer::respond()</code>: classifica l'eccezione (<code>classify()</code>, tutta la catena dei <code>previous</code>), ricostruisce che cosa stava facendo la persona (<code>context()</code>, dall'indirizzo; per le azioni Livewire del back-office dal <code>Referer</code>) e mostra <code>errors/problema.blade.php</code>. Con <code>APP_DEBUG=true</code> resta la pagina di debug di Laravel; JSON, 4xx e 503 non si toccano; i <code>webhooks/*</code> ricevono una riga di testo.</li>
+<li>Il codice di riferimento (<code>ErrorExplainer::reference()</code>) vive negli attributi della richiesta e finisce nel log tramite <code>$exceptions-&gt;context()</code> (campo <code>rif</code>): pagina e log hanno sempre lo stesso codice.</li>
+<li>Un tipo nuovo di errore si aggiunge in <code>classify()</code> con cinque testi: titolo, che cosa è successo, che cosa fare, nota per chi gestisce il sito. I testi per il cliente non devono contenere nomi di tabelle, file o servizi interni. Gli errori del database si riconoscono dal codice del driver (<code>errorInfo[1]</code>) o da <code>SQLSTATE[...]</code> nel messaggio, mai da numeri sciolti (nel messaggio c'è anche l'SQL con i dati).</li>
+<li>La pagina di errore non deve mai fallire: ogni lettura dal database è protetta (<code>try()</code>), con il database fermo (<code>db_down</code>) non si legge nulla, e se la spiegazione stessa lancia un errore resta la risposta originale.</li>
+<li><code>errors/500.blade.php</code> resta come riserva (la usa Laravel se <code>respond()</code> non interviene).</li>
+</ul>
 </section>
 <section id="installazione-cpanel"><h1>Installazione su cPanel (hosting condiviso, MySQL/MariaDB)</h1>
 <p>Aggiornato al 28 ottobre 2026. Questo documento descrive l'installazione e la configurazione. Per gli aggiornamenti del sito già in linea, per l'apertura al pubblico e per il piano di ritorno vedi «Messa online e piano di ritorno».</p>
@@ -1269,6 +1383,16 @@ SELECT '2026_11_04_100000_consultants_rank_hold_until', MAX(batch) + 1 FROM migr
 <td>statistiche delle visite (due tabelle)</td>
 <td>CREATE</td>
 </tr>
+<tr>
+<td><code>2026_12_16_100000_lamess_points</code></td>
+<td>Lamèss Point e richieste «Diventa Lamèss Point» (due tabelle)</td>
+<td>CREATE</td>
+</tr>
+<tr>
+<td><code>2026_12_16_120000_mix_boxes</code></td>
+<td>box componibile: colonne su prodotti, righe d'ordine e abbonamenti; descrizioni di fattura più lunghe</td>
+<td>ALTER</td>
+</tr>
 </tbody>
 </table>
 <p>Le pagine nuove <strong>danno errore finché la loro tabella non esiste</strong>: Agenti regalati, Lettera di incarico e Regolamento (admin e <code>/area/lettera</code>), Tasca, Statistiche. Applica le migrazioni <strong>prima</strong> di aprire il rilascio, non dopo. Nel <code>INSERT INTO migrations</code> usa <code>MAX(batch)</code> oppure <code>MAX(batch) + 1</code>: per il registro è indifferente.</p>
@@ -1406,7 +1530,7 @@ Alternativa al deploy da Git: il pacchetto ZIP (<code>php tools/crea-pacchetto-c
 <li>Mese sbagliato dopo la chiusura: solo la titolare può <strong>Riaprire il mese</strong> (non se ci sono importi già pagati).</li>
 <li>Un pagamento sbagliato non ancora pagato: <strong>Annulla</strong> con motivo.</li>
 <li>Il Cruscotto si aggiorna al massimo ogni minuto: se un numero sembra vecchio, attendi e ricarica.</li>
-<li>Fatture: <strong>Esporta per Easyfatt (XML)</strong> in <em>Vendite → Fatture</em> (file da importare in Easyfatt, non per lo SdI).</li>
+<li>Fatture: <strong>Esporta per Easyfatt (XML)</strong> in <em>Vendite → Fatture</em> (file da importare in Easyfatt, non per lo SdI); lo sponsor dell'ordine è nel primo campo libero e nel campo Agente.</li>
 <li>Per togliere (o rimettere) una pagina del sito, una voce dell'area o un intero gruppo: <em>Sistema → Funzionalità e viste</em>. Ogni gruppo ha <strong>Accendi tutto</strong> e <strong>Spegni tutto</strong> (con conferma); Privacy e Termini sono protette; non si cancella nulla.</li>
 <li>Il piano a PR/PV si nasconde con un click (<em>Compensi → Visibilità piano precedente</em>, solo titolare): i dati restano.</li>
 </ul>
@@ -1495,7 +1619,7 @@ Alternativa al deploy da Git: il pacchetto ZIP (<code>php tools/crea-pacchetto-c
 </tr>
 <tr>
 <td>8</td>
-<td><strong>Compensi indiretti</strong> livelli 1–5: ogni upline matura la % del livello × V.A.P. se ha i clienti personali e i Pearl al 1° livello richiesti dal livello. I Pearl si contano sulla qualifica pagata. <strong>Compressione (K06 = <code>skip</code>, predefinito, decisione di Laura del 15/10/2026)</strong>: chi non rispetta i requisiti del livello (o è escluso/sospeso) è saltato e il livello passa al primo upline che li rispetta; i livelli si contano solo tra chi li rispetta e nessuno incassa due volte sulla stessa vendita (<code>none</code> = livello genealogico come prima; gli estesi restano a distanza genealogica e partono dopo il 5° livello pagato). Lo sponsor matura sull'acquisto di un suo diretto come su un cliente di quest'ultimo</td>
+<td><strong>Compensi indiretti</strong> livelli 1–5: ogni upline matura la % del livello × V.A.P. se ha i clienti personali e i Pearl al 1° livello richiesti dal livello. I Pearl si contano sulla qualifica pagata. <strong>Dal 12/11/2026 il piano in vigore ha K06 = <code>none</code> (decisione di Laura: la compressione non esiste più)</strong>: il livello è la distanza genealogica e chi non rispetta i requisiti perde il livello, che non passa a nessuno. Con K06 = <code>skip</code> (decisione del 15/10/2026, valore di partenza dei nuovi piani): chi non rispetta i requisiti del livello (o è escluso/sospeso) è saltato e il livello passa al primo upline che li rispetta; i livelli si contano solo tra chi li rispetta e nessuno incassa due volte sulla stessa vendita (<code>none</code> = livello genealogico come prima; gli estesi restano a distanza genealogica e partono dopo il 5° livello pagato). Lo sponsor matura sull'acquisto di un suo diretto come su un cliente di quest'ultimo</td>
 <td><code>KosmosCalculator::calculate</code></td>
 </tr>
 <tr>
@@ -2350,8 +2474,8 @@ resi dopo la chiusura. FSB attivo dal PMK 070726: D08/D09 restano provvisorie (O
 </tr>
 <tr>
 <td>Compressione degli indiretti</td>
-<td>chi non rispetta i requisiti è saltato, i livelli si contano tra chi li rispetta, nessun doppio pagamento (K06 <code>skip</code>)</td>
-<td>15/10</td>
+<td><strong>non esiste più</strong> (K06 <code>none</code>, impostato da Laura nel piano in vigore): il livello è la distanza nella linea; chi non rispetta i requisiti perde il livello e il compenso non passa a nessuno. Fino all'11/11 valeva <code>skip</code> (chi non rispetta i requisiti è saltato e il livello sale)</td>
+<td>15/10, 12/11</td>
 </tr>
 <tr>
 <td>Acquisto proprio</td>
@@ -3004,8 +3128,8 @@ I valori sono congelati sulla riga d'ordine (<code>order_items.vap_mode/vap_valu
 <tr>
 <td>K06</td>
 <td><code>kosmos_compression</code> — Compressione della linea negli indiretti</td>
-<td><code>skip</code></td>
-<td>deciso da Laura (15/10/2026)</td>
+<td><strong><code>none</code> nel piano in vigore dal 12/11/2026</strong> (valore di partenza dei nuovi piani: <code>skip</code>)</td>
+<td>deciso da Laura (12/11/2026: la compressione non esiste più; prima <code>skip</code>, 15/10/2026)</td>
 <td><code>skip</code> = chi non rispetta i requisiti è saltato e i livelli si contano solo tra chi li rispetta; <code>none</code> = livello genealogico</td>
 </tr>
 </tbody>
@@ -4052,6 +4176,326 @@ I valori sono congelati sulla riga d'ordine (<code>order_items.vap_mode/vap_valu
 </table>
 </section>
 <section id="registro-aggiornamenti"><h1>Registro aggiornamenti</h1>
+<h2>2026-12-16 — Box componibile: il cliente sceglie i gusti (es. Box Tisane Mista)</h2>
+<ul>
+<li><strong>Cosa c'è</strong>: un prodotto può diventare una <strong>box componibile</strong> con un numero fisso di scatole (es. 10 scatole da 20 pezzi = 200 pezzi). Nella pagina del prodotto il cliente vede l'elenco dei gusti con − / + e il contatore «Scatole scelte 7 / 10 · 140 / 200 pezzi»; «Aggiungi al carrello» si attiva solo a box piena (il pulsante dice quante scatole mancano) e non si può superare il totale. Due box uguali con composizioni diverse si sommano nella stessa riga (2 box = 20 scatole).</li>
+<li><strong>Admin</strong>: scheda prodotto → tab <strong>Box componibile</strong>: «Scatole nella box», «Pezzi per scatola» (solo per mostrare i pezzi), «Gusti tra cui scegliere». Ogni gusto è un prodotto «scatola» a parte, anche non pubblicato: dà il nome e, se ha la giacenza, la scala (un gusto esaurito non si può scegliere). Per una taglia nuova (400, 600…) si crea un altro prodotto con le sue scatole e il suo prezzo; per un gusto nuovo si crea la scatola e la si aggiunge all'elenco. La tab non compare sui prodotti con varianti.</li>
+<li><strong>Dove si vede la composizione</strong>: carrello e cassetto, checkout, pagina dell'ordine del cliente, scheda ordine nel back-office, email «Nuovo ordine» e «Abbonamento pagato», <strong>descrizione della riga in fattura</strong> (e quindi nell'XML Easyfatt): «200pz Box Tisane misto - Composizione: 6 × Camomilla, 4 × Detox». Nessuna riga a 0 € per i gusti.</li>
+<li><strong>Carrello</strong>: la quantità di una box non si cambia con + / − (la composizione è legata alle box): si rimuove, oppure se ne compone un'altra dalla sua pagina. Le box componibili non si aggiungono dall'«Ordine per altri».</li>
+<li><strong>Abbonamenti</strong>: ogni rinnovo ripete la stessa composizione; il cliente la cambia da <em>I miei abbonamenti</em> («Cambia la composizione di…») e vale dal prossimo addebito.</li>
+<li><strong>Giacenze</strong>: all'ordine scendono la box e le scatole dei gusti che hanno una giacenza; tornano su con l'annullamento e con il reso (in proporzione alle box rese).</li>
+<li>File: <code>MixBox</code> (nuovo), <code>Product</code>, <code>OrderItem</code>, <code>Subscription</code>, <code>OrderService</code>, <code>ReturnService</code>, <code>SubscriptionService</code>, <code>InvoiceService</code>, <code>NewOrderAdmin</code>, <code>ShopController</code>, <code>PendingCart</code>, <code>ProductResource</code>, <code>ViewOrder</code>, viste <code>site/shop/show</code>, <code>_line</code>, <code>checkout</code>, <code>order</code>, <code>subscriptions</code>, <code>routes/web.php</code>, <code>public/js/lamess-shop.js</code>, <code>public/css/lamess-shop.css</code>, manuali. Test: <code>MixBoxTest</code> (7).</li>
+<li>Migrazione <code>2026_12_16_120000_mix_boxes</code>. Sul sito live esegui <strong>prima del deploy</strong>, in phpMyAdmin → scheda SQL:
+<pre><code class="language-sql">ALTER TABLE products
+  ADD COLUMN mix_boxes SMALLINT UNSIGNED NULL,
+  ADD COLUMN mix_box_pieces SMALLINT UNSIGNED NULL,
+  ADD COLUMN mix_choices JSON NULL;
+ALTER TABLE order_items ADD COLUMN mix JSON NULL;
+ALTER TABLE subscriptions ADD COLUMN mixes JSON NULL;
+ALTER TABLE invoice_lines MODIFY description TEXT NOT NULL;
+ALTER TABLE credit_note_lines MODIFY description TEXT NOT NULL;
+INSERT INTO migrations (migration, batch)
+SELECT '2026_12_16_120000_mix_boxes', MAX(batch) + 1 FROM migrations;
+</code></pre>
+</li>
+</ul>
+<h2>2026-12-16 — Lamèss Point: mappa pubblica dei locali, gestione dal back-office e richieste «Diventa Lamèss Point»</h2>
+<ul>
+<li><strong>Pagina pubblica <code>/lamess-point</code></strong> (stile del sito): mappa con i locali dove si acquista Lamèss sul posto, segnaposto terracotta raggruppati quando sono vicini, elenco a schede (foto, indirizzo, orari, «Indicazioni» che apre Google Maps, «Chiama», sito e social), ricerca per città/CAP/nome, filtro per paese (compare se ci sono punti in più paesi) e <strong>Vicino a me</strong> (posizione del telefono, ordina per distanza). Voce «Lamèss Point» nel menu e nel piè di pagina. In fondo il modulo <strong>Diventa Lamèss Point</strong> (nome del locale, referente, email, telefono, città, paese, messaggio, consenso privacy): la richiesta arriva nel back-office e parte un'email ad admin e super admin (se le email del portale sono attive). Il pulsante «Apri un Lamèss Point» di <em>Contatti</em> porta al modulo.</li>
+<li><strong>Mappa</strong>: Leaflet + OpenStreetMap, gratis e senza chiavi. I file di Leaflet sono in <code>public/vendor/leaflet</code> (nessuna compilazione). Le tessere si possono cambiare dal <code>.env</code> con <code>LAMESS_MAPPA_TILES</code> e <code>LAMESS_MAPPA_ATTRIBUZIONE</code>.</li>
+<li><strong>Back-office</strong>: <em>Vendite → Lamèss Point</em> (nome, foto, descrizione, indirizzo, paese, coordinate, contatti, orari in testo libero, visibile sì/no, posizione, incaricato collegato e note: questi ultimi due solo interni). Le coordinate si calcolano da sole dall'indirizzo al salvataggio (OpenStreetMap/Nominatim), si ricalcolano se cambia l'indirizzo e si possono correggere a mano; il pulsante a fianco della latitudine le ricalcola subito; nella scheda c'è l'anteprima della posizione. <em>Vendite → Richieste Lamèss Point</em> (badge con quelle da contattare): <strong>Aggiorna</strong> stato e note, <strong>Crea il Lamèss Point</strong> (punto spento con i dati della richiesta). Ogni modifica è nel log di audit. Permessi: quelli dei contenuti (<code>content.view</code> / <code>content.manage</code>).</li>
+<li><strong>Interruttori</strong> in <em>Funzionalità e viste → Sito pubblico</em>: «Pagina Lamèss Point (mappa)», <strong>spenta di default</strong> (da accendere quando ci sono i primi punti) e «Lamèss Point: modulo Diventa Lamèss Point». Le due voci del back-office si spengono da <em>Back-office (menu e liste)</em>.</li>
+<li>File: <code>app/Models/LamessPoint*.php</code>, <code>app/Domain/Points/*</code>, <code>app/Filament/Resources/LamessPoints/*</code>, <code>app/Filament/Resources/LamessPointRequests/*</code>, <code>LamessPointController</code>, <code>LamessPointRequestedAdmin</code>, <code>FeatureRegistry</code>, <code>PageHelp</code>, <code>config/lamess.php</code>, <code>routes/web.php</code>, viste <code>site/front/lamess-point</code>, <code>filament/lamess-point-map</code>, layout del sito e <em>Contatti</em>, <code>public/css/lamess-points.css</code>, <code>public/js/lamess-points.js</code>, <code>public/vendor/leaflet/*</code>, manuali. Test: <code>LamessPointTest</code> (9).</li>
+<li>Migrazione <code>2026_12_16_100000_lamess_points</code>. Sul sito live esegui <strong>prima del deploy</strong>, in phpMyAdmin → scheda SQL:
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS lamess_points (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  description TEXT NULL,
+  address VARCHAR(190) NOT NULL,
+  postcode VARCHAR(20) NULL,
+  city VARCHAR(100) NOT NULL,
+  province VARCHAR(60) NULL,
+  country VARCHAR(2) NOT NULL DEFAULT 'IT',
+  latitude DECIMAL(10,7) NULL,
+  longitude DECIMAL(10,7) NULL,
+  phone VARCHAR(40) NULL,
+  email VARCHAR(190) NULL,
+  website VARCHAR(255) NULL,
+  instagram VARCHAR(255) NULL,
+  facebook VARCHAR(255) NULL,
+  opening_hours TEXT NULL,
+  photo_path VARCHAR(255) NULL,
+  consultant_id BIGINT UNSIGNED NULL,
+  active TINYINT(1) NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 0,
+  notes TEXT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  KEY lamess_points_active_index (active),
+  KEY lamess_points_country_city_index (country, city),
+  CONSTRAINT lamess_points_consultant_id_foreign FOREIGN KEY (consultant_id) REFERENCES consultants (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS lamess_point_requests (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  business_name VARCHAR(150) NOT NULL,
+  contact_name VARCHAR(150) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  phone VARCHAR(40) NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  country VARCHAR(2) NOT NULL DEFAULT 'IT',
+  message TEXT NULL,
+  privacy_at TIMESTAMP NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  notes TEXT NULL,
+  lamess_point_id BIGINT UNSIGNED NULL,
+  ip VARCHAR(45) NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  KEY lamess_point_requests_email_index (email),
+  KEY lamess_point_requests_status_index (status),
+  CONSTRAINT lamess_point_requests_lamess_point_id_foreign FOREIGN KEY (lamess_point_id) REFERENCES lamess_points (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO migrations (migration, batch)
+SELECT '2026_12_16_100000_lamess_points', MAX(batch) + 1 FROM migrations;
+</code></pre>
+</li>
+</ul>
+<h2>2026-12-16 — Abbonamenti: email «pacco da spedire» a ogni addebito riuscito; colonne della lista</h2>
+<ul>
+<li><strong>Email all'amministrazione</strong>: a ogni addebito riuscito di un abbonamento (il primo e ogni rinnovo, quindi ogni mese o ogni due mesi secondo la cadenza) parte l'email «Abbonamento pagato - ordine N da spedire» con cliente, cadenza e ciclo, totale, metodo, prodotti e indirizzo di spedizione. Destinatari: gli stessi dell'avviso «Nuovo ordine» (<code>LAMESS_ORDINI_MAIL_TO</code>, Cc e Ccn). Per gli ordini da abbonamento non parte più l'avviso «Nuovo ordine – in attesa di pagamento» alla creazione. Si spegne da <em>Impostazioni → Abbonamenti e spedizione</em> («Email all'amministrazione a ogni addebito riuscito»): da spenta torna il vecchio comportamento.</li>
+<li><strong>Lista abbonamenti</strong>: tolta la colonna «Sped. gratuita» (vale per tutti); «Disdetta anticipata» diventa «Rinnovo attivo», in positivo (spunta verde = nessuna disdetta anticipata, X rossa = disdetto prima della fine dell'impegno). Dati invariati.</li>
+<li>File: <code>NewOrderAdmin</code>, <code>OrderService</code>, <code>SystemSettings</code>, <code>config/lamess.php</code>, <code>SubscriptionResource</code>, <code>PageHelp</code>, <code>docs/manuale-admin.md</code>. Test: <code>SubscriptionsAndMultiOrdersTest</code> (nuovo test sull'email).</li>
+<li><strong>SQL: nessuno.</strong></li>
+</ul>
+<h2>2026-12-02 — Contest e bonus temporanei: pagina admin per accenderli, spegnerli e modificarli</h2>
+<ul>
+<li><strong>Cosa c'è</strong>: <em>Compensi → Contest e bonus temporanei</em>. L'admin crea un contest con obiettivo (qualifica · nuovi clienti · fatturato, proprio o di rete · nuovi incaricati sponsorizzati), soglie con premio in € (una sola soglia o a scaglioni, «solo la più alta» o «si sommano»), date e interruttore <strong>Attivo</strong>. Ci sono <strong>Duplica</strong> (copia spenta dopo l'originale) e <strong>Calcola ora</strong>.</li>
+<li><strong>Premi</strong>: <em>Compensi → Premi dei contest</em>. Il calcolo gira ogni ora per i contest in corso, non duplica e non tocca i premi già confermati. L'admin conferma e il premio va in Tasca (prelevabile, +25% sugli acquisti, come i compensi); con la Tasca spenta resta «Confermato» e si segna pagato a mano. Movimento Tasca: «Premio contest».</li>
+<li><strong>Incaricato</strong>: <em>Compensi → Contest</em> (<code>/area/contest</code>) mostra l'avanzamento come una sfida: giorni rimasti, barra con le tappe, medaglie per le soglie (conquistata / prossima / da sbloccare), «ti manca X» e lo stato dei premi. In Panoramica compare un riquadro con il contest più avanti. La voce di menu si spegne da <em>Funzionalità e viste</em> («Area: Contest»).</li>
+<li>File: <code>app/Domain/Contests/*</code>, <code>app/Models/Contest*.php</code>, <code>app/Filament/Resources/Contests/*</code>, <code>app/Filament/Resources/ContestAwards/*</code>, <code>app/Console/Commands/LamessContest.php</code>, <code>routes/console.php</code>, <code>FeatureRegistry</code>, <code>WalletTransaction</code>, <code>docs/manuale-admin.md</code>. Test: <code>ContestTest</code> (10).</li>
+<li>Migrazione <code>2026_12_02_100000_contests</code>. Sul sito live esegui <strong>prima del deploy</strong>, in phpMyAdmin → scheda SQL:
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS contests (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  description TEXT NULL,
+  goal_type VARCHAR(24) NOT NULL,
+  scope VARCHAR(12) NOT NULL DEFAULT 'direct',
+  min_order DECIMAL(15,2) NULL,
+  tier_mode VARCHAR(12) NOT NULL DEFAULT 'highest',
+  tiers LONGTEXT NOT NULL,
+  starts_at DATETIME NOT NULL,
+  ends_at DATETIME NOT NULL,
+  active TINYINT(1) NOT NULL DEFAULT 0,
+  notes TEXT NULL,
+  created_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  KEY contests_active_index (active),
+  KEY contests_starts_at_ends_at_index (starts_at, ends_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS contest_awards (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  contest_id BIGINT UNSIGNED NOT NULL,
+  consultant_id BIGINT UNSIGNED NOT NULL,
+  tier_key VARCHAR(40) NOT NULL,
+  tier_label VARCHAR(120) NULL,
+  reached_value DECIMAL(15,2) NOT NULL DEFAULT 0,
+  amount DECIMAL(15,2) NOT NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'calculated',
+  explanation LONGTEXT NULL,
+  calculated_at DATETIME NULL,
+  confirmed_at DATETIME NULL,
+  confirmed_by BIGINT UNSIGNED NULL,
+  paid_at DATETIME NULL,
+  wallet_credited_at DATETIME NULL,
+  payment_reference VARCHAR(120) NULL,
+  note VARCHAR(200) NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  UNIQUE KEY contest_awards_unique (contest_id, consultant_id, tier_key),
+  KEY contest_awards_consultant_id_status_index (consultant_id, status),
+  CONSTRAINT contest_awards_contest_id_foreign FOREIGN KEY (contest_id) REFERENCES contests (id) ON DELETE CASCADE,
+  CONSTRAINT contest_awards_consultant_id_foreign FOREIGN KEY (consultant_id) REFERENCES consultants (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO migrations (migration, batch)
+SELECT '2026_12_02_100000_contests', MAX(batch) + 1 FROM migrations;
+</code></pre>
+</li>
+<li>Senza le tabelle le due nuove voci di menu danno errore: eseguire l'SQL prima del deploy.</li>
+</ul>
+<h2>2026-12-02 — Contest qualifica: «raggiungono i requisiti» (anche con qualifica importata)</h2>
+<ul>
+<li>Nuova modalità <strong>Raggiungono i requisiti della qualifica</strong>: conta la qualifica che l'incaricato ha per i requisiti veri del mese (es. 3 clienti per Pearl), non quella tenuta sulla carta dall'importazione o da «mantieni qualifica». Un importato Ruby che arriva ai requisiti di Pearl prende il premio Pearl; chi li aveva già prima dell'inizio del contest no. Il premio nasce provvisorio e matura dopo N mesi chiusi in cui i requisiti restano rispettati (il mese in cui li raggiunge non conta come primo dei N).</li>
+<li>Il motore di calcolo ora salva, per ogni incaricato e mese, anche la <strong>qualifica per requisiti</strong> (<code>requirements_rank</code>). Si valorizza al prossimo ricalcolo del mese (notturno o chiusura): i mesi già calcolati ne sono privi e un premio che li incrocia aspetta, non decade. Il premio nasce dopo il ricalcolo notturno, non nell'istante dell'ordine.</li>
+<li>Migrazione <code>2026_12_02_140000_stats_requirements_rank</code>. Esegui in phpMyAdmin prima del deploy:
+<pre><code class="language-sql">ALTER TABLE consultant_period_stats ADD COLUMN requirements_rank VARCHAR(40) NULL AFTER effective_rank;
+
+INSERT INTO migrations (migration, batch)
+SELECT '2026_12_02_140000_stats_requirements_rank', MAX(batch) + 1 FROM migrations;
+</code></pre>
+</li>
+</ul>
+<h2>2026-12-02 — Contest qualifica: premio provvisorio, pagabile dopo N mesi</h2>
+<ul>
+<li>Nel contest «qualifica» (modalità <em>nuove qualifiche</em>) c'è <strong>Pagabile dopo (mesi)</strong>, es. 3 per «se mantenuta o incrementata per almeno 3 mesi consecutivi». Il premio nasce <strong>subito</strong>, ma <strong>provvisorio</strong>: gli admin ricevono l'avviso, l'incaricato lo vede come «Provvisorio · dal gg/mm/aaaa», e non si può confermare.</li>
+<li>Dopo N mesi chiusi dal giorno in cui la qualifica è in vigore, se in ognuno la qualifica era la stessa o più alta, diventa <strong>da confermare</strong> (nuova email agli admin) e l'admin lo conferma come gli altri. Se in uno di quei mesi la qualifica era più bassa, il premio decade da solo. Il controllo è orario e parte anche a ogni evento; un contest spento lascia i provvisori in attesa.</li>
+<li>Migrazione <code>2026_12_02_130000_contests_payout_after</code>. Esegui in phpMyAdmin prima del deploy:
+<pre><code class="language-sql">ALTER TABLE contests ADD COLUMN payout_after_months TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER include_granted;
+ALTER TABLE contest_awards
+  ADD COLUMN matures_at DATETIME NULL AFTER calculated_at,
+  ADD COLUMN matured_at DATETIME NULL AFTER matures_at;
+
+INSERT INTO migrations (migration, batch)
+SELECT '2026_12_02_130000_contests_payout_after', MAX(batch) + 1 FROM migrations;
+</code></pre>
+</li>
+</ul>
+<h2>2026-12-02 — Contest: premio calcolato subito e avviso agli admin</h2>
+<ul>
+<li>Il premio non si calcola più a mano né a fine contest: nasce nel momento in cui l'incaricato raggiunge l'obiettivo dentro le date (ordine pagato, qualifica raggiunta, cliente assegnato, nuovo incaricato attivo). Sul web il calcolo parte subito dopo la risposta all'utente, senza rallentarlo; resta anche il controllo orario <code>lamess:contest</code> come rete di sicurezza.</li>
+<li>Il premio nasce <strong>da confermare</strong>: gli admin ricevono una email (stessi destinatari degli avvisi di nuovo ordine, solo se le email sono attive) e il menu «Premi dei contest» mostra il numero di premi da confermare. L'accredito in Tasca avviene alla conferma dell'admin.</li>
+<li>Nessuna migrazione: niente SQL.</li>
+</ul>
+<h2>2026-12-02 — Contest sulla qualifica: nuove qualifiche o mantenimento</h2>
+<ul>
+<li>Nel contest «qualifica» c'è <strong>Come si premia</strong>: <em>Nuove qualifiche</em> (come prima) oppure <em>Mantengono una qualifica già acquisita</em> per N mesi, contati da quando l'hanno ottenuta o dall'inizio del contest. Serve averla già nell'ultimo mese chiuso prima dell'inizio; i mesi si leggono dai mesi chiusi del piano.</li>
+<li><strong>Includi qualifiche garantite o forzate</strong> (spento di default): spento, non contano «mantieni fino al…» né le qualifiche assegnate a mano; si usa la qualifica raggiunta con i requisiti. Vale anche per le «nuove»: ora, di default, contano solo le qualifiche calcolate dal piano.</li>
+<li>Migrazione <code>2026_12_02_120000_contests_rank_mode</code>. Esegui in phpMyAdmin dopo gli altri due SQL dei contest, prima del deploy:
+<pre><code class="language-sql">ALTER TABLE contests
+  ADD COLUMN rank_mode VARCHAR(10) NOT NULL DEFAULT 'new' AFTER display_unit,
+  ADD COLUMN hold_months TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER rank_mode,
+  ADD COLUMN hold_from VARCHAR(10) NOT NULL DEFAULT 'achieved' AFTER hold_months,
+  ADD COLUMN include_granted TINYINT(1) NOT NULL DEFAULT 0 AFTER hold_from;
+
+INSERT INTO migrations (migration, batch)
+SELECT '2026_12_02_120000_contests_rank_mode', MAX(batch) + 1 FROM migrations;
+</code></pre>
+</li>
+</ul>
+<h2>2026-12-02 — Contest: premi in € oppure in KMoney (KY)</h2>
+<ul>
+<li>Nel contest c'è <strong>Mostra i premi in</strong>: <em>Euro (€)</em> o <em>KMoney (KY)</em> (1 KY = 1 €). Vale per l'elenco admin, i premi e le pagine degli incaricati (Contest e riquadro in Panoramica). Il fatturato e il primo ordine minimo restano in euro. In Tasca l'importo resta in euro.</li>
+<li>Migrazione <code>2026_12_02_110000_contests_display_unit</code>. Esegui in phpMyAdmin <strong>dopo</strong> l'SQL dei contest (le tabelle devono esistere), prima del deploy:
+<pre><code class="language-sql">ALTER TABLE contests ADD COLUMN display_unit VARCHAR(3) NOT NULL DEFAULT 'eur' AFTER tier_mode;
+
+INSERT INTO migrations (migration, batch)
+SELECT '2026_12_02_110000_contests_display_unit', MAX(batch) + 1 FROM migrations;
+</code></pre>
+</li>
+</ul>
+<h2>2026-11-24 — Elenco clienti (FAN): ricerca e caricamento più veloci</h2>
+<ul>
+<li><strong>Il problema</strong>: ogni pagina dell'elenco faceva una query in più per ogni riga (10 su 25) solo per decidere se mostrare «Promuovi a incaricato», e la ricerca partiva a ogni tasto premuto.</li>
+<li><strong>Adesso</strong>: quel dato arriva nella stessa query dell'elenco (da 15 a 5 query a pagina) e la ricerca parte quando si preme Invio o si esce dal campo, come nell'elenco Incaricati. Il comportamento dell'azione «Promuovi» non cambia.</li>
+<li>File: <code>app/Filament/Resources/Customers/CustomerResource.php</code>. Database: nessuna modifica. Test: <code>PointsAndCustomersAdminTest</code>.</li>
+</ul>
+<h2>2026-11-19 — KMoney: chi sceglie «preferisco confermare ogni volta» ora può pagare</h2>
+<ul>
+<li><strong>Il problema</strong>: nella pagina del mandato su KMoney il cliente poteva rispondere «No, preferisco confermare ogni volta», ma al ritorno il portale accettava solo chi aveva concesso il mandato. Il checkout rispondeva «collega il tuo conto», il collegamento riportava alla stessa pagina di KMoney e il cliente non riusciva ad andare avanti.</li>
+<li><strong>Adesso</strong>: chi ha il conto collegato <strong>senza mandato</strong> paga lo stesso l'<strong>ordine singolo</strong>. Con «Conferma ordine» il portale apre una richiesta di pagamento sul conto venditore e porta il cliente su KMoney a confermarla; al ritorno l'ordine risulta pagato (il portale lo verifica subito su KMoney, senza aspettare l'avviso, e l'avviso <code>payment_request.paid</code> resta valido).</li>
+<li>Dopo il «No» il cliente torna al <strong>passo Pagamento del checkout</strong> (o all'ordine, o al profilo se era partito da lì) con un messaggio di conferma, non più a «I miei ordini» con un errore.</li>
+<li><strong>Abbonamenti</strong>: continuano a richiedere il mandato, perché gli addebiti dei mesi successivi partono da soli. Checkout e profilo lo dicono e offrono «autorizza ora».</li>
+<li>Mai due pagamenti per lo stesso ordine: prima di aprire una richiesta il portale controlla se quella dell'ordine è già stata pagata; se KMoney non risponde non ne apre una nuova.</li>
+<li><strong>Serve <code>KMONEY_API_TOKEN</code></strong> nel <code>.env</code> (token API del conto venditore con abilità di scrittura, lo stesso dei rimborsi). Senza, tutto resta com'era: per pagare con KMoney serve il mandato.</li>
+<li>File: <code>app/Domain/Orders/KMoneyApiProvider.php</code>, <code>app/Http/Controllers/KMoneyController.php</code>, <code>app/Http/Controllers/ShopController.php</code>, viste <code>site/shop/checkout</code> e <code>site/area/profile</code>, <code>docs/manuale-utente.md</code>, <code>docs/manuale-sviluppatori.md</code>. Database: nessuna modifica. Test: <code>KMoneyMandateFlowTest</code>.</li>
+</ul>
+<h2>2026-11-16 — Incaricati cessati: fuori da elenco, albero ed elenco per livelli</h2>
+<ul>
+<li><strong>Elenco incaricati</strong>: la scheda <strong>Tutti</strong> (e il suo conteggio) non comprende più i cessati. Si trovano nella scheda <strong>Cessati</strong> oppure scegliendo «Cessato» nel filtro <em>Stato</em>. Vale anche con le schede spente da <em>Funzionalità e viste</em>.</li>
+<li><strong>Albero della rete</strong> (admin) e <strong>«Il mio ramo»</strong> (area incaricato): i cessati non compaiono e non contano nei numeri di team; tolta la spunta «mostra cessati». Se un cessato avesse ancora qualcuno sotto, questi risultano collegati al primo sopra di lui in essere.</li>
+<li><strong>Elenco per livelli</strong>: parte da <strong>«In essere»</strong> (senza cessati); restano le voci «Solo cessati» e «Tutti, anche i cessati». La colonna del 1° livello non conta i cessati.</li>
+<li>Nessun dato viene cancellato: scheda, statini, compensi, documenti e blocco di re-iscrizione dei cessati restano com'erano. Il calcolo dei compensi non cambia.</li>
+<li>File: <code>app/Domain/Access/AccountSuspension.php</code>, <code>app/Domain/Network/NetworkService.php</code>, <code>app/Domain/Network/LevelList.php</code>, <code>app/Filament/Pages/ConsultantLevelsPage.php</code>, <code>app/Filament/Pages/NetworkTreePage.php</code>, <code>app/Filament/Resources/Consultants/Pages/ListConsultants.php</code>, <code>app/Filament/Support/ConsultantList.php</code>, viste <code>consultant-levels</code> e <code>network-tree</code>, <code>docs/manuale-admin.md</code>. Database: nessuna modifica. Test: <code>ConsultantListTest</code>, <code>LevelListTest</code>.</li>
+</ul>
+<h2>2026-11-16 — Onboarding: indicato cosa è obbligatorio e cosa è facoltativo</h2>
+<ul>
+<li>In <code>/area/onboarding</code> ogni documento e ogni campo dei dati bancari riporta accanto al nome <strong>(obbligatorio)</strong> o <strong>(facoltativo)</strong>.</li>
+<li>Obbligatori: foto formato tessera, documento d'identità, IBAN e intestatario. Facoltativi: codice fiscale / tessera sanitaria, prova di intestazione IBAN e BIC/SWIFT (che diventa obbligatorio solo per un IBAN fuori area SEPA).</li>
+<li>L'indicazione dei documenti segue <code>kyc_required_documents</code> in <code>config/lamess.php</code>: cambiando l'elenco cambia anche la pagina. Le regole non sono cambiate, sono solo dichiarate.</li>
+<li>File: <code>resources/views/site/area/onboarding.blade.php</code>, <code>public/css/lamess-area.css</code>. Database: nessuna modifica. Test: <code>KycRequestTest</code>. Ricarico forzato del browser (Ctrl+F5).</li>
+</ul>
+<h2>2026-11-16 — Scheda incaricato: «Sposta / cambia sponsor» anche per gli admin con il permesso</h2>
+<ul>
+<li>Il pulsante <strong>Sposta / cambia sponsor</strong> della scheda incaricato non è più riservato al solo super_admin: lo vede e lo usa anche l'<strong>admin che ha il permesso «Spostare rami, cambiare sponsor, riassegnare clienti, forzare qualifiche»</strong> (<code>network.restructure</code>). Prima il permesso lo prometteva ma il pulsante restava nascosto.</li>
+<li>Restano com'erano: motivo obbligatorio, registrazione nel log di audit, anteprima dell'impatto. <strong>«Ricalcola i mesi chiusi»</strong> resta solo del super_admin.</li>
+<li>L'interruttore «Pulsante Sposta / cambia sponsor» in <em>Funzionalità e viste</em> non è più una regola riservata al super_admin: se è spento, il pulsante non compare a nessun admin.</li>
+<li>File: <code>app/Filament/Resources/Consultants/Pages/ViewConsultant.php</code>, <code>app/Domain/Features/FeatureRegistry.php</code>, <code>docs/scheda-consulente.md</code>. Database: nessuna modifica. Test: <code>TreeOperationsTest</code>, <code>FeatureRegistryTest</code>, <code>SwitchEverythingTest</code>.</li>
+</ul>
+<h2>2026-11-13 — Checkout: «Paga con i compensi della Tasca» in cima, e se copre tutto spariscono gli altri metodi</h2>
+<ul>
+<li>Nel passo <strong>Pagamento e consegna</strong> la scelta della Tasca è ora <strong>la prima</strong>, prima di carta, bonifico e KMoney, in una scheda evidenziata (con «+25%»).</li>
+<li>Se spunti la Tasca: <strong>KMoney sparisce</strong> (non si combina con i compensi) e la domanda sotto diventa «Come paghi il resto».</li>
+<li>Se i compensi <strong>coprono tutto l'ordine singolo</strong>, <strong>tutti gli altri metodi di pagamento spariscono</strong>: si va avanti e l'ordine risulta pagato con la Tasca (nel riepilogo «Pagamento: Compensi della Tasca»). Con un <strong>abbonamento</strong> i metodi restano, perché dal mese dopo serve la carta o KMoney per l'eventuale resto.</li>
+<li>File: <code>resources/views/site/shop/checkout.blade.php</code>, <code>public/css/lamess-shop.css</code>, <code>app/Http/Controllers/ShopController.php</code>. Database: nessuna modifica. Ricarico forzato del browser (Ctrl+F5) per vedere la grafica.</li>
+</ul>
+<h2>2026-11-13 — Export Easyfatt: nel commento solo il numero d'ordine</h2>
+<ul>
+<li>Il commento dei documenti esportati per Easyfatt contiene solo il <strong>numero d'ordine</strong> del portale (es. «ORD-2026-00346»): tolti «Portale Lamèss:» e il numero della fattura, che Easyfatt ha già. La nota di credito aggiunge «storna la fattura …».</li>
+<li>File: <code>app/Domain/Billing/EasyfattXmlBuilder.php</code>, <code>app/Filament/Resources/Invoices/Pages/ListInvoices.php</code>. Database: nessuna modifica. Test: <code>EasyfattXmlTest</code>.</li>
+</ul>
+<h2>2026-11-13 — Export Easyfatt: lo sponsor nel campo libero al posto del commento</h2>
+<ul>
+<li>Lo sponsor dell'ordine non è più scritto nel commento: va nel <strong>primo campo libero</strong> del documento (tag <code>CustomField1</code>), oltre che nel campo <strong>Agente</strong>. Il commento torna «Portale Lamèss: fattura … - ordine …».</li>
+<li>Il campo libero non richiede che lo sponsor esista in Easyfatt; il campo Agente sì (altrimenti «Agente sconosciuto»).</li>
+<li>I documenti già importati vanno rimessi «Da esportare» e reimportati.</li>
+<li>File: <code>app/Domain/Billing/EasyfattXmlBuilder.php</code>. Database: nessuna modifica. Test: <code>EasyfattXmlTest</code>.</li>
+</ul>
+<h2>2026-11-13 — Export Easyfatt: lo sponsor anche in testa al commento</h2>
+<ul>
+<li>Easyfatt accetta il campo Agente solo per gli agenti che ha già in tabella: per gli altri avvisa «Agente sconosciuto» e importa il documento senza agente. Per questo lo sponsor è ora scritto anche <strong>in testa al commento</strong> («Sponsor LM00144 Francesco Brogna - Portale Lamèss: fattura FT/2026/00268 - ordine …»): nell'elenco documenti di Easyfatt si filtra la colonna Commento per codice o nome, senza preparare nulla.</li>
+<li>Il campo <strong>Agente</strong> resta: funziona per gli sponsor creati in Easyfatt come agenti con il nome identico a quello del file (codice compreso) e serve per filtri e statistiche per agente.</li>
+<li>I documenti già importati senza sponsor vanno rimessi «Da esportare» e reimportati.</li>
+<li>File: <code>app/Domain/Billing/EasyfattXmlBuilder.php</code>. Database: nessuna modifica. Test: <code>EasyfattXmlTest</code>.</li>
+</ul>
+<h2>2026-11-13 — Export Easyfatt: lo sponsor di ogni ordine nel campo Agente</h2>
+<ul>
+<li>Nel file <strong>Esporta per Easyfatt (XML)</strong> (<em>Vendite → Fatture</em>) ogni fattura e ogni nota di credito porta ora lo <strong>sponsor dell'ordine</strong> nel campo <strong>Agente</strong> di Easyfatt, scritto «codice nome» (es. «LM00012 Mario Rossi»).</li>
+<li>Chi è lo sponsor: per un <strong>cliente</strong> l'incaricato a cui era assegnato al momento dell'ordine; per un <strong>incaricato che compra per sé</strong> l'incaricato sopra di lui (non lui stesso). Senza sponsor (cliente senza incaricato, incaricato in cima alla rete) il campo resta vuoto.</li>
+<li>Vale per i file creati da ora: i documenti già importati in Easyfatt non cambiano. Per averli con lo sponsor vanno rimessi «Da esportare» e reimportati.</li>
+<li>File: <code>app/Domain/Billing/EasyfattXmlBuilder.php</code>. Database: nessuna modifica. Test: <code>EasyfattXmlTest</code> (3 nuovi).</li>
+</ul>
+<h2>2026-11-12 — «Compensi del mese»: colonna «Non maturato» e incaricati con soli compensi non maturati</h2>
+<ul>
+<li>L'elenco mostra per ogni incaricato la nuova colonna <strong>Non maturato</strong>: i compensi (e i Bonus di Struttura) che sarebbero spettati ma non maturano perché mancano i requisiti del livello. È lo stesso totale della sezione «Compensi non maturati: requisiti mancanti» del dettaglio; l'importo è cliccabile e porta al dettaglio, dove si legge che cosa manca.</li>
+<li><strong>«Solo chi ha importi»</strong> ora tiene in elenco anche chi nel mese ha soltanto compensi non maturati (prima spariva e la ricerca per nome non lo trovava). Nuovo riquadro con il totale non maturato, nuovo ordinamento «Non maturato», nuova colonna nell'export CSV.</li>
+<li><strong>Dettaglio compensi (back-office)</strong>: la frase sulla sezione dei non maturati segue la politica del piano «Compressione della linea negli indiretti». Con la compressione accesa dice che il compenso passa al primo incaricato sopra che rispetta i requisiti; con la compressione spenta dice che non passa a nessuno e il livello resta non pagato.</li>
+<li><strong>Compressione spenta nel piano in vigore (decisione di Laura, 12/11/2026)</strong>: nel piano compensi la politica K06 «Compressione della linea negli indiretti» è ora «Nessuna compressione». Il livello è la distanza nella linea di sponsorizzazione; chi non rispetta i requisiti del suo livello non matura e quel compenso non passa a nessuno. Vale dal ricalcolo successivo, quindi anche per novembre 2026 (mese in corso); i mesi già chiusi non cambiano. La scelta è registrata nel piano (database) e nel log di audit; il codice del calcolo non è stato toccato e il valore di partenza per i piani nuovi resta <code>skip</code>.</li>
+<li><strong>Da fare</strong>: il Regolamento (art. 4.2.e, <code>resources/legal/regolamento-v2.0.md</code>) descrive ancora la compressione e va allineato.</li>
+<li>File: <code>app/Filament/Pages/CompensiMesePage.php</code>, <code>resources/views/filament/pages/compensi-mese.blade.php</code>, <code>resources/views/filament/pages/compenso-dettaglio.blade.php</code>, <code>app/Domain/Career/CommissionExplainer.php</code>. Database: nessuna modifica. Test: <code>CommissionExplainerTest</code> (3 nuovi).</li>
+</ul>
+<h2>2026-11-12 — Errori del server: al posto del «500» generico una pagina che spiega che cosa è successo</h2>
+<ul>
+<li>Quando il sito incontra un errore del server non compare più «Qualcosa è andato storto. Riprova tra poco.»: la pagina dice <strong>che problema è</strong> (aggiornamento non completato sul database, database che non risponde, due operazioni sugli stessi dati, dato già registrato o non accettato, email non partita, Stripe/KMoney che non rispondono, spazio o permessi sul server, limiti di memoria/tempo, PDF non creato, file mancante dopo un aggiornamento, errore del codice), <strong>che cosa ne è stato dell'operazione</strong> e <strong>che cosa fare</strong>.</li>
+<li><strong>Ordini</strong>: se l'errore arriva alla conferma del checkout, la pagina guarda nel database e dice se l'ordine è stato registrato (numero, stato e pulsante per aprirlo: «non rifarlo») oppure no («il carrello è ancora com'era, puoi riprovare»). Sulle pagine di un ordine (pagamento, annullo, reso, fattura) mostra lo stato dell'ordine in quel momento, solo al suo proprietario. Nel back-office, sulla scheda di un ordine, dice lo stato attuale e se l'operazione è da ripetere.</li>
+<li><strong>Codice di riferimento</strong> (es. <code>LM-261112-1021-K7QD</code>) su ogni pagina di errore: lo stesso codice è scritto nel log del giorno (campo <code>rif</code>, con l'indirizzo della pagina), così dal codice che manda il cliente si arriva subito alla riga giusta.</li>
+<li>Chi gestisce il sito vede in più il riquadro «Per chi gestisce il sito» con che cosa controllare (es. «Al database manca «shipments»: lancia l'SQL dell'ultimo aggiornamento in phpMyAdmin»). I dettagli tecnici (tipo di errore, messaggio, file e riga) li vede solo il super_admin. I clienti non vedono mai nomi di tabelle, file o messaggi tecnici.</li>
+<li>Non cambia nulla per 403, 404, 419, 429 e 503 (pagine già esistenti), per gli errori di compilazione dei moduli e per le risposte JSON. Stripe e KMoney (webhook) ricevono una riga di testo con il tipo di errore e il codice, leggibile nel loro pannello.</li>
+<li>File: <code>app/Support/Errors/ErrorExplainer.php</code>, <code>resources/views/errors/problema.blade.php</code>, <code>bootstrap/app.php</code>. Database: nessuna modifica. Test: <code>ErrorPagesTest</code> (28).</li>
+</ul>
+<h2>2026-11-12 — «Il mio ramo»: tolto il riquadro «Iscritti senza primo ordine»</h2>
+<ul>
+<li>Il riquadro mescolava i propri clienti e quelli degli incaricati (di cui non si vedono i nomi) e non serviva: ogni incaricato conosce già quanti clienti ha e quanti hanno ordinato. Resta l'elenco «I miei clienti» (filtro «Senza ordini») e, nella tabella degli incaricati, il filtro e l'etichetta «senza ordine».</li>
+<li>Database: nessuna modifica.</li>
+</ul>
+<h2>2026-11-12 — Checkout e dati personali: la provincia scritta per esteso non blocca più il salvataggio</h2>
+<ul>
+<li>Chi scriveva «Macerata» al posto di «MC» (anche per il riempimento automatico del browser) riceveva un errore 500 al salvataggio dei dati di fatturazione: il database accetta solo la sigla. Ora «Macerata», «Macerata (MC)» o «mc» diventano <strong>MC</strong> nel checkout, in «I miei dati», nella candidatura e negli indirizzi di spedizione.</li>
+<li>Se la provincia italiana non si riconosce compare un messaggio chiaro («Indica la provincia con la sigla di due lettere…»); per l'estero, dove la provincia è facoltativa, un nome troppo lungo viene lasciato vuoto.</li>
+<li>Database: nessuna modifica. Test: <code>ItalianProvincesTest</code>, <code>CheckoutProvinceTest</code>.</li>
+</ul>
+<h2>2026-11-12 — Area incaricato: riquadri coerenti tra Panoramica, «Il mio ramo» e «I miei clienti»</h2>
+<ul>
+<li><strong>Prossimo scaglione</strong> in «I miei clienti»: ora è lo stesso della Panoramica (il primo non raggiunto che paga <strong>di più</strong>). Con due scaglioni alla stessa percentuale non compare più «Ne mancano 2 per il 20%» a chi il 20% ce l'ha già.</li>
+<li><strong>«La mia rete»</strong> in Panoramica conta le stesse persone di «Il mio ramo»: gli incaricati con account sospeso o bannato non si contano più (prima 5 in Panoramica e 4 nel ramo).</li>
+<li><strong>«Venduto ai clienti»</strong> in «I miei clienti» somma solo gli ordini dei clienti, come il riquadro accanto; gli acquisti dell'incaricato sono indicati a parte («i tuoi acquisti: € …»).</li>
+<li><strong>Nomi uguali per numeri uguali</strong>: «Clienti personali» (quelli che contano per il piano, incaricato compreso se i suoi acquisti valgono) in Panoramica, «Il mio ramo» e «I miei clienti»; «Clienti iscritti» (iscritti con il link o assegnati, incaricato escluso) in «I miei clienti» e in «La mia rete».</li>
+<li><strong>«Iscritti senza primo ordine»</strong> in «Il mio ramo» (prima «Clienti senza primo ordine»): dice quanti sono tra i propri clienti e quanti tra i clienti dei propri incaricati, con il nome degli incaricati sotto cui stanno (es. «Linda Gean: 1»), ed è cliccabile. Porta all'elenco del ramo già filtrato («Con iscritti senza primo ordine») oppure, se sono solo clienti propri, a «I miei clienti → Senza ordini». Dei clienti altrui l'incaricato continua a vedere solo il numero.</li>
+<li>Il calcolo dei compensi non è stato toccato. Nessuna migrazione, nessun SQL. Test: <code>CustomersMonthViewTest</code> (4).</li>
+</ul>
 <h2>2026-11-10 — Funzionalità e viste: ora si può accendere e spegnere tutto, anche per gruppi</h2>
 <ul>
 <li><strong>Nuove voci</strong>: le sette pagine della vetrina (Il prodotto, Perché Lamèss, La scienza, Lavora con noi, Chi siamo, Domande, Contatti), le Candidature (<code>/candidati</code>), la verifica pubblica del tesserino, le pagine legali (Politiche di reso, Regolamento, Lettera di incarico, Liberatoria foto; <strong>Privacy e Termini sono protette</strong>), «Cessione del codice» e «Diventa Incaricato» nell'area, e le pagine di sistema (Utenti, Log di audit, Lingue, Traduzioni, Impostazioni, Ruoli e permessi, Backup, Verifica del log, Controllo messa online, Visibilità piano precedente). «Funzionalità e viste» è protetta e non si spegne.</li>
@@ -5254,6 +5698,37 @@ INSERT INTO `migrations` (`migration`,`batch`) VALUES ('2026_11_20_100000_i18n_l
 <ul>
 <li><strong>Dopo la migrazione</strong>: nel pannello, <em>Traduzioni → «Cerca nuove stringhe»</em> porta nel database le frasi dei file <code>lang/xx.json</code> (stato «automatica»); poi <em>Lingue → Attiva</em> quando il traduttore ha finito. Nel <code>.env</code> basta <code>I18N_DRIVER</code> (default <code>fake</code>: nessuna chiamata esterna); per tradurre in automatico le frasi future servono <code>DEEPL_API_KEY</code>, <code>GOOGLE_TRANSLATE_API_KEY</code> o <code>ANTHROPIC_API_KEY</code>.</li>
 <li>Test: <code>LocaleRoutingTest</code> (12), <code>TranslationAdminTest</code> (16).</li>
+</ul>
+<h2>2026-12-04 — Tasca in € e KY, prelievi in KMoney, «Segna come pagato» una sola volta, email agli admin</h2>
+<ul>
+<li><strong>Saldi separati</strong>: ogni movimento della Tasca ha la valuta (<code>eur</code>/<code>ky</code>); il saldo progressivo, il disponibile e l'impegnato dai prelievi si calcolano per valuta. I contest con «Mostra i premi in KMoney» accreditano in KY (prima accreditavano sempre in €); i premi già accreditati restano in €. Le righe esistenti restano in €.</li>
+<li><strong>Pagina Tasca dell'incaricato</strong>: riquadri separati per il saldo KY (compare quando c'è almeno un movimento o una richiesta in KY), movimenti con l'unità, modulo «Chiedi un prelievo in KY».</li>
+<li><strong>Prelievo in KY</strong>: KYC verificato + minimo (<em>Impostazioni → Prelievo minimo in KY</em>, default 15), niente IBAN/ritenute/commissioni. Approva → pagamento manuale in KMoney → <strong>Segna come pagato</strong> (scala i KY).</li>
+<li><strong>Segna come pagato una sola volta</strong> (€ e KY): richiesta e incaricato bloccati nella transazione, stato ricontrollato, indice unico (<code>withdrawal_request_id</code>, <code>type</code>) nei movimenti; <code>onPaid</code> dei € ora è idempotente. Nel pannello il pulsante è anche sulla richiesta in €.</li>
+<li><strong>Email</strong>: a ogni richiesta (€ o KY) avviso a tutti gli admin e super admin («Nome Cognome ha richiesto di prelevare X € / X KY»); all'incaricato conferma di ricezione, pagamento in KY e rifiuto. Best-effort: un errore di posta non blocca nulla.</li>
+<li>Il riquadro <strong>KY</strong> nella Tasca è sempre visibile («0 KY» per chi non ne ha). <strong>Rettifica manuale</strong> anche in KY, solo super admin (servizio e pulsante).</li>
+<li>Non incluso: pagamento di ordini con i KY della Tasca nel checkout (da fare a parte: tocca ordini e pagamenti); i KY non passano nei trasferimenti/eredità di rete (restano sull'incaricato originale).</li>
+<li><strong>Migrazione <code>2026_12_04_100000_wallet_currency</code></strong> — sul sito live (senza terminale) va applicata a mano in phpMyAdmin:</li>
+</ul>
+<pre><code class="language-sql">ALTER TABLE `wallet_transactions` ADD COLUMN `currency` varchar(3) NOT NULL DEFAULT 'eur' AFTER `amount`;
+ALTER TABLE `wallet_transactions` ADD INDEX `wallet_tx_consultant_currency_idx` (`consultant_id`,`currency`,`id`);
+ALTER TABLE `wallet_transactions` ADD UNIQUE INDEX `wallet_tx_request_type_unique` (`withdrawal_request_id`,`type`);
+ALTER TABLE `withdrawal_requests` ADD COLUMN `currency` varchar(3) NOT NULL DEFAULT 'eur' AFTER `consultant_id`;
+ALTER TABLE `withdrawal_requests` ADD COLUMN `payment_reference` varchar(150) NULL;
+ALTER TABLE `withdrawal_requests` ADD COLUMN `paid_by` varchar(255) NULL;
+ALTER TABLE `withdrawal_requests` ADD INDEX `withdrawal_consultant_currency_status_idx` (`consultant_id`,`currency`,`status`);
+
+INSERT INTO `migrations` (`migration`,`batch`) VALUES ('2026_12_04_100000_wallet_currency', (SELECT IFNULL(MAX(b.batch),0)+1 FROM (SELECT batch FROM migrations) b));
+</code></pre>
+<ul>
+<li><strong>Prima dell'indice unico</strong> controlla che non ci siano doppioni (deve restituire 0 righe): <code>SELECT withdrawal_request_id, type, COUNT(*) c FROM wallet_transactions WHERE withdrawal_request_id IS NOT NULL GROUP BY withdrawal_request_id, type HAVING c &gt; 1;</code> — se ne trova, correggili prima di creare l'indice.</li>
+<li>Test: <code>WalletKyTest</code> (9), <code>ContestTest</code> (+1: contest in KY accredita in KY).</li>
+</ul>
+<h2>2026-12-04 — Pagina Tasca ridisegnata (desktop e mobile)</h2>
+<ul>
+<li>Due card di saldo (euro e KY) con «Preleva» che porta al modulo; un solo modulo di prelievo con scelta della valuta, pulsante «Tutto», avviso se mancano i requisiti (KYC, IBAN…) e pulsante disattivato; filtro «Tutto / € / KY» su richieste e movimenti.</li>
+<li>Su telefono il modulo viene subito dopo i saldi, poi richieste, movimenti e documenti. Nessuna migrazione.</li>
+<li>Test: <code>WalletKyTest</code> (10).</li>
 </ul>
 </section>
 </body></html>

@@ -85,13 +85,42 @@
     var f = e.target.closest('form[data-add]'); if (!f || !drawer) return;
     e.preventDefault();
     var btn = $('button:not([type=button])', f); if (btn) btn.disabled = true;
-    post('/carrello/aggiungi', { product_id: $('[name=product_id]', f).value, qty: ($('[name=qty]', f) || {}).value || 1 })
+    var data = { product_id: $('[name=product_id]', f).value, qty: ($('[name=qty]', f) || {}).value || 1 };
+    $$('[name^="mix["]', f).forEach(function (i) { if (parseInt(i.value, 10) > 0) data[i.name] = i.value; });
+    post('/carrello/aggiungi', data)
       .then(function (j) { render(j); if (j.message) toast(j.message); if (!onCartPage) openDrawer(); })
       .catch(function (err) { toast((err && err.message) || 'Prodotto non disponibile.'); })
       .then(function () { if (btn) btn.disabled = false; });
   });
 
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+  // Box componibile: contatore delle scatole scelte; «Aggiungi al carrello» solo quando la box è piena, mai oltre il totale.
+  function mixSync(box) {
+    var total = parseInt(box.getAttribute('data-total'), 10) || 0, pieces = parseInt(box.getAttribute('data-pieces'), 10) || 0;
+    var inputs = $$('input[name^="mix["]', box), sum = 0;
+    inputs.forEach(function (i) { sum += Math.max(0, parseInt(i.value, 10) || 0); });
+    if (sum > total) { // digitato a mano oltre il totale: si toglie l'eccedenza dall'ultimo campo toccato
+      var last = inputs.indexOf(document.activeElement) >= 0 ? document.activeElement : inputs[inputs.length - 1];
+      last.value = Math.max(0, (parseInt(last.value, 10) || 0) - (sum - total)); sum = total;
+    }
+    inputs.forEach(function (i) {
+      var v = parseInt(i.value, 10) || 0, cap = parseInt(i.getAttribute('data-cap'), 10);
+      i.max = Math.min(isNaN(cap) ? total : cap, v + total - sum);
+    });
+    var done = $('[data-mix-done]', box); if (done) done.textContent = sum;
+    var pz = $('[data-mix-pz]', box); if (pz) pz.textContent = sum * pieces;
+    var count = $('[data-mix-count]', box); if (count) count.classList.toggle('is-full', sum === total);
+    var btn = $('[data-mix-submit]', box.closest('form'));
+    if (btn) { btn.disabled = sum !== total; btn.textContent = sum === total ? (btn.getAttribute('data-label') || 'Aggiungi al carrello') : (total - sum === 1 ? 'Manca 1 scatola' : 'Mancano ' + (total - sum) + ' scatole'); }
+  }
+  $$('[data-mix]').forEach(mixSync);
+  document.addEventListener('change', function (e) { var box = e.target.closest('[data-mix]'); if (box) mixSync(box); });
+  document.addEventListener('input', function (e) { var box = e.target.closest('[data-mix]'); if (box) mixSync(box); });
+  document.addEventListener('click', function (e) {
+    var r = e.target.closest('[data-mix-reset]'); if (!r) return;
+    var box = r.closest('[data-mix]'); $$('input[name^="mix["]', box).forEach(function (i) { i.value = 0; }); mixSync(box);
+  });
 
   // Galleria della scheda prodotto
   document.addEventListener('click', function (e) {

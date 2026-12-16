@@ -89,7 +89,8 @@
     <tr>
      <td data-l="Prodotto"><strong>{{ $i->name }}</strong>
       @if($i->recipient_user_id && $i->recipient_user_id !== $order->buyer_user_id)<br><span class="muted">{{ __('per :p', ['p' => \App\Models\User::find($i->recipient_user_id)?->name]) }}</span>@endif
-      @if($i->is_gift) <span class="st st-ok">{{ __('omaggio') }}</span>@elseif($i->parent_item_id)<br><span class="muted">{{ __('incluso nel kit') }}</span>@endif</td>
+      @if($i->is_gift) <span class="st st-ok">{{ __('omaggio') }}</span>@elseif($i->parent_item_id)<br><span class="muted">{{ __('incluso nel kit') }}</span>@endif
+      @if($i->mixSummary())<br><span class="muted">{{ __('Composizione') }}: {{ $i->mixSummary() }}</span>@endif</td>
      <td data-l="Q.tà" class="num">{{ $i->qty }}</td>
      <td data-l="Importo" class="num">€ {{ $eur(\App\Domain\Orders\PricedLine::gross(\App\Domain\Engine\Support\Num::of((string) $i->unit_net)->multipliedBy($i->qty), (string) $i->vat_rate)) }}</td>
     </tr>

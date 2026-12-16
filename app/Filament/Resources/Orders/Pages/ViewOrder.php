@@ -85,6 +85,7 @@ class ViewOrder extends ViewRecord
                     TextEntry::make('qty')->label('Q.tà'),
                     TextEntry::make('unit_gross')->label('Prezzo unitario (IVA incl.)')->state(fn ($record) => self::eur((string) PricedLine::gross(Num::of((string) $record->unit_net), (string) $record->vat_rate))),
                     TextEntry::make('qty_refunded')->label('Resi'),
+                    TextEntry::make('mix_text')->label('Composizione della box')->columnSpanFull()->state(fn ($record) => $record->mixSummary())->visible(fn ($record) => $record->mixSummary() !== null),
                 ]),
             ]),
             Section::make('Totali')->columns(5)->schema([

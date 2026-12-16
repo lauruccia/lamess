@@ -31,7 +31,7 @@ class Subscription extends Model
     protected function casts(): array
     {
         return [
-            'lines' => 'array', 'for_others' => 'array', 'billing' => 'array', 'free_shipping' => 'boolean', 'early_cancel' => 'boolean',
+            'lines' => 'array', 'for_others' => 'array', 'mixes' => 'array', 'billing' => 'array', 'free_shipping' => 'boolean', 'early_cancel' => 'boolean',
             'started_at' => 'immutable_datetime', 'next_run_at' => 'immutable_datetime', 'reminded_for' => 'immutable_datetime', 'paused_at' => 'immutable_datetime', 'cancelled_at' => 'immutable_datetime',
         ];
     }

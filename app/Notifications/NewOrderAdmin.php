@@ -76,7 +76,7 @@ class NewOrderAdmin extends Notification implements ShouldQueueAfterCommit
             $mail->bcc($bcc);
         }
         foreach ($o->items->whereNull('parent_item_id') as $it) {
-            $mail->line("• {$it->qty} × {$it->name}".($it->is_gift ? ' (omaggio)' : ''));
+            $mail->line("• {$it->qty} × {$it->name}".($it->is_gift ? ' (omaggio)' : '').(($mix = $it->mixSummary()) !== null ? " - composizione: {$mix}" : ''));
         }
 
         return $mail->action('Apri l\'ordine', OrderResource::getUrl('view', ['record' => $o]));
@@ -103,7 +103,7 @@ class NewOrderAdmin extends Notification implements ShouldQueueAfterCommit
             ->line("**Pagamento:** {$method}")
             ->line('**Spedire a:** '.$this->shippingAddress($o));
         foreach ($o->items->whereNull('parent_item_id') as $it) {
-            $mail->line("• {$it->qty} × {$it->name}".($it->is_gift ? ' (omaggio)' : ''));
+            $mail->line("• {$it->qty} × {$it->name}".($it->is_gift ? ' (omaggio)' : '').(($mix = $it->mixSummary()) !== null ? " - composizione: {$mix}" : ''));
         }
         if (($cc = OrderService::mailList('lamess.orders.admin_mail_cc')) !== []) {
             $mail->cc($cc);

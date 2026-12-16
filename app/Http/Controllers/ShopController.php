@@ -12,6 +12,7 @@ use App\Domain\Engine\Support\Num;
 use App\Domain\Orders\CartPricer;
 use App\Domain\Orders\KMoneyApiProvider;
 use App\Domain\Orders\KMoneyProvider;
+use App\Domain\Orders\MixBox;
 use App\Domain\Orders\OrderException;
 use App\Domain\Orders\OrderService;
 use App\Domain\Orders\PaymentProvider;
@@ -97,6 +98,33 @@ class ShopController extends Controller
         return $out;
     }
 
+    /** Box componibili nel carrello: «me:{id}» / «{id destinatario}:{id}» => [id scatola => scatole]. @return array<string,array<int,int>> */
+    private function mixes(Request $r): array
+    {
+        $out = [];
+        foreach ((array) $r->session()->get('cart_mix', []) as $key => $mix) {
+            if (($mix = MixBox::normalize($mix)) !== []) {
+                $out[(string) $key] = $mix;
+            }
+        }
+
+        return $out;
+    }
+
+    /** Composizioni delle box nel carrello in una riga di testo, per chiave di riga. @return array<string,string> */
+    private function mixTexts(Request $r, Collection $products): array
+    {
+        $out = [];
+        foreach ($this->mixes($r) as $key => $mix) {
+            $p = $products[(int) explode(':', $key)[1]] ?? null;
+            if ($p !== null && $p->isMix() && ($text = MixBox::summary(MixBox::snapshot($mix, $p->mixChoiceProducts()))) !== null) {
+                $out[$key] = $text;
+            }
+        }
+
+        return $out;
+    }
+
     /** @return list<string> */
     private function codes(Request $r): array
     {
@@ -133,8 +161,31 @@ class ShopController extends Controller
                 }
             }
         }
+        // Box componibili: la composizione deve riempire esattamente le box della riga, con gusti ancora disponibili.
+        $mixes = $this->mixes($r);
+        $keep = [];
+        foreach (['me' => $cart] + $others as $who => $lines) {
+            foreach ($lines as $pid => $q) {
+                if (! isset($products[$pid]) || ! $products[$pid]->isMix()) {
+                    continue;
+                }
+                $key = "{$who}:{$pid}";
+                if (MixBox::problem($products[$pid], $mixes[$key] ?? [], (int) $q) !== null) {
+                    $notes[] = "«{$products[$pid]->name}»: la composizione della box non è più valida, componila di nuovo.";
+                    if ($who === 'me') {
+                        unset($cart[$pid]);
+                    } else {
+                        unset($others[$who][$pid]);
+                    }
+
+                    continue;
+                }
+                $keep[$key] = $mixes[$key];
+            }
+        }
         $r->session()->put('cart', $cart);
-        $r->session()->put('cart_others', $others);
+        $r->session()->put('cart_others', array_filter($others));
+        $r->session()->put('cart_mix', $keep);
 
         return array_values(array_unique($notes));
     }
@@ -148,6 +199,18 @@ class ShopController extends Controller
         }
 
         return max(0, min($qty, $max));
+    }
+
+    /** Nuova quantità di una riga dal carrello. Una box componibile non cambia quantità da qui (la composizione è legata alle box): si toglie o se ne aggiunge un'altra dalla sua pagina. */
+    private function mixQty(Product $p, int $qty, int $current, array &$notes): int
+    {
+        if ($p->isMix() && $current > 0 && $qty !== $current) {
+            $notes[] = "Per aggiungere un'altra «{$p->name}» componila dalla sua pagina; per toglierla usa «Rimuovi».";
+
+            return $current;
+        }
+
+        return $this->clampQty($p, $qty, $notes);
     }
 
     private function priced(Request $r, ?Collection $products = null, bool $shippingWaived = false, bool $kmoneyPay = false): PricedCart
@@ -223,7 +286,7 @@ class ShopController extends Controller
 
         return [
             'priced' => $this->priced($r, $products), 'gifts' => $gifts, 'others' => $others, 'recipients' => $recipients, 'codes' => $this->codes($r),
-            'names' => User::whereIn('id', array_keys($others))->pluck('name', 'id'), 'count' => $this->cartCount($r),
+            'names' => User::whereIn('id', array_keys($others))->pluck('name', 'id'), 'count' => $this->cartCount($r), 'mixTexts' => $this->mixTexts($r, $products),
             'catalog' => $recipients ? Product::buyable()->orderBy('name')->get() : collect(),
         ];
     }
@@ -433,6 +496,16 @@ class ShopController extends Controller
         }
         $cart = $this->cart($r);
         $notes = [];
+        // Box componibile: arriva con la composizione scelta, che si somma a quella delle box uguali già nel carrello.
+        if ($product->isMix()) {
+            $mix = MixBox::normalize($r->input('mix', []));
+            if (($why = MixBox::problem($product, $mix, (int) $d['qty'])) !== null) {
+                return $r->expectsJson() ? response()->json(['message' => $why], 422) : back()->withInput()->withErrors(['order' => $why]);
+            }
+            $mixes = $this->mixes($r);
+            $mixes["me:{$product->id}"] = MixBox::merge($mixes["me:{$product->id}"] ?? [], $mix);
+            $r->session()->put('cart_mix', $mixes);
+        }
         $want = ($cart[$product->id] ?? 0) + (int) $d['qty'];
         $cart[$product->id] = $this->clampQty($product, $want, $notes);
         if ($cart[$product->id] <= 0) {
@@ -449,6 +522,9 @@ class ShopController extends Controller
         $d = $r->validate(['recipient_id' => 'required|integer', 'product_id' => 'required|exists:products,id', 'qty' => 'required|integer|min:1|max:99']);
         abort_unless(array_key_exists((int) $d['recipient_id'], $orders->recipientsFor($r->user())), 403);
         $product = Product::buyable()->findOrFail($d['product_id']);
+        if ($product->isMix()) {
+            return redirect('/carrello')->withErrors(['order' => 'Le box da comporre (es. le box miste) si ordinano dalla loro pagina, solo per sé.']);
+        }
         $others = $this->others($r);
         $others[(int) $d['recipient_id']][$product->id] = $this->clampQty($product, ($others[(int) $d['recipient_id']][$product->id] ?? 0) + (int) $d['qty']);
         $r->session()->put('cart_others', $others);
@@ -461,21 +537,24 @@ class ShopController extends Controller
         $products = $this->sellableProducts($r);
         $notes = [];
         $others = [];
+        $was = $this->others($r);
         foreach ((array) $r->input('qty_others', []) as $uid => $lines) {
             foreach ((array) $lines as $pid => $q) {
                 if ((int) $q > 0 && isset($products[(int) $pid])) {
-                    $others[(int) $uid][(int) $pid] = $this->clampQty($products[(int) $pid], (int) $q, $notes);
+                    $others[(int) $uid][(int) $pid] = $this->mixQty($products[(int) $pid], (int) $q, $was[(int) $uid][(int) $pid] ?? 0, $notes);
                 }
             }
         }
         $r->session()->put('cart_others', $others);
         $cart = [];
+        $before = $this->cart($r);
         foreach ((array) $r->input('qty', []) as $pid => $q) {
             if ((int) $q > 0 && isset($products[(int) $pid])) {
-                $cart[(int) $pid] = $this->clampQty($products[(int) $pid], (int) $q, $notes);
+                $cart[(int) $pid] = $this->mixQty($products[(int) $pid], (int) $q, $before[(int) $pid] ?? 0, $notes);
             }
         }
         $r->session()->put('cart', $cart);
+        $this->tidyCart($r);
 
         return redirect('/carrello')->with('status', $notes[0] ?? null);
     }
@@ -488,7 +567,7 @@ class ShopController extends Controller
         $notes = [];
         if (! empty($d['for'])) {
             $others = $this->others($r);
-            $q = $product && (int) $d['qty'] > 0 ? $this->clampQty($product, (int) $d['qty'], $notes) : 0;
+            $q = $product && (int) $d['qty'] > 0 ? $this->mixQty($product, (int) $d['qty'], $others[(int) $d['for']][$d['product_id']] ?? 0, $notes) : 0;
             if ($q > 0) {
                 $others[(int) $d['for']][$d['product_id']] = $q;
             } else {
@@ -497,7 +576,7 @@ class ShopController extends Controller
             $r->session()->put('cart_others', $others);
         } else {
             $cart = $this->cart($r);
-            $q = $product && (int) $d['qty'] > 0 ? $this->clampQty($product, (int) $d['qty'], $notes) : 0;
+            $q = $product && (int) $d['qty'] > 0 ? $this->mixQty($product, (int) $d['qty'], $cart[(int) $d['product_id']] ?? 0, $notes) : 0;
             if ($q > 0) {
                 $cart[(int) $d['product_id']] = $q;
             } else {
@@ -649,7 +728,7 @@ class ShopController extends Controller
             $review = $this->review($u, $saved, $draft, $addresses, $tasca);
         }
 
-        return view('site.shop.checkout', ['step' => $step, 'hidden' => $hidden, 'review' => $review, 'billingMissing' => BillingData::missing($saved), 'addressLocked' => BillingData::addressLocked($saved), 'kmoneyNeedsLink' => $this->kmoneyNotLinked($r), 'addresses' => $addresses, 'maxAddresses' => $book->max(), 'profile' => $profile, 'user' => $u, 'priced' => $this->priced($r), 'pricedSub' => $this->priced($r, null, true), 'pricedKm' => $this->priced($r, null, false, true), 'codes' => $this->codes($r), 'count' => $this->cartCount($r), 'kmoneyEnabled' => app(OrderService::class)->kmoneyEnabled(), 'kmoneyConnectable' => app(KMoneyProvider::class) instanceof KMoneyApiProvider, 'kmoneyRegisterUrl' => $this->kmoneyRegisterUrl(), 'methods' => app(OrderService::class)->enabledMethods(), 'pendingOrder' => PendingCart::pending($r), 'country' => $this->country($r), 'countries' => $this->openCountries(), 'cadences' => $cadences, 'tasca' => $tasca, 'tascaOn' => $tasca !== null && ($draft['use_tasca'] ?? '0') === '1' && ($draft['payment_method'] ?? '') !== 'kmoney', 'tascaBonus' => TascaPurchase::bonusPercent()]);
+        return view('site.shop.checkout', ['step' => $step, 'hidden' => $hidden, 'review' => $review, 'billingMissing' => BillingData::missing($saved), 'addressLocked' => BillingData::addressLocked($saved), 'kmoneyNeedsLink' => $this->kmoneyNotLinked($r), 'addresses' => $addresses, 'maxAddresses' => $book->max(), 'profile' => $profile, 'user' => $u, 'priced' => $this->priced($r), 'mixTexts' => $this->mixTexts($r, $this->sellableProducts($r)), 'pricedSub' => $this->priced($r, null, true), 'pricedKm' => $this->priced($r, null, false, true), 'codes' => $this->codes($r), 'count' => $this->cartCount($r), 'kmoneyEnabled' => app(OrderService::class)->kmoneyEnabled(), 'kmoneyConnectable' => app(KMoneyProvider::class) instanceof KMoneyApiProvider, 'kmoneyRegisterUrl' => $this->kmoneyRegisterUrl(), 'methods' => app(OrderService::class)->enabledMethods(), 'pendingOrder' => PendingCart::pending($r), 'country' => $this->country($r), 'countries' => $this->openCountries(), 'cadences' => $cadences, 'tasca' => $tasca, 'tascaOn' => $tasca !== null && ($draft['use_tasca'] ?? '0') === '1' && ($draft['payment_method'] ?? '') !== 'kmoney', 'tascaBonus' => TascaPurchase::bonusPercent()]);
     }
 
     /**
@@ -967,7 +1046,7 @@ class ShopController extends Controller
 
         if ($subscribe !== 'none') {
             try {
-                $sub = $subs->subscribe($r->user(), $this->cart($r), $country, $d, 12, $this->others($r), null, $d['payment_method'], $subscribe === 'bimonthly' ? 2 : 1, $useTasca);
+                $sub = $subs->subscribe($r->user(), $this->cart($r), $country, $d, 12, $this->others($r), null, $d['payment_method'], $subscribe === 'bimonthly' ? 2 : 1, $useTasca, $this->mixes($r));
             } catch (OrderException $e) {
                 return back()->withInput()->withErrors(['order' => $e->getMessage()]);
             }
@@ -991,7 +1070,7 @@ class ShopController extends Controller
             return redirect('/area/abbonamenti')->with('status', 'Abbonamento creato: attendiamo la tua conferma su KMoney per il primo addebito (ti abbiamo inviato l\'email col pulsante).');
         }
         try {
-            $order = $orders->place($r->user(), $this->cart($r), $country, $d['payment_method'], $d, forOthers: $this->others($r), discountCodes: $this->codes($r), kmoneyRest: $d['kmoney_rest'] ?? null, useTasca: $useTasca);
+            $order = $orders->place($r->user(), $this->cart($r), $country, $d['payment_method'], $d, forOthers: $this->others($r), discountCodes: $this->codes($r), kmoneyRest: $d['kmoney_rest'] ?? null, useTasca: $useTasca, mixes: $this->mixes($r));
         } catch (OrderException $e) {
             return back()->withInput()->withErrors(['order' => $e->getMessage()]);
         }
@@ -1076,6 +1155,20 @@ class ShopController extends Controller
         }
 
         return redirect()->away($session->url);
+    }
+
+    /** Il cliente cambia la composizione di una box componibile del suo abbonamento (vale dal prossimo addebito). */
+    public function subscriptionMix(Request $r, Subscription $subscription, SubscriptionService $subs)
+    {
+        abort_unless($subscription->user_id === $r->user()->id, 404);
+        $d = $r->validate(['key' => 'required|string|max:40', 'mix' => 'required|array']);
+        try {
+            $subs->updateMix($subscription, $d['key'], (array) $d['mix']);
+        } catch (OrderException $e) {
+            return redirect('/area/abbonamenti')->withErrors(['order' => $e->getMessage()]);
+        }
+
+        return redirect('/area/abbonamenti')->with('status', 'Composizione della box aggiornata: vale dal prossimo addebito.');
     }
 
     public function subscriptionAddress(Request $r, Subscription $subscription, SubscriptionService $subs)

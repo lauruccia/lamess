@@ -73,6 +73,13 @@ final class ReturnService
                 $it->increment('qty_refunded', (int) $qty);
                 if ($restock && $it->parent_item_id === null) {
                     Product::whereKey($it->product_id)->whereNotNull('stock_qty')->increment('stock_qty', (int) $qty);
+                    // Box componibile: rientrano anche le scatole dei gusti, in proporzione alle box rese.
+                    foreach ((array) ($it->mix ?? []) as $row) {
+                        $back = intdiv((int) $row['boxes'] * (int) $qty, max(1, (int) $it->qty));
+                        if ($back > 0) {
+                            Product::whereKey((int) $row['product_id'])->whereNotNull('stock_qty')->increment('stock_qty', $back);
+                        }
+                    }
                 }
             }
             $order->refresh()->load('items');

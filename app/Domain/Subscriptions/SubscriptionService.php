@@ -8,12 +8,14 @@ use App\Domain\Access\AccountSuspension;
 use App\Domain\Audit\AuditLog;
 use App\Domain\Orders\KMoneyProvider;
 use App\Domain\Orders\KMoneySubscriptionSync;
+use App\Domain\Orders\MixBox;
 use App\Domain\Orders\OrderException;
 use App\Domain\Orders\OrderService;
 use App\Domain\Orders\PaymentProvider;
 use App\Domain\Orders\StripeCheckoutProvider;
 use App\Models\Order;
 use App\Models\OrderEvent;
+use App\Models\Product;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\SubscriptionCardExpiring;
@@ -53,7 +55,7 @@ final class SubscriptionService
      * @param  array<string,mixed>  $billing
      * @param  array<int,array<int,int>>  $forOthers  destinatari dell'ordine multiplo
      */
-    public function subscribe(User $user, array $lines, string $country, array $billing, int $commitmentMonths = 0, array $forOthers = [], ?DateTimeImmutable $now = null, string $method = 'card', int $intervalMonths = 1, bool $useTasca = false): Subscription
+    public function subscribe(User $user, array $lines, string $country, array $billing, int $commitmentMonths = 0, array $forOthers = [], ?DateTimeImmutable $now = null, string $method = 'card', int $intervalMonths = 1, bool $useTasca = false, array $mixes = []): Subscription
     {
         $now ??= CarbonImmutable::now();
         if (! in_array($intervalMonths, [1, 2], true)) {
@@ -84,7 +86,7 @@ final class SubscriptionService
         // Con l'abbonamento la spedizione è sempre gratuita, senza impegno minimo.
         $free = true;
         $sub = Subscription::create([
-            'user_id' => $user->id, 'status' => Subscription::ACTIVE, 'lines' => $lines, 'for_others' => $forOthers ?: null, 'country_code' => $country,
+            'user_id' => $user->id, 'status' => Subscription::ACTIVE, 'lines' => $lines, 'for_others' => $forOthers ?: null, 'mixes' => $mixes ?: null, 'country_code' => $country,
             'billing' => $billing, 'payment_method' => $method, 'interval_months' => $intervalMonths, 'commitment_months' => $commitmentMonths, 'free_shipping' => $free, 'started_at' => $now, 'next_run_at' => $now, 'use_tasca' => $useTasca,
         ]);
         AuditLog::record('subscription.created', "Abbonamento creato per {$user->email}", $sub, ['impegno_mesi' => $commitmentMonths, 'ogni_mesi' => $intervalMonths, 'spedizione_gratuita' => $free, 'metodo' => $method]);
@@ -93,7 +95,7 @@ final class SubscriptionService
         // L'abbonamento resta «in attesa» finché il webhook non conferma (vedi activateAfterCheckout).
         if ($method === Subscription::METHOD_CARD && $this->orders->usesRedirectCheckout()) {
             try {
-                $first = $this->orders->place($user, $lines, $country, 'card', $billing, $now, 'Primo ordine da abbonamento #'.$sub->id, $forOthers, $sub, [], null, $useTasca);
+                $first = $this->orders->place($user, $lines, $country, 'card', $billing, $now, 'Primo ordine da abbonamento #'.$sub->id, $forOthers, $sub, [], null, $useTasca, $mixes);
             } catch (Throwable $e) {
                 $sub->delete();
                 throw $e;
@@ -279,7 +281,7 @@ final class SubscriptionService
             try {
                 // Un ordine rimasto a metà (quota KMoney già addebitata, resto in carta non riuscito) si riprende, non si rifà.
                 $order = $sub->orders()->where('status', 'pending_payment')->latest('id')->first()
-                    ?? $this->orders->place($sub->user, $sub->lines, $sub->country_code, $sub->payment_method, $sub->billing, $now, 'Ordine da abbonamento #'.$sub->id, $sub->for_others ?? [], $sub, [], $kmoney ? 'card' : null, ! $kmoney && (bool) $sub->use_tasca);
+                    ?? $this->orders->place($sub->user, $sub->lines, $sub->country_code, $sub->payment_method, $sub->billing, $now, 'Ordine da abbonamento #'.$sub->id, $sub->for_others ?? [], $sub, [], $kmoney ? 'card' : null, ! $kmoney && (bool) $sub->use_tasca, (array) ($sub->mixes ?? []));
                 if ($kmoney) {
                     // KMoney deve conoscere l'abbonamento prima dell'addebito: è così che il ciclo si lega all'abbonamento e il cliente può bloccarlo.
                     $this->syncKMoney($sub);
@@ -457,6 +459,35 @@ final class SubscriptionService
     }
 
     /** Cambia l'indirizzo di SPEDIZIONE dei prossimi ordini (non tocca quelli già fatti né la fatturazione). @param array<string,mixed> $shipping address, city, zip, province, label, recipient, phone */
+    /**
+     * Il cliente cambia la composizione di una box componibile dell'abbonamento: vale dal prossimo addebito.
+     *
+     * @param  string  $key  «me:{id prodotto}» o «{id destinatario}:{id prodotto}», come nel carrello
+     * @param  array<int,int>  $mix  id scatola => scatole
+     */
+    public function updateMix(Subscription $sub, string $key, array $mix): Subscription
+    {
+        if (in_array($sub->status, [Subscription::CANCELLED], true)) {
+            throw new OrderException('L\'abbonamento è disdetto.');
+        }
+        [$who, $pid] = array_pad(explode(':', $key, 2), 2, '');
+        $qty = $who === 'me' ? (int) (((array) $sub->lines)[$pid] ?? 0) : (int) ((((array) ($sub->for_others ?? []))[$who] ?? [])[$pid] ?? 0);
+        $product = $qty > 0 ? Product::find((int) $pid) : null;
+        if ($product === null || ! $product->isMix()) {
+            throw new OrderException('Questa box non fa parte dell\'abbonamento.');
+        }
+        $mix = MixBox::normalize($mix);
+        if (($why = MixBox::problem($product, $mix, $qty)) !== null) {
+            throw new OrderException($why);
+        }
+        $all = (array) ($sub->mixes ?? []);
+        $all[$key] = $mix;
+        $sub->update(['mixes' => $all]);
+        AuditLog::record('subscription.mix', "Composizione della box «{$product->name}» cambiata nell'abbonamento #{$sub->id}", $sub, ['composizione' => $mix]);
+
+        return $sub->refresh();
+    }
+
     public function updateShipping(Subscription $sub, array $shipping): Subscription
     {
         if ($sub->status === Subscription::CANCELLED) {

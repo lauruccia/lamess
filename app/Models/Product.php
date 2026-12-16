@@ -29,6 +29,7 @@ class Product extends Model
             'compare_at_net' => 'decimal:8', 'images' => 'array', 'featured' => 'boolean', 'allow_backorder' => 'boolean', 'stock_qty' => 'integer',
             'options' => 'array', 'variant_options' => 'array',
             'vap_value' => 'decimal:4', 'customer_validity_months' => 'integer', 'customer_count' => 'integer', 'makes_client' => 'boolean', 'months_per_piece' => 'boolean',
+            'mix_boxes' => 'integer', 'mix_box_pieces' => 'integer', 'mix_choices' => 'array',
         ];
     }
 
@@ -91,6 +92,36 @@ class Product extends Model
     public function tascaEnabled(): bool
     {
         return $this->parent_id !== null ? (bool) ($this->parent?->tasca_enabled ?? true) : (bool) ($this->tasca_enabled ?? true);
+    }
+
+    /** Box componibile: il cliente sceglie quante scatole di ogni gusto mettere fino a mix_boxes (es. 10 scatole = 200 pz). */
+    public function isMix(): bool
+    {
+        return (int) $this->mix_boxes > 0 && $this->mixChoiceIds() !== [];
+    }
+
+    /** @return list<int> id dei prodotti «scatola» selezionabili, nell'ordine scelto dall'amministratore */
+    public function mixChoiceIds(): array
+    {
+        return array_values(array_unique(array_map('intval', array_filter((array) ($this->mix_choices ?? []), 'is_numeric'))));
+    }
+
+    /** Scatole selezionabili ancora esistenti, nell'ordine scelto dall'amministratore. @return Collection<int,Product> */
+    public function mixChoiceProducts(): Collection
+    {
+        $ids = $this->mixChoiceIds();
+        if ($ids === []) {
+            return new Collection;
+        }
+        $rows = static::whereIn('id', $ids)->get()->keyBy('id');
+
+        return new Collection(array_values(array_filter(array_map(fn (int $id) => $rows[$id] ?? null, $ids))));
+    }
+
+    /** Pezzi totali di una box componibile (scatole × pezzi per scatola); null se i pezzi per scatola non sono indicati. */
+    public function mixPieces(): ?int
+    {
+        return (int) $this->mix_box_pieces > 0 ? (int) $this->mix_boxes * (int) $this->mix_box_pieces : null;
     }
 
     public function hasVariants(): bool

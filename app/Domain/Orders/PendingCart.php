@@ -18,7 +18,7 @@ final class PendingCart
 {
     public const KEY = 'cart_pending_order';
 
-    private const CART_KEYS = ['cart', 'cart_others', 'cart_codes'];
+    private const CART_KEYS = ['cart', 'cart_others', 'cart_codes', 'cart_mix'];
 
     /** Ordine registrato ma non ancora pagato: il carrello resta, finché non risulta pagato. */
     public static function hold(Request $r, Order $order): void

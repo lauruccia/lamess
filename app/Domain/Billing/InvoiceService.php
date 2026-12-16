@@ -73,7 +73,7 @@ final class InvoiceService
                 $net = (string) Num::money(Num::of($it->unit_net)->multipliedBy($it->qty));
                 $vat = self::lineVat($net, (string) $it->vat_rate);
                 $inv->lines()->create([
-                    'order_item_id' => $it->id, 'description' => $it->name.($it->is_gift ? ' (omaggio)' : ($it->parent_item_id ? ' (componente kit)' : '')),
+                    'order_item_id' => $it->id, 'description' => $it->name.($it->is_gift ? ' (omaggio)' : ($it->parent_item_id ? ' (componente kit)' : '')).(($mix = $it->mixSummary()) !== null ? ' - Composizione: '.$mix : ''),
                     'qty' => $it->qty, 'unit_net' => $it->unit_net, 'vat_rate' => $it->vat_rate, 'net' => $net, 'vat' => $vat, 'total' => (string) Num::money(Num::of($net)->plus($vat)),
                 ]);
                 $rows[] = ['net' => (string) Num::of($it->unit_net)->multipliedBy($it->qty), 'rate' => (string) $it->vat_rate];

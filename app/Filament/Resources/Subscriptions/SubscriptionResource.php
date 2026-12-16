@@ -71,9 +71,9 @@ class SubscriptionResource extends Resource
             TextColumn::make('next_run_at')->label('Prossimo addebito')->dateTime('d/m/Y', 'Europe/Rome')->placeholder('—'),
             TextColumn::make('last_error')->label('Ultimo errore')->placeholder('—')->limit(40),
             // Mostrata in positivo: spunta verde = nessuna disdetta anticipata, X rossa = disdetto prima dei 12 mesi.
-            IconColumn::make('early_cancel')->label('Impegno rispettato')->boolean()
+            IconColumn::make('early_cancel')->label('Rinnovo attivo')->boolean()
                 ->state(fn (Subscription $record) => ! $record->early_cancel)
-                ->tooltip(fn (Subscription $record) => $record->early_cancel ? 'Disdetto prima della fine dell\'impegno' : 'Nessuna disdetta anticipata'),
+                ->tooltip(fn (Subscription $record) => $record->early_cancel ? 'Disdetta anticipata: chiuso prima della fine dell\'impegno' : 'Nessuna disdetta anticipata'),
         ])->filters([
             SelectFilter::make('status')->label('Stato')->options(['active' => 'Attivi', 'paused' => 'In pausa', 'cancelled' => 'Annullati']),
         ])->recordActions([

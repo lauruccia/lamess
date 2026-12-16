@@ -156,6 +156,8 @@ final class SystemSettings
             'help' => 'Il cliente riceve un\'email di promemoria questi giorni prima dell\'addebito dell\'abbonamento. 0 = nessun promemoria.', 'rules' => 'integer|min:0|max:30'],
         'subscription_max_retries' => ['config' => 'lamess.subscription.max_retries', 'type' => 'int', 'group' => 'Abbonamenti e spedizione', 'label' => 'Tentativi di addebito prima della pausa',
             'help' => 'Dopo l\'ultimo tentativo fallito l\'abbonamento va in pausa e il cliente può riprenderlo.', 'rules' => 'integer|min:1|max:10'],
+        'subscription_notify_admin_paid' => ['config' => 'lamess.subscription.notify_admin_paid', 'type' => 'bool', 'group' => 'Abbonamenti e spedizione', 'label' => 'Email all\'amministrazione a ogni addebito riuscito (pacco da spedire)',
+            'help' => 'A ogni mese (o bimestre) pagato parte un\'email con cliente, prodotti e indirizzo di spedizione, agli stessi indirizzi dell\'avviso «Nuovo ordine». Se spento, arriva solo l\'avviso «Nuovo ordine» quando l\'ordine viene creato.', 'rules' => 'boolean'],
         'sepa_debtor_name' => ['config' => 'lamess.sepa.debtor_name', 'type' => 'string', 'group' => 'Bonifici SEPA', 'label' => 'Intestatario del conto da cui si paga',
             'help' => 'Nome come risulta in banca (max 70 caratteri). Serve per il file SEPA dei bonifici.', 'rules' => 'string|max:70', 'nullable' => true],
         'sepa_debtor_iban' => ['config' => 'lamess.sepa.debtor_iban', 'type' => 'string', 'group' => 'Bonifici SEPA', 'label' => 'IBAN del conto da cui si paga',

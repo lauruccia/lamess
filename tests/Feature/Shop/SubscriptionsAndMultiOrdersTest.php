@@ -17,8 +17,10 @@ use App\Models\Order;
 use App\Models\PvMovement;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Notifications\NewOrderAdmin;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\Support\ShopDb;
@@ -156,6 +158,32 @@ final class SubscriptionsAndMultiOrdersTest extends TestCase
         $this->assertTrue($orders->every(fn ($o) => $o->status === 'paid' && $o->shipping_waived));
         $this->assertSame(3, $sub->refresh()->cycles_done);
         $this->assertEquals($start->copy()->addMonthsNoOverflow(3)->toDateString(), $sub->next_run_at->setTimezone('Europe/Rome')->toDateString());
+    }
+
+    public function test_admin_gets_a_ship_it_email_for_every_paid_cycle_and_can_turn_it_off(): void
+    {
+        config(['lamess.mail_enabled' => true, 'lamess.orders.admin_mail_to' => 'ordini@example.test']);
+        $u = $this->buyer($this->activeSponsor());
+        $p = $this->product('A', '123.00');
+        $start = now('Europe/Rome')->startOfMonth()->addDays(9)->setTime(10, 0);
+        $this->travelTo($start);
+        $sub = $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 12);
+        $this->travelTo($start->copy()->addMonthNoOverflow());
+        $this->subs()->runDue();
+
+        $sent = Notification::sent(new AnonymousNotifiable, NewOrderAdmin::class);
+        $this->assertCount(2, $sent, 'una email per ciclo pagato, nessuna alla sola creazione dell\'ordine');
+        $this->assertTrue($sent->every(fn (NewOrderAdmin $n) => $n->paymentStatus === NewOrderAdmin::SUBSCRIPTION_PAID));
+        $mail = $sent->last()->toMail(new AnonymousNotifiable);
+        $this->assertStringContainsString('da spedire', $mail->subject);
+        $this->assertStringContainsString('Spedire a:', implode("\n", $mail->introLines));
+
+        config(['lamess.subscription.notify_admin_paid' => false]);
+        $this->travelTo($start->copy()->addMonthsNoOverflow(2));
+        $this->subs()->runDue();
+        $this->assertSame(1, Notification::sent(new AnonymousNotifiable, NewOrderAdmin::class)->filter(fn (NewOrderAdmin $n) => $n->paymentStatus === null)->count(), 'spenta: resta solo l\'avviso «Nuovo ordine»');
+        $this->assertCount(2, Notification::sent(new AnonymousNotifiable, NewOrderAdmin::class)->filter(fn (NewOrderAdmin $n) => $n->paymentStatus === NewOrderAdmin::SUBSCRIPTION_PAID));
+        $this->assertSame(Subscription::ACTIVE, $sub->refresh()->status);
     }
 
     public function test_subscription_without_commitment_has_free_shipping_by_default(): void

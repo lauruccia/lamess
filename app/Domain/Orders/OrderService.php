@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Orders;
 
 use App\Domain\Access\Roles;
+use App\Domain\Audit\AuditLog;
 use App\Domain\Billing\InvoiceService;
 use App\Domain\Customers\AddressCheck;
 use App\Domain\Engine\Support\Num;
@@ -15,7 +16,6 @@ use App\Domain\Wallet\TascaPurchase;
 use App\Models\BundleRule;
 use App\Models\Consultant;
 use App\Models\Customer;
-use App\Domain\Audit\AuditLog;
 use App\Models\Discount;
 use App\Models\DiscountRedemption;
 use App\Models\Order;
@@ -282,7 +282,10 @@ final class OrderService
         if ($tascaCoversAll) {
             return $this->markPaid($order);
         }
-        $this->notifyAdminsNewOrder($order);
+        // Abbonamento: l'amministrazione riceve l'avviso a pagamento riuscito (pacco da spedire), non alla creazione dell'ordine.
+        if ($order->subscription_id === null || ! config('lamess.subscription.notify_admin_paid')) {
+            $this->notifyAdminsNewOrder($order);
+        }
 
         return $order;
     }
@@ -577,6 +580,8 @@ final class OrderService
         Notification::send($order->buyer, new OrderPaid($order));
         if ($order->subscription_id === null) {
             $this->notifyAdminsNewOrder($order, 'Pagamento accettato');
+        } elseif (config('lamess.subscription.notify_admin_paid')) {
+            $this->notifyAdminsNewOrder($order, NewOrderAdmin::SUBSCRIPTION_PAID);
         }
         $this->refreshCareerAfterPayment();
 

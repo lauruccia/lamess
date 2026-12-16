@@ -178,6 +178,7 @@ return [
         'reminder_days' => 7,      // giorni prima dell'addebito in cui parte il promemoria al cliente (0 = nessun promemoria)
         'max_retries' => 4,        // addebiti falliti dopo i quali l'abbonamento va in pausa (1° addebito + 3 nuovi tentativi)
         'card_expiry_days' => 30,  // avviso al cliente quando la carta salvata scade entro questi giorni o prima del prossimo addebito (0 = nessun avviso)
+        'notify_admin_paid' => true, // email all'amministrazione (destinatari dell'avviso ordini) a ogni addebito riuscito: pacco da spedire
         'admin_mail_to' => env('LAMESS_ABBONAMENTI_MAIL_TO', ''), // destinatari del riepilogo giornaliero (virgole); vuoto = utenti admin e super admin
         'max_skip_ahead_months' => 3, // il cliente può saltare mesi finché il prossimo addebito non supera questo orizzonte
     ],

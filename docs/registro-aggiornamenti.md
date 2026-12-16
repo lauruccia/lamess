@@ -1,5 +1,11 @@
 # Registro aggiornamenti
 
+## 2026-12-16 — Abbonamenti: email «pacco da spedire» a ogni addebito riuscito; colonne della lista
+- **Email all'amministrazione**: a ogni addebito riuscito di un abbonamento (il primo e ogni rinnovo, quindi ogni mese o ogni due mesi secondo la cadenza) parte l'email «Abbonamento pagato - ordine N da spedire» con cliente, cadenza e ciclo, totale, metodo, prodotti e indirizzo di spedizione. Destinatari: gli stessi dell'avviso «Nuovo ordine» (`LAMESS_ORDINI_MAIL_TO`, Cc e Ccn). Per gli ordini da abbonamento non parte più l'avviso «Nuovo ordine – in attesa di pagamento» alla creazione. Si spegne da *Impostazioni → Abbonamenti e spedizione* («Email all'amministrazione a ogni addebito riuscito»): da spenta torna il vecchio comportamento.
+- **Lista abbonamenti**: tolta la colonna «Sped. gratuita» (vale per tutti); «Disdetta anticipata» diventa «Rinnovo attivo», in positivo (spunta verde = nessuna disdetta anticipata, X rossa = disdetto prima della fine dell'impegno). Dati invariati.
+- File: `NewOrderAdmin`, `OrderService`, `SystemSettings`, `config/lamess.php`, `SubscriptionResource`, `PageHelp`, `docs/manuale-admin.md`. Test: `SubscriptionsAndMultiOrdersTest` (nuovo test sull'email).
+- **SQL: nessuno.**
+
 ## 2026-12-02 — Contest e bonus temporanei: pagina admin per accenderli, spegnerli e modificarli
 - **Cosa c'è**: *Compensi → Contest e bonus temporanei*. L'admin crea un contest con obiettivo (qualifica · nuovi clienti · fatturato, proprio o di rete · nuovi incaricati sponsorizzati), soglie con premio in € (una sola soglia o a scaglioni, «solo la più alta» o «si sommano»), date e interruttore **Attivo**. Ci sono **Duplica** (copia spenta dopo l'originale) e **Calcola ora**.
 - **Premi**: *Compensi → Premi dei contest*. Il calcolo gira ogni ora per i contest in corso, non duplica e non tocca i premi già confermati. L'admin conferma e il premio va in Tasca (prelevabile, +25% sugli acquisti, come i compensi); con la Tasca spenta resta «Confermato» e si segna pagato a mano. Movimento Tasca: «Premio contest».

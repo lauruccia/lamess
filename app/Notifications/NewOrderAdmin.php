@@ -18,6 +18,9 @@ class NewOrderAdmin extends Notification implements ShouldQueueAfterCommit
 {
     use Queueable;
 
+    /** Esito usato per l'addebito riuscito di un abbonamento: l'email diventa «pacco da spedire». */
+    public const SUBSCRIPTION_PAID = 'Abbonamento pagato: da spedire';
+
     public int $tries = 3;
 
     /** @return list<int> */
@@ -56,6 +59,9 @@ class NewOrderAdmin extends Notification implements ShouldQueueAfterCommit
         $o = $this->order;
         $method = OrderService::methodLabel((string) $o->payment_method).($o->kmoney_rest_method ? ' + '.OrderService::methodLabel((string) $o->kmoney_rest_method) : '');
         $status = $this->paymentStatusLabel();
+        if ($this->paymentStatus === self::SUBSCRIPTION_PAID) {
+            return $this->subscriptionPaidMail($o, $method);
+        }
         $mail = (new MailMessage)->subject($this->paymentStatus === null ? "Nuovo ordine {$o->number} - {$status}" : "Ordine {$o->number} - {$status}")
             ->greeting($this->paymentStatus === null ? 'Nuovo ordine ricevuto' : 'Aggiornamento sul pagamento')
             ->line("**Ordine:** {$o->number}")
@@ -74,5 +80,52 @@ class NewOrderAdmin extends Notification implements ShouldQueueAfterCommit
         }
 
         return $mail->action('Apri l\'ordine', OrderResource::getUrl('view', ['record' => $o]));
+    }
+
+    /** Addebito dell'abbonamento riuscito: cliente, prodotti e indirizzo, per preparare la spedizione. */
+    private function subscriptionPaidMail(Order $o, string $method): MailMessage
+    {
+        $sub = $o->subscription;
+        $cycle = '';
+        if ($sub !== null) {
+            $cadence = $sub->intervalMonths() === 2 ? 'bimestrale' : 'mensile';
+            $cycle = $cadence.' · ciclo '.$sub->orders()->whereIn('status', Order::PAID_STATES)->count().($sub->commitment_months > 0 ? '/'.$sub->commitmentCycles() : '');
+        }
+        $mail = (new MailMessage)->subject("Abbonamento pagato - ordine {$o->number} da spedire")
+            ->greeting('Pacco da spedire')
+            ->line('L\'addebito dell\'abbonamento è riuscito: l\'ordine è pronto per la spedizione.')
+            ->line("**Ordine:** {$o->number}")
+            ->line('**Cliente:** '.($o->buyer?->name ?? '—').($o->buyer?->email ? " ({$o->buyer->email})" : ''));
+        if ($cycle !== '') {
+            $mail->line("**Abbonamento:** {$cycle}");
+        }
+        $mail->line('**Totale:** € '.Money::eur($o->total))
+            ->line("**Pagamento:** {$method}")
+            ->line('**Spedire a:** '.$this->shippingAddress($o));
+        foreach ($o->items->whereNull('parent_item_id') as $it) {
+            $mail->line("• {$it->qty} × {$it->name}".($it->is_gift ? ' (omaggio)' : ''));
+        }
+        if (($cc = OrderService::mailList('lamess.orders.admin_mail_cc')) !== []) {
+            $mail->cc($cc);
+        }
+        if (($bcc = OrderService::mailList('lamess.orders.admin_mail_bcc')) !== []) {
+            $mail->bcc($bcc);
+        }
+
+        return $mail->action('Apri l\'ordine', OrderResource::getUrl('view', ['record' => $o]));
+    }
+
+    /** Indirizzo di spedizione dell'ordine in una riga; se manca, quello di fatturazione. */
+    private function shippingAddress(Order $o): string
+    {
+        $billing = (array) ($o->billing ?? []);
+        $a = is_array($billing['shipping'] ?? null) && ! empty($billing['shipping']['address']) ? $billing['shipping'] : $billing;
+        if (empty($a['address'])) {
+            return '—';
+        }
+        $name = (string) (($a['recipient'] ?? '') ?: (($a['company_name'] ?? '') ?: trim(($a['first_name'] ?? '').' '.($a['last_name'] ?? ''))));
+        $parts = array_filter([$name, (string) $a['address'], trim(($a['zip'] ?? '').' '.($a['city'] ?? '')).(! empty($a['province']) ? ' ('.$a['province'].')' : ''), ! empty($a['phone']) ? 'tel. '.$a['phone'] : null]);
+
+        return implode(', ', $parts);
     }
 }

@@ -155,6 +155,9 @@ Se è attiva, nell'onboarding trovi **Verifica ora**: fotografi il documento e f
 - **Eventi e corsi** (*Area → Eventi*): iscriviti o annulla; se i posti sono finiti entri in **lista d'attesa** e sali se qualcuno annulla.
 - **Referral** (*Area → Referral*, solo incaricati): il tuo link personale, il **QR code** da stampare o condividere e i pulsanti per inviarlo via WhatsApp o email.
 
+## Lamèss Point
+Dal menu del sito, **Lamèss Point** apre la mappa dei locali dove si assaggia e si acquista Lamèss sul posto. Puoi cercare per città, CAP o nome, filtrare per paese e premere **Vicino a me** (il telefono chiede il permesso di usare la posizione) per ordinarli dal più vicino. Ogni scheda ha orari, telefono e **Indicazioni**, che apre il navigatore. Hai un locale e vuoi diventare Lamèss Point? Compila il modulo in fondo alla pagina: ti ricontattiamo per l'accordo.
+
 ## La mia pagina personale (incaricati)
 Ogni incaricato attivo ha una pagina pubblica da condividere con chi vuoi presentare il prodotto: `lamèss.it/i/il-tuo-nome`. Chi si registra da lì entra nella tua struttura, come dal link referral.
 - **Dove**: *Area → La mia pagina*. Compili nome da mostrare, qualifica, presentazione breve, foto, «La mia storia» (facoltativa), WhatsApp ed email (solo se vuoi mostrarli), fino a 4 social e fino a 3 video o articoli consigliati (titolo + link). I campi vuoti non compaiono.

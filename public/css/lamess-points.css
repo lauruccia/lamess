@@ -1,0 +1,59 @@
+/* Pagina «Lamèss Point»: mappa + elenco. Prefisso .lp- per non toccare il resto del sito. */
+.lp-band{padding-block:clamp(40px,6vw,72px) clamp(56px,8vw,96px)}
+.lp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lp-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-bottom:10px}
+.lp-tools label{display:block;margin:0}
+.lp-search{flex:1 1 320px}
+.lp-country{flex:0 1 220px}
+.lp-near{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.lp-status{font-size:14px;color:var(--brown);min-height:1.4em;margin:0 0 16px;max-width:none}
+.lp-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.lp-mapwrap{position:sticky;top:88px}
+.lp-map{height:min(72vh,640px);border-radius:16px;border:1px solid var(--line);background:#efe7e1;z-index:0}
+.lp-list{list-style:none;margin:0;padding:0;display:grid;gap:14px;max-height:min(72vh,640px);overflow:auto;padding-right:4px}
+.lp-card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;background:var(--white);border:1.5px solid transparent;border-radius:14px;padding:14px;box-shadow:0 1px 0 var(--line);transition:border-color .15s}
+.lp-card:not(:has(.lp-photo)){grid-template-columns:minmax(0,1fr)}
+.lp-card.on{border-color:var(--terra)}
+.lp-photo{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#efe7e1}
+.lp-body h3{font-size:1.35rem;margin:0 0 4px}
+.lp-dist{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--brown);background:#f6e6dc;border-radius:999px;padding:3px 10px;margin-bottom:6px}
+.lp-addr{font-size:15px;color:var(--ink-soft)}
+.lp-desc{font-size:15px;margin-top:6px;color:var(--ink-soft)}
+.lp-hours{font-size:14px;margin-top:6px;white-space:pre-line;color:var(--ink-soft)}
+.lp-hours b{font-weight:600;color:var(--brown)}
+.lp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lp-btn{display:inline-block;padding:9px 14px;font:600 13.5px/1 var(--body);text-decoration:none;border:1.5px solid var(--ink);border-radius:999px;background:none;color:var(--ink);cursor:pointer}
+.lp-btn:hover{background:var(--ink);color:var(--cream)}
+.lp-btn.solid{background:var(--ink);color:var(--cream)}
+.lp-btn.solid:hover{background:var(--brown);border-color:var(--brown)}
+.lp-social{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:14px}
+.lp-social a{color:var(--brown)}
+.lp-none,.lp-empty p{color:var(--brown)}
+.lp-empty{padding-block:24px}
+.lp-empty h2{font-size:clamp(1.8rem,3.6vw,2.6rem);margin-bottom:14px}
+.lp-empty a{color:var(--brown)}
+/* segnaposto, gruppi e posizione */
+.lp-pin span{display:block;width:30px;height:30px;margin:0 auto;background:var(--terra);border:3px solid var(--white);border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(19,17,14,.35)}
+.lp-pin.on span{width:36px;height:36px;background:var(--brown)}
+.lp-cluster span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--terra);color:var(--white);font:600 14px/1 var(--body);border:3px solid rgba(252,246,243,.85);box-shadow:0 2px 8px rgba(19,17,14,.3)}
+.lp-me span{display:block;width:18px;height:18px;border-radius:50%;background:#2f6fde;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,111,222,.2)}
+.lp-pop{display:grid;gap:4px;font:400 14px/1.4 var(--body)}
+.lp-pop strong{font:400 1.1rem/1.2 var(--display)}
+.lp-pop-links{display:flex;gap:12px;margin-top:4px}
+.lp-pop-links a{color:var(--brown);font-weight:600}
+/* «Diventa Lamèss Point» */
+.lp-steps{margin:26px 0 0;padding-left:1.2em;display:grid;gap:8px;color:var(--taupe)}
+.lp-form{color:var(--cream)}
+.lp-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lp-check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}
+.lp-check input{width:auto;margin-top:3px}
+.lp-check a{color:var(--sand)}
+.lp-ok{color:var(--ink)}
+#diventa .err{color:#f3b9a0}
+@media(max-width:900px){
+  .lp-grid{grid-template-columns:1fr}
+  .lp-mapwrap{position:static}
+  .lp-map{height:52vh}
+  .lp-list{max-height:none;overflow:visible;padding-right:0}
+}
+@media(max-width:520px){.lp-pair{grid-template-columns:1fr}.lp-card{grid-template-columns:72px minmax(0,1fr)}.lp-photo{width:72px;height:72px}}

@@ -253,4 +253,10 @@ return [
     'extra_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('LAMESS_EXTRA_HOSTS', ''))))),
     // Le nuove password si controllano anche contro l'elenco pubblico delle password già violate (servizio Have I Been Pwned: parte solo un pezzo dell'impronta, mai la password)
     'password_leak_check' => env('LAMESS_PASSWORD_LEAK_CHECK', env('APP_ENV') !== 'testing'),
+    // Lamèss Point: mappa pubblica /lamess-point (Leaflet, file in public/vendor/leaflet). Le «tessere» della mappa sono
+    // quelle gratuite di OpenStreetMap; per cambiare fornitore basta cambiare indirizzo e attribuzione.
+    'points' => [
+        'tiles_url' => env('LAMESS_MAPPA_TILES', 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'tiles_attribution' => env('LAMESS_MAPPA_ATTRIBUZIONE', '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'),
+    ],
 ];

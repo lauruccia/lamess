@@ -49,7 +49,7 @@
     @yield('nav_extra')
    @else
     @guest
-     <a class="hide-lg" href="/">{{ __('Home') }}</a>@feature('site.front.prodotto')<a class="hide-lg" href="/il-prodotto">{{ __('Prodotto') }}</a>@endfeature @feature('site.front.perche')<a class="hide-lg" href="/perche-lamess">{{ __('Perché Lamèss') }}</a>@endfeature @feature('site.front.scienza')<a class="hide-lg" href="/la-scienza">{{ __('La scienza') }}</a>@endfeature @feature('site.front.lavora')<a class="hide-lg" href="/lavora-con-noi">{{ __('Lavora con noi') }}</a>@endfeature @feature('site.front.chi_siamo')<a class="hide-lg" href="/chi-siamo">{{ __('Chi siamo') }}</a>@endfeature @feature('site.front.faq')<a class="hide-lg" href="/domande">{{ __('Domande') }}</a>@endfeature
+     <a class="hide-lg" href="/">{{ __('Home') }}</a>@feature('site.front.prodotto')<a class="hide-lg" href="/il-prodotto">{{ __('Prodotto') }}</a>@endfeature @feature('site.front.perche')<a class="hide-lg" href="/perche-lamess">{{ __('Perché Lamèss') }}</a>@endfeature @feature('site.front.scienza')<a class="hide-lg" href="/la-scienza">{{ __('La scienza') }}</a>@endfeature @feature('site.front.point')<a class="hide-lg" href="/lamess-point">{{ __('Lamèss Point') }}</a>@endfeature @feature('site.front.lavora')<a class="hide-lg" href="/lavora-con-noi">{{ __('Lavora con noi') }}</a>@endfeature @feature('site.front.chi_siamo')<a class="hide-lg" href="/chi-siamo">{{ __('Chi siamo') }}</a>@endfeature @feature('site.front.faq')<a class="hide-lg" href="/domande">{{ __('Domande') }}</a>@endfeature
     @endguest
    @endif
    @if(\App\Support\ShopAccess::canBuy())

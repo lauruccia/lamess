@@ -177,6 +177,13 @@ Ogni funzione che l'admin può accendere o spegnere da **Funzionalità e viste**
 - Numeri: `SiteStats::build($area, $giorni, $conStaff)` (solo SQL semplice, valido su SQLite e MySQL); pagina `SiteStatsPage` (`backoffice.page.statistiche_sito`, permesso `kpi.view`). Pulizia: `lamess:statistiche-pulizia`. Test: `tests/Feature/Analytics/SiteStatsTest.php`.
 - Il negozio passa il numero di risultati della ricerca con `$request->attributes->set('analytics.results', …)` (`ShopController::index`).
 
+### Lamèss Point (`App\Domain\Points`)
+- Tabelle `lamess_points` e `lamess_point_requests` (migrazione `2026_12_16_100000_lamess_points`). Modelli `LamessPoint` (scope `onMap()`: attivi e con coordinate) e `LamessPointRequest`.
+- Pagina pubblica `LamessPointController` (`/lamess-point`, feature `site.front.point`, spenta di default; POST `/lamess-point/richiesta` con `site.front.point_request`, trappola `website` per i robot, una sola richiesta aperta per email). I dati vanno alla vista come JSON (`#lp-data`); `public/js/lamess-points.js` disegna mappa, cluster, elenco, ricerca e «Vicino a me». Leaflet 1.9.4 e MarkerCluster 1.5.3 sono copiati in `public/vendor/leaflet` (licenze BSD/MIT accanto ai file). Tessere: `config('lamess.points.tiles_url')`.
+- Geocoding: `PointGeocoder` (Nominatim, nessuna chiave, User-Agent con `APP_URL`, timeout 8 s, `null` se fallisce). Lo chiama `LamessPointResource::withCoordinates()` al salvataggio solo se mancano le coordinate o se è cambiato l'indirizzo e le coordinate no. Nei test usare `Http::fake`.
+- Paesi: `Countries::options()` dall'estensione intl (nomi in italiano). Foto su disco `local` in `shop/points`, servite dalla rotta `/media/shop/...` esistente.
+- Avviso: `LamessPointRequestedAdmin` ad admin e super admin (best-effort, solo con `lamess.mail_enabled`). Test: `tests/Feature/Points/LamessPointTest.php`.
+
 ## 8. Anagrafica, onboarding, ordini e pagamenti
 
 ```

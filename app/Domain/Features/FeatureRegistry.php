@@ -72,6 +72,8 @@ final class FeatureRegistry
             'site.front.chi_siamo' => ['type' => 'view', 'group' => self::GROUP_SITE, 'label' => 'Pagina «Chi siamo»', 'help' => '/chi-siamo', 'bypass' => false],
             'site.front.faq' => ['type' => 'view', 'group' => self::GROUP_SITE, 'label' => 'Pagina «Domande frequenti»', 'help' => '/domande', 'bypass' => false],
             'site.front.contatti' => ['type' => 'view', 'group' => self::GROUP_SITE, 'label' => 'Pagina «Contatti»', 'help' => '/contatti', 'bypass' => false],
+            'site.front.point' => ['type' => 'view', 'group' => self::GROUP_SITE, 'label' => 'Pagina «Lamèss Point» (mappa)', 'help' => '/lamess-point e la voce nel menu e nel piè di pagina. Spenta: l\'indirizzo rimanda alla home. I punti restano nel back-office.', 'bypass' => false, 'default' => false],
+            'site.front.point_request' => ['type' => 'module', 'group' => self::GROUP_SITE, 'label' => 'Lamèss Point: modulo «Diventa Lamèss Point»', 'help' => 'Il modulo in fondo alla pagina /lamess-point. Vale solo con la pagina «Lamèss Point» accesa. Le richieste arrivano in Vendite → Richieste Lamèss Point.', 'bypass' => false],
             'site.apply' => ['type' => 'module', 'group' => self::GROUP_SITE, 'label' => 'Candidature (modulo «Candidati»)', 'help' => 'Il modulo /candidati e il pulsante «Candidati» del sito. Le candidature già ricevute restano in Rete → Candidature.', 'bypass' => false],
             'site.badge_verify' => ['type' => 'view', 'group' => self::GROUP_SITE, 'label' => 'Verifica pubblica del tesserino', 'help' => 'La pagina che si apre dal QR code del tesserino. Spenta, il QR code non verifica più nulla.', 'bypass' => false],
             // ---- Sito pubblico: pagine legali (le prime due sono richieste dalla legge e dal pagamento: protette)
@@ -128,6 +130,7 @@ final class FeatureRegistry
             'orders' => ['Ordini', 'Vendite'], 'invoices' => ['Fatture', 'Vendite'], 'credit_notes' => ['Note di credito', 'Vendite'],
             'products' => ['Prodotti', 'Vendite'], 'product_categories' => ['Categorie', 'Vendite'], 'discounts' => ['Sconti', 'Vendite'],
             'bundle_rules' => ['Bundle e omaggi', 'Vendite'], 'shipping_rates' => ['Tariffe di spedizione', 'Vendite'], 'subscriptions' => ['Abbonamenti', 'Vendite'],
+            'lamess_points' => ['Lamèss Point', 'Vendite'], 'lamess_point_requests' => ['Richieste Lamèss Point', 'Vendite'],
             'tickets' => ['Ticket e reclami', 'Assistenza'], 'compliance_cases' => ['Casi di conformità', 'Assistenza'], 'sanctions' => ['Sanzioni', 'Assistenza'],
             'promo_materials' => ['Materiali da approvare', 'Assistenza'], 'consultant_pages' => ['Pagine personali', 'Assistenza'], 'corporate_events' => ['Eventi e corsi', 'Assistenza'], 'downloads' => ['Materiali scaricabili', 'Assistenza'],
             'download_logs' => ['Registro download', 'Assistenza'], 'news_posts' => ['Novità', 'Assistenza'],

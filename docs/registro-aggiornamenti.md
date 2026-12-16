@@ -1,5 +1,67 @@
 # Registro aggiornamenti
 
+## 2026-12-16 — Lamèss Point: mappa pubblica dei locali, gestione dal back-office e richieste «Diventa Lamèss Point»
+- **Pagina pubblica `/lamess-point`** (stile del sito): mappa con i locali dove si acquista Lamèss sul posto, segnaposto terracotta raggruppati quando sono vicini, elenco a schede (foto, indirizzo, orari, «Indicazioni» che apre Google Maps, «Chiama», sito e social), ricerca per città/CAP/nome, filtro per paese (compare se ci sono punti in più paesi) e **Vicino a me** (posizione del telefono, ordina per distanza). Voce «Lamèss Point» nel menu e nel piè di pagina. In fondo il modulo **Diventa Lamèss Point** (nome del locale, referente, email, telefono, città, paese, messaggio, consenso privacy): la richiesta arriva nel back-office e parte un'email ad admin e super admin (se le email del portale sono attive). Il pulsante «Apri un Lamèss Point» di *Contatti* porta al modulo.
+- **Mappa**: Leaflet + OpenStreetMap, gratis e senza chiavi. I file di Leaflet sono in `public/vendor/leaflet` (nessuna compilazione). Le tessere si possono cambiare dal `.env` con `LAMESS_MAPPA_TILES` e `LAMESS_MAPPA_ATTRIBUZIONE`.
+- **Back-office**: *Vendite → Lamèss Point* (nome, foto, descrizione, indirizzo, paese, coordinate, contatti, orari in testo libero, visibile sì/no, posizione, incaricato collegato e note: questi ultimi due solo interni). Le coordinate si calcolano da sole dall'indirizzo al salvataggio (OpenStreetMap/Nominatim), si ricalcolano se cambia l'indirizzo e si possono correggere a mano; il pulsante a fianco della latitudine le ricalcola subito; nella scheda c'è l'anteprima della posizione. *Vendite → Richieste Lamèss Point* (badge con quelle da contattare): **Aggiorna** stato e note, **Crea il Lamèss Point** (punto spento con i dati della richiesta). Ogni modifica è nel log di audit. Permessi: quelli dei contenuti (`content.view` / `content.manage`).
+- **Interruttori** in *Funzionalità e viste → Sito pubblico*: «Pagina Lamèss Point (mappa)», **spenta di default** (da accendere quando ci sono i primi punti) e «Lamèss Point: modulo Diventa Lamèss Point». Le due voci del back-office si spengono da *Back-office (menu e liste)*.
+- File: `app/Models/LamessPoint*.php`, `app/Domain/Points/*`, `app/Filament/Resources/LamessPoints/*`, `app/Filament/Resources/LamessPointRequests/*`, `LamessPointController`, `LamessPointRequestedAdmin`, `FeatureRegistry`, `PageHelp`, `config/lamess.php`, `routes/web.php`, viste `site/front/lamess-point`, `filament/lamess-point-map`, layout del sito e *Contatti*, `public/css/lamess-points.css`, `public/js/lamess-points.js`, `public/vendor/leaflet/*`, manuali. Test: `LamessPointTest` (9).
+- Migrazione `2026_12_16_100000_lamess_points`. Sul sito live esegui **prima del deploy**, in phpMyAdmin → scheda SQL:
+  ```sql
+  CREATE TABLE IF NOT EXISTS lamess_points (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    description TEXT NULL,
+    address VARCHAR(190) NOT NULL,
+    postcode VARCHAR(20) NULL,
+    city VARCHAR(100) NOT NULL,
+    province VARCHAR(60) NULL,
+    country VARCHAR(2) NOT NULL DEFAULT 'IT',
+    latitude DECIMAL(10,7) NULL,
+    longitude DECIMAL(10,7) NULL,
+    phone VARCHAR(40) NULL,
+    email VARCHAR(190) NULL,
+    website VARCHAR(255) NULL,
+    instagram VARCHAR(255) NULL,
+    facebook VARCHAR(255) NULL,
+    opening_hours TEXT NULL,
+    photo_path VARCHAR(255) NULL,
+    consultant_id BIGINT UNSIGNED NULL,
+    active TINYINT(1) NOT NULL DEFAULT 0,
+    sort_order INT NOT NULL DEFAULT 0,
+    notes TEXT NULL,
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL,
+    KEY lamess_points_active_index (active),
+    KEY lamess_points_country_city_index (country, city),
+    CONSTRAINT lamess_points_consultant_id_foreign FOREIGN KEY (consultant_id) REFERENCES consultants (id) ON DELETE SET NULL
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+  CREATE TABLE IF NOT EXISTS lamess_point_requests (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    business_name VARCHAR(150) NOT NULL,
+    contact_name VARCHAR(150) NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    phone VARCHAR(40) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    country VARCHAR(2) NOT NULL DEFAULT 'IT',
+    message TEXT NULL,
+    privacy_at TIMESTAMP NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    notes TEXT NULL,
+    lamess_point_id BIGINT UNSIGNED NULL,
+    ip VARCHAR(45) NULL,
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL,
+    KEY lamess_point_requests_email_index (email),
+    KEY lamess_point_requests_status_index (status),
+    CONSTRAINT lamess_point_requests_lamess_point_id_foreign FOREIGN KEY (lamess_point_id) REFERENCES lamess_points (id) ON DELETE SET NULL
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+  INSERT INTO migrations (migration, batch)
+  SELECT '2026_12_16_100000_lamess_points', MAX(batch) + 1 FROM migrations;
+  ```
+
 ## 2026-12-16 — Abbonamenti: email «pacco da spedire» a ogni addebito riuscito; colonne della lista
 - **Email all'amministrazione**: a ogni addebito riuscito di un abbonamento (il primo e ogni rinnovo, quindi ogni mese o ogni due mesi secondo la cadenza) parte l'email «Abbonamento pagato - ordine N da spedire» con cliente, cadenza e ciclo, totale, metodo, prodotti e indirizzo di spedizione. Destinatari: gli stessi dell'avviso «Nuovo ordine» (`LAMESS_ORDINI_MAIL_TO`, Cc e Ccn). Per gli ordini da abbonamento non parte più l'avviso «Nuovo ordine – in attesa di pagamento» alla creazione. Si spegne da *Impostazioni → Abbonamenti e spedizione* («Email all'amministrazione a ogni addebito riuscito»): da spenta torna il vecchio comportamento.
 - **Lista abbonamenti**: tolta la colonna «Sped. gratuita» (vale per tutti); «Disdetta anticipata» diventa «Rinnovo attivo», in positivo (spunta verde = nessuna disdetta anticipata, X rossa = disdetto prima della fine dell'impegno). Dati invariati.

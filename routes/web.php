@@ -16,6 +16,7 @@ use App\Domain\Payouts\ReceiptService;
 use App\Domain\Payouts\StatementService;
 use App\Domain\System\BackupService;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\AreaContestController;
 use App\Http\Controllers\AreaController;
 use App\Http\Controllers\BadgeVerifyController;
 use App\Http\Controllers\BonusStatementController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\ComplianceController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\KMoneyController;
+use App\Http\Controllers\LamessPointController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LetterSignatureController;
@@ -58,6 +60,8 @@ Route::view('/lavora-con-noi', 'site.front.lavora')->name('front.lavora')->middl
 Route::view('/chi-siamo', 'site.front.chi-siamo')->name('front.chi-siamo')->middleware('feature:site.front.chi_siamo');
 Route::view('/domande', 'site.front.faq')->name('front.faq')->middleware('feature:site.front.faq');
 Route::view('/contatti', 'site.front.contatti')->name('front.contatti')->middleware('feature:site.front.contatti');
+Route::get('/lamess-point', [LamessPointController::class, 'index'])->name('front.point')->middleware('feature:site.front.point');
+Route::post('/lamess-point/richiesta', [LamessPointController::class, 'store'])->middleware(['feature:site.front.point', 'throttle:5,1']);
 // Pagina «Come funziona» nascosta (non pubblica): per riattivarla, togliere il commento
 // Route::get('/come-funziona', [SiteController::class, 'howItWorks'])->name('front.come-funziona');
 Route::get('/installazione', [InstallController::class, 'show']);
@@ -173,7 +177,7 @@ Route::middleware(['auth', 'feature'])->prefix('area')->group(function () {
     Route::post('/pagina/richiesta', [PersonalPageController::class, 'requestActivation'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::post('/pagina/paga', [PersonalPageController::class, 'pay'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::get('/pagina/pagamento', [PersonalPageController::class, 'payReturn'])->middleware('throttle:30,1');
-    Route::get('/contest', [\App\Http\Controllers\AreaContestController::class, 'index']);
+    Route::get('/contest', [AreaContestController::class, 'index']);
     Route::get('/wallet', [WalletController::class, 'wallet']);
     Route::post('/wallet/prelievo', [WalletController::class, 'withdraw'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::post('/wallet/prelievo/{withdrawal}/documento', [WalletController::class, 'addDocument'])->middleware('impersonation.safe')->middleware('throttle:10,1');

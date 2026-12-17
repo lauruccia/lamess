@@ -88,7 +88,7 @@
     </div>
     @foreach((array) $s->lines as $pid => $q)
      @php($mixProduct = \App\Models\Product::find((int) $pid))
-     @continue(! $mixProduct || ! $mixProduct->isMix())
+     @if($mixProduct && $mixProduct->isMix())
      @php($current = \App\Domain\Orders\MixBox::normalize(((array) ($s->mixes ?? []))['me:'.$pid] ?? []))
      @php($mixTotal = (int) $mixProduct->mix_boxes * (int) $q)
      @php($mixPieces = (int) $mixProduct->mix_box_pieces)
@@ -112,6 +112,7 @@
        <button class="btn accent" data-mix-submit data-label="{{ __('Salva composizione') }}">{{ __('Salva composizione') }}</button>
       </form>
      </details>
+     @endif
     @endforeach
     <details class="sub-addr"><summary>{{ __('Cambia indirizzo di spedizione') }}</summary>
      <form method="post" action="/area/abbonamenti/{{ $s->id }}/indirizzo">@csrf

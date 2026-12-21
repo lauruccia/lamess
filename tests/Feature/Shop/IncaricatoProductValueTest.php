@@ -30,7 +30,7 @@ final class IncaricatoProductValueTest extends TestCase
         $this->actingAs($this->incaricato());
 
         $this->get('/negozio')->assertOk()->assertSee('2 clienti · 12 mesi');
-        $this->get('/negozio/'.$p->slug)->assertOk()->assertSee('2 clienti · 12 mesi')->assertSee('i mesi si sommano per ogni pezzo');
+        $this->get('/negozio/'.$p->slug)->assertOk()->assertSee('2 clienti · 12 mesi')->assertSee('i mesi si sommano per ogni ordine');
     }
 
     public function test_empty_values_show_the_defaults_in_singular(): void

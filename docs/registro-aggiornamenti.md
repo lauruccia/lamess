@@ -1,7 +1,7 @@
 # Registro aggiornamenti
 
 ## 2026-12-21 — Negozio: gli Incaricati vedono quanti clienti e mesi vale ogni prodotto
-- **Cosa c'è**: chi è Incaricato (scheda incaricato non cessata) vede nell'elenco del negozio «Vale **1 cliente · 2 mesi**» sotto il nome del prodotto e, nella pagina del prodotto, un riquadro «Vale 1 cliente · 2 mesi», con la nota «i mesi si sommano per ogni pezzo» quando l'interruttore «I pezzi moltiplicano i mesi» è acceso. I valori sono «Quanti clienti vale» e «Durata (mesi)» della scheda prodotto (vuoto = 1). Con le varianti il valore segue l'opzione scelta; nell'elenco compare solo se tutte le varianti valgono uguale. Clienti e visitatori non lo vedono.
+- **Cosa c'è**: chi è Incaricato (scheda incaricato non cessata) vede nell'elenco del negozio «Vale **1 cliente · 2 mesi**» sotto il nome del prodotto e, nella pagina del prodotto, un riquadro «Vale 1 cliente · 2 mesi», con la nota «i mesi si sommano per ogni ordine» quando l'interruttore «I pezzi moltiplicano i mesi» è acceso. I valori sono «Quanti clienti vale» e «Durata (mesi)» della scheda prodotto (vuoto = 1). Con le varianti il valore segue l'opzione scelta; nell'elenco compare solo se tutte le varianti valgono uguale. Clienti e visitatori non lo vedono.
 - File: `ShopAccess`, `Product`, viste `site/shop/_card`, `show`, `public/js/lamess-shop.js`, `public/css/lamess-shop.css`, manuali. Test: `IncaricatoProductValueTest` (3). Nessuna migrazione, **nessun SQL**.
 
 ## 2026-12-21 — Ordine dei prodotti nel negozio e descrizioni CoffeeRoom

@@ -52,6 +52,16 @@ final class EmailTranslationsTest extends TestCase
         }
     }
 
+    public function test_every_site_text_has_a_translation_in_every_language(): void
+    {
+        $texts = array_keys((new StringScanner)->scan());
+
+        foreach (['en', 'de', 'es', 'fr', 'nl'] as $code) {
+            $lang = json_decode((string) file_get_contents(lang_path($code.'.json')), true);
+            $this->assertSame([], array_values(array_diff($texts, array_keys($lang))), "Testi senza traduzione in {$code}.json");
+        }
+    }
+
     public function test_the_customer_receives_the_order_email_in_their_language(): void
     {
         Language::where('code', 'en')->update(['status' => Language::ACTIVE]);

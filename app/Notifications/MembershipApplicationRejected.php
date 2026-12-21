@@ -35,13 +35,13 @@ class MembershipApplicationRejected extends Notification implements ShouldQueueA
     {
         $a = $this->application;
         $mail = (new MailMessage)
-            ->subject('La tua candidatura su Lamèss')
-            ->greeting("Ciao {$a->first_name},")
-            ->line('grazie per l\'interesse verso Lamèss. Abbiamo valutato il tuo profilo e, per ora, non possiamo accoglierlo.');
+            ->subject(__('La tua candidatura su Lamèss'))
+            ->greeting(__('Ciao :n,', ['n' => $a->first_name]))
+            ->line(__('grazie per l\'interesse verso Lamèss. Abbiamo valutato il tuo profilo e, per ora, non possiamo accoglierlo.'));
         if (filled($a->decision_note)) {
             $mail->line($a->decision_note);
         }
 
-        return $mail->line('Se vuoi saperne di più o credi che manchi qualcosa, rispondi pure a questa email o scrivici dalla pagina Contatti.');
+        return $mail->line(__('Se vuoi saperne di più o credi che manchi qualcosa, rispondi pure a questa email o scrivici dalla pagina Contatti.'));
     }
 }

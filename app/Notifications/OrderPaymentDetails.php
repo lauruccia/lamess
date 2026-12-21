@@ -41,33 +41,34 @@ class OrderPaymentDetails extends Notification implements ShouldQueueAfterCommit
     {
         $o = $this->order;
         $url = url("/area/ordini/{$o->id}");
-        $mail = (new MailMessage)->subject($this->reminder ? "Promemoria · Ordine {$o->number}: come completare il pagamento" : "Nuovo ordine {$o->number} e richiesta di pagamento")
-            ->greeting($this->reminder ? 'Il tuo ordine è ancora in attesa di pagamento' : 'Abbiamo registrato il tuo ordine')
-            ->line("Ordine {$o->number}: l'ordine sarà confermato e preparato appena riceviamo il pagamento.");
+        $n = ['n' => $o->number];
+        $mail = (new MailMessage)->subject($this->reminder ? __('Promemoria · Ordine :n: come completare il pagamento', $n) : __('Nuovo ordine :n e richiesta di pagamento', $n))
+            ->greeting($this->reminder ? __('Il tuo ordine è ancora in attesa di pagamento') : __('Abbiamo registrato il tuo ordine'))
+            ->line(__('Ordine :n: l\'ordine sarà confermato e preparato appena riceviamo il pagamento.', $n));
 
         $kmoneyDue = $o->payment_method === 'kmoney' && ! $o->payments()->where('method', 'kmoney')->where('status', 'paid')->exists();
         $rest = $o->restDue();
         $restMethod = $o->payment_method === 'kmoney' ? $o->kmoney_rest_method : $o->payment_method;
-        $action = 'Vedi il tuo ordine';
+        $action = __('Vedi il tuo ordine');
 
         if ($kmoneyDue) {
-            $mail->line('**Passo 1 · KMoney.** Conferma il pagamento di '.Money::ky($o->kmoney_amount).' KY dalla pagina dell\'ordine.');
-            $action = 'Conferma il pagamento';
+            $mail->line(__('**Passo 1 · KMoney.** Conferma il pagamento di :k KY dalla pagina dell\'ordine.', ['k' => Money::ky($o->kmoney_amount)]));
+            $action = __('Conferma il pagamento');
         }
         if ($o->payment_method === 'kmoney' && $restMethod === null && (float) $rest > 0.004) {
-            $mail->line('Restano € '.Money::eur($rest).': dalla pagina dell\'ordine scegli se pagarli con carta o con bonifico.');
+            $mail->line(__('Restano € :t: dalla pagina dell\'ordine scegli se pagarli con carta o con bonifico.', ['t' => Money::eur($rest)]));
         } elseif ($restMethod === 'transfer') {
-            $mail->line(($kmoneyDue ? '**Passo 2 · Bonifico.** ' : '**Bonifico.** ').'Fai un bonifico con questi dati:')
+            $mail->line(($kmoneyDue ? __('**Passo 2 · Bonifico.**') : __('**Bonifico.**')).' '.__('Fai un bonifico con questi dati:'))
                 ->line((string) config('lamess.bank_transfer_instructions'))
-                ->line('**Importo:** € '.Money::eur($rest))
-                ->line("**Causale:** {$o->number}");
+                ->line(__('**Importo:** € :t', ['t' => Money::eur($rest)]))
+                ->line(__('**Causale:** :n', $n));
         } elseif ($restMethod === 'card') {
-            $mail->line(($kmoneyDue ? '**Passo 2 · Carta.** ' : '**Carta.** ').'Paga € '.Money::eur($rest).' con carta di credito o debito dalla pagina dell\'ordine: ci vuole un minuto.');
-            $action = $kmoneyDue ? $action : 'Paga con carta';
+            $mail->line(($kmoneyDue ? __('**Passo 2 · Carta.**') : __('**Carta.**')).' '.__('Paga € :t con carta di credito o debito dalla pagina dell\'ordine: ci vuole un minuto.', ['t' => Money::eur($rest)]));
+            $action = $kmoneyDue ? $action : __('Paga con carta');
         }
 
         $this->addOrderSummary($mail, $o);
 
-        return $mail->line('Per qualsiasi dubbio rispondi a questa email o apri un ticket dalla tua area.')->action($action, $url);
+        return $mail->line(__('Per qualsiasi dubbio rispondi a questa email o apri un ticket dalla tua area.'))->action($action, $url);
     }
 }

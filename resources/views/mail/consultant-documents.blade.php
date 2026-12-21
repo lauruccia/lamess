@@ -1,12 +1,12 @@
-Ciao {{ $name }},
+{{ __('Ciao :n,', ['n' => $name]) }}
 
-in allegato trovi i documenti che ti abbiamo preparato:
+{{ __('in allegato trovi i documenti che ti abbiamo preparato:') }}
 @foreach($labels as $l)
-- {{ $l }}
+- {{ __($l) }}
 @endforeach
 @if($note)
 
 {{ $note }}
 @endif
 
-Puoi ritrovare i tuoi documenti anche nella tua area riservata: {{ url('/area') }}
+{{ __('Puoi ritrovare i tuoi documenti anche nella tua area riservata: :u', ['u' => url('/area')]) }}

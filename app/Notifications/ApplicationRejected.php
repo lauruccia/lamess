@@ -32,8 +32,8 @@ class ApplicationRejected extends Notification implements ShouldQueueAfterCommit
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Esito della tua domanda')
-            ->line('Non è stato possibile accettare la tua domanda di incarico.')
-            ->line('Il tuo account resta attivo come Cliente: puoi continuare ad acquistare e a usufruire delle convenzioni.');
+            ->subject(__('Esito della tua domanda'))
+            ->line(__('Non è stato possibile accettare la tua domanda di incarico.'))
+            ->line(__('Il tuo account resta attivo come Cliente: puoi continuare ad acquistare e a usufruire delle convenzioni.'));
     }
 }

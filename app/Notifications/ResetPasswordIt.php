@@ -15,11 +15,11 @@ final class ResetPasswordIt extends ResetPassword
         $minutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
         return (new MailMessage)
-            ->subject('Lamèss — recupero della password')
-            ->greeting('Ciao!')
-            ->line('Hai chiesto di reimpostare la password del tuo account Lamèss.')
-            ->action('Scegli una nuova password', $this->resetUrl($notifiable))
-            ->line("Il link vale {$minutes} minuti. Se non l'hai chiesto tu, ignora questo messaggio: la tua password non cambia.")
+            ->subject(__('Lamèss — recupero della password'))
+            ->greeting(__('Ciao!'))
+            ->line(__('Hai chiesto di reimpostare la password del tuo account Lamèss.'))
+            ->action(__('Scegli una nuova password'), $this->resetUrl($notifiable))
+            ->line(__('Il link vale :m minuti. Se non l\'hai chiesto tu, ignora questo messaggio: la tua password non cambia.', ['m' => $minutes]))
             ->salutation('Lamèss');
     }
 }

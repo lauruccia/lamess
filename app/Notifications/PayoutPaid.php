@@ -33,8 +33,8 @@ class PayoutPaid extends Notification implements ShouldQueueAfterCommit
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)->subject('Bonifico dei compensi effettuato')
-            ->line("Abbiamo pagato € {$this->payout->amount} con bonifico (provvigioni fino a {$this->payout->period->code}).")
-            ->action('Vedi i tuoi compensi', url('/area/statini'));
+        return (new MailMessage)->subject(__('Bonifico dei compensi effettuato'))
+            ->line(__('Abbiamo pagato € :a con bonifico (provvigioni fino a :p).', ['a' => $this->payout->amount, 'p' => $this->payout->period->code]))
+            ->action(__('Vedi i tuoi compensi'), url('/area/statini'));
     }
 }

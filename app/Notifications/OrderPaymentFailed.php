@@ -19,14 +19,15 @@ class OrderPaymentFailed extends OrderMailNotification
     public function toMail(object $notifiable): MailMessage
     {
         $o = $this->order;
-        $mail = (new MailMessage)->subject("Ordine {$o->number}: pagamento non riuscito")
-            ->greeting('Il pagamento non è andato a buon fine')
+        $p = ['n' => $o->number, 't' => Money::eur($o->restDue())];
+        $mail = (new MailMessage)->subject(__('Ordine :n: pagamento non riuscito', $p))
+            ->greeting(__('Il pagamento non è andato a buon fine'))
             ->line($this->declined
-                ? 'La banca ha rifiutato il pagamento con carta di € '.Money::eur($o->restDue())." per l'ordine {$o->number}."
-                : 'Il pagamento con carta di € '.Money::eur($o->restDue())." per l'ordine {$o->number} non è stato completato per un errore tecnico.")
-            ->line('L\'ordine è ancora valido: puoi riprovare con la stessa carta o con un\'altra dalla pagina dell\'ordine.');
+                ? __('La banca ha rifiutato il pagamento con carta di € :t per l\'ordine :n.', $p)
+                : __('Il pagamento con carta di € :t per l\'ordine :n non è stato completato per un errore tecnico.', $p))
+            ->line(__('L\'ordine è ancora valido: puoi riprovare con la stessa carta o con un\'altra dalla pagina dell\'ordine.'));
         $this->addOrderSummary($mail, $o);
 
-        return $mail->action('Riprova il pagamento', $this->orderUrl());
+        return $mail->action(__('Riprova il pagamento'), $this->orderUrl());
     }
 }

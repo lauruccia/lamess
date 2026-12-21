@@ -118,7 +118,8 @@ final class ConsultantDocuments
         if ($files === []) {
             throw new OnboardingException('Nessuno dei documenti scelti è disponibile per questo incaricato.');
         }
-        Mail::to($email)->send(new ConsultantDocumentsMail($c->name, $sent, $files, $note));
+        // Nella lingua scelta dall'incaricato sul sito (se ne ha una), come le altre email.
+        Mail::to($email)->locale($c->user?->preferredLocale() ?? app()->getLocale())->send(new ConsultantDocumentsMail($c->name, $sent, $files, $note));
         AuditLog::record('documents.sent', "Inviati a {$c->code} per email: ".implode(', ', $sent), $c, ['documents' => $sent, 'skipped' => $skipped, 'by' => $by, 'note' => $note]);
 
         return ['sent' => $sent, 'skipped' => $skipped];

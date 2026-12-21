@@ -33,11 +33,11 @@ class WelcomeConsultant extends Notification implements ShouldQueueAfterCommit
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Benvenuto in Lamèss')
-            ->greeting('Benvenuto, '.$notifiable->name.'!')
-            ->line('La tua domanda di incarico è stata accettata.')
-            ->line('Il tuo codice attività è '.$this->consultant->code.' e il tuo link referral è '.url('/r/'.$this->consultant->referral_code).'.')
-            ->line('Per completare l\'onboarding carica foto e documento d\'identità e inserisci il tuo IBAN dall\'area riservata.')
-            ->action('Vai alla tua area', url('/area'));
+            ->subject(__('Benvenuto in Lamèss'))
+            ->greeting(__('Benvenuto, :n!', ['n' => $notifiable->name]))
+            ->line(__('La tua domanda di incarico è stata accettata.'))
+            ->line(__('Il tuo codice attività è :c e il tuo link referral è :l.', ['c' => $this->consultant->code, 'l' => url('/r/'.$this->consultant->referral_code)]))
+            ->line(__('Per completare l\'onboarding carica foto e documento d\'identità e inserisci il tuo IBAN dall\'area riservata.'))
+            ->action(__('Vai alla tua area'), url('/area'));
     }
 }

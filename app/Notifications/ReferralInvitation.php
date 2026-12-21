@@ -38,11 +38,11 @@ class ReferralInvitation extends Notification implements ShouldQueueAfterCommit
         $name = trim((string) $this->invite->recipient_name);
 
         return (new MailMessage)
-            ->subject($this->reminder ? "Promemoria: l'invito di {$from} su Lamèss" : "{$from} ti invita su Lamèss")
-            ->greeting($name !== '' ? "Ciao {$name}," : 'Ciao,')
-            ->line("{$from} ti ha invitato a registrarti su Lamèss.")
-            ->line('La registrazione è gratuita: dal link qui sotto crei il tuo account e potrai ordinare i prodotti dal negozio.')
-            ->action('Registrati su Lamèss', app(ReferralInviteService::class)->url($this->invite))
-            ->line('Se non conosci questa persona o non ti interessa, puoi ignorare questa email: non succede nulla.');
+            ->subject($this->reminder ? __('Promemoria: l\'invito di :f su Lamèss', ['f' => $from]) : __(':f ti invita su Lamèss', ['f' => $from]))
+            ->greeting($name !== '' ? __('Ciao :n,', ['n' => $name]) : __('Ciao,'))
+            ->line(__(':f ti ha invitato a registrarti su Lamèss.', ['f' => $from]))
+            ->line(__('La registrazione è gratuita: dal link qui sotto crei il tuo account e potrai ordinare i prodotti dal negozio.'))
+            ->action(__('Registrati su Lamèss'), app(ReferralInviteService::class)->url($this->invite))
+            ->line(__('Se non conosci questa persona o non ti interessa, puoi ignorare questa email: non succede nulla.'));
     }
 }

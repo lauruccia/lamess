@@ -32,8 +32,8 @@ class ContractTerminated extends Notification implements ShouldQueueAfterCommit
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Lettera di Incarico risolta')
-            ->line('La tua Lettera di Incarico è stata risolta. Motivo: '.$this->reason.'.')
-            ->line('Il tuo account prosegue come Cliente.');
+            ->subject(__('Lettera di Incarico risolta'))
+            ->line(__('La tua Lettera di Incarico è stata risolta. Motivo: :r.', ['r' => $this->reason]))
+            ->line(__('Il tuo account prosegue come Cliente.'));
     }
 }

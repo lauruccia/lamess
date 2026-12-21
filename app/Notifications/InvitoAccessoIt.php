@@ -15,11 +15,11 @@ final class InvitoAccessoIt extends ResetPassword
         $minutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
         return (new MailMessage)
-            ->subject('Lamèss — il tuo accesso al portale')
-            ->greeting('Benvenuto in Lamèss!')
-            ->line('È stato creato il tuo accesso al portale degli incaricati. Per entrare scegli la tua password.')
-            ->action('Scegli la password', $this->resetUrl($notifiable))
-            ->line("Il link vale {$minutes} minuti. Se è scaduto, vai su «Password dimenticata» nella pagina di accesso e ne ricevi uno nuovo.")
+            ->subject(__('Lamèss — il tuo accesso al portale'))
+            ->greeting(__('Benvenuto in Lamèss!'))
+            ->line(__('È stato creato il tuo accesso al portale degli incaricati. Per entrare scegli la tua password.'))
+            ->action(__('Scegli la password'), $this->resetUrl($notifiable))
+            ->line(__('Il link vale :m minuti. Se è scaduto, vai su «Password dimenticata» nella pagina di accesso e ne ricevi uno nuovo.', ['m' => $minutes]))
             ->salutation('Lamèss');
     }
 }

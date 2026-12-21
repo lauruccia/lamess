@@ -12,15 +12,16 @@ class OrderDelivered extends OrderMailNotification
 {
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)->subject("Ordine {$this->order->number}: consegnato")
-            ->greeting('Il tuo ordine è arrivato')
-            ->line("L'ordine {$this->order->number} risulta consegnato. Speriamo che i prodotti ti piacciano!");
+        $n = ['n' => $this->order->number];
+        $mail = (new MailMessage)->subject(__('Ordine :n: consegnato', $n))
+            ->greeting(__('Il tuo ordine è arrivato'))
+            ->line(__('L\'ordine :n risulta consegnato. Speriamo che i prodotti ti piacciano!', $n));
         $deadline = ReturnRequestService::deadline($this->order);
         if ($deadline !== null) {
-            $mail->line('Se qualcosa non va puoi chiedere un reso dalla pagina dell\'ordine entro il '.$deadline->setTimezone(new \DateTimeZone('Europe/Rome'))->format('d/m/Y').'.');
+            $mail->line(__('Se qualcosa non va puoi chiedere un reso dalla pagina dell\'ordine entro il :d.', ['d' => $deadline->setTimezone(new \DateTimeZone('Europe/Rome'))->format('d/m/Y')]));
         }
 
-        return $mail->line('Se non hai ricevuto il pacco rispondi a questa email o apri un ticket dalla tua area.')
-            ->action('Vedi il tuo ordine', $this->orderUrl());
+        return $mail->line(__('Se non hai ricevuto il pacco rispondi a questa email o apri un ticket dalla tua area.'))
+            ->action(__('Vedi il tuo ordine'), $this->orderUrl());
     }
 }

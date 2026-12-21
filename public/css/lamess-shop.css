@@ -888,3 +888,7 @@ button.add.icon:hover,a.add.icon:hover{background:#d27a4d;color:var(--lm-ink);tr
 .mixbox-count.is-full b{color:var(--terra,#C2663A)}
 .line-mix{margin:4px 0 0;font-size:.85rem}
 .co-name .co-mix{display:block;margin-top:2px;font-size:12.5px;white-space:normal}
+
+/* Solo Incaricati: quanti clienti e mesi vale il prodotto */
+.pcard-inc{margin:4px 0 0;font-size:12.5px;color:var(--muted)}.pcard-inc b{color:var(--lm-terracotta);font-weight:600}
+.pdp-inc{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:rgb(194 102 58 / .08);font-size:14.5px}.pdp-inc b{font-weight:600}

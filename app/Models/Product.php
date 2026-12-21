@@ -470,6 +470,36 @@ class Product extends Model
         return 1;
     }
 
+    /** Testo per l'Incaricato su quanto vale l'acquisto di un pezzo, es. «1 cliente · 2 mesi». */
+    public function incaricatoValueLabel(): string
+    {
+        $clients = $this->customerCount();
+        $months = $this->customerValidityMonths();
+
+        return trans_choice(':n cliente|:n clienti', $clients, ['n' => $clients]).' · '.trans_choice(':n mese|:n mesi', $months, ['n' => $months]);
+    }
+
+    /** I mesi si sommano per ogni pezzo acquistato? (interruttore «months_per_piece», la variante eredita dal padre) */
+    public function monthsAddUpPerPiece(): bool
+    {
+        return $this->customerValidityMonthsFor(2) > $this->customerValidityMonths();
+    }
+
+    /** Testo per la scheda nel negozio: quello del prodotto, oppure quello comune a tutte le varianti; null se le varianti valgono in modo diverso. */
+    public function incaricatoCardLabel(): ?string
+    {
+        $variants = $this->hasVariants() ? $this->sellableVariants() : [];
+        $labels = [];
+        foreach ($variants as $v) {
+            $labels[$v->incaricatoValueLabel()] = true;
+        }
+        if ($labels === []) {
+            return $this->incaricatoValueLabel();
+        }
+
+        return count($labels) === 1 ? array_key_first($labels) : null;
+    }
+
     /** Questo prodotto rende cliente chi lo compra a prescindere dall'importo minimo del piano? (la variante eredita dal padre) */
     public function makesClient(): bool
     {

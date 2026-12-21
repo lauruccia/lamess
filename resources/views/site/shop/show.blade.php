@@ -46,6 +46,9 @@
   <p class="price big" data-v-price><b>€ {{ \App\Support\Money::eur($current->grossPriceFor(auth()->user())) }}</b>@if($current->compareAtGross()) <s>€ {{ \App\Support\Money::eur($current->compareAtGross()) }}</s> <span class="save">{{ __('Risparmi il :saving%', ['saving' => $saving]) }}</span>@endif</p>
   <p class="muted small vat-line">{{ __('IVA inclusa · spedizione calcolata al checkout') }}</p>
   @endif
+  @if($isIncaricato = \App\Support\ShopAccess::viewerIsIncaricato())
+  <p class="pdp-inc">{{ __('Per te Incaricato: vale') }} <b data-v-inc>{{ $current->incaricatoValueLabel() }}</b><span class="muted small" data-v-inc-note @unless($current->monthsAddUpPerPiece()) hidden @endunless> · {{ __('i mesi si sommano per ogni pezzo') }}</span></p>
+  @endif
   @if($product->description)<p class="pdp-lead">{{ $product->description }}</p>@endif
 
   @if($offers)
@@ -109,6 +112,7 @@
    <script type="application/json" id="variants-data">{!! json_encode($variants->map(fn ($v) => [
     'id' => $v->id, 'options' => array_values((array) $v->variant_options), 'sku' => $v->sku,
     'price' => $showPrices ? \App\Support\Money::eur($v->grossPriceFor(auth()->user())) : null, 'was' => $showPrices && $v->compareAtGross() ? \App\Support\Money::eur($v->compareAtGross()) : null, 'saving' => $showPrices ? $v->savingPercent(auth()->user()) : null,
+    'inc' => $isIncaricato ? $v->incaricatoValueLabel() : null, 'incPerPiece' => $isIncaricato && $v->monthsAddUpPerPiece(),
     'soldOut' => $v->isSoldOut(), 'low' => $v->isLowStock(), 'max' => $v->availableQty(), 'img' => $v->imagePaths() ? \App\Models\Product::mediaUrl($v->imagePaths()[0]) : null,
    ])->values(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
   @endif

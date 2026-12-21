@@ -1,5 +1,9 @@
 # Registro aggiornamenti
 
+## 2026-12-21 — Negozio: gli Incaricati vedono quanti clienti e mesi vale ogni prodotto
+- **Cosa c'è**: chi è Incaricato (scheda incaricato non cessata) vede nell'elenco del negozio «Vale **1 cliente · 2 mesi**» sotto il nome del prodotto e, nella pagina del prodotto, un riquadro «Per te Incaricato: vale 1 cliente · 2 mesi», con la nota «i mesi si sommano per ogni pezzo» quando l'interruttore «I pezzi moltiplicano i mesi» è acceso. I valori sono «Quanti clienti vale» e «Durata (mesi)» della scheda prodotto (vuoto = 1). Con le varianti il valore segue l'opzione scelta; nell'elenco compare solo se tutte le varianti valgono uguale. Clienti e visitatori non lo vedono.
+- File: `ShopAccess`, `Product`, viste `site/shop/_card`, `show`, `public/js/lamess-shop.js`, `public/css/lamess-shop.css`, manuali. Test: `IncaricatoProductValueTest` (3). Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-21 — Ordine dei prodotti nel negozio e descrizioni CoffeeRoom
 - **Ordine**: prima le box Lamèss (1, 5, 10 box, poi le altre), poi caffè in capsule, Box Tisane mista, le altre tisane gusto per gusto (200 e 400 dello stesso gusto vicini), poi il resto. Vale in tutto il negozio e dentro ogni categoria. Si fa con dati, non con codice: SQL `ordine_prodotti_211226.sql` (file di progetto) che imposta «Posizione in vetrina» (`sort_order`) e toglie «In evidenza» (che scavalcherebbe l'ordine), con copia di sicurezza in `products_backup_ordine_211226`.
 - **Codice**: anche la home (i 3 prodotti in vetrina) e l'elenco prodotti dell'«Ordine per altri» nel carrello seguono «Posizione in vetrina» invece dell'id o del nome. File: `SiteController`, `ShopController`. Test: `ExampleTest::test_home_shows_products_in_shop_position_order`.

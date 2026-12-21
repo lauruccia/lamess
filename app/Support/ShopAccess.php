@@ -22,4 +22,12 @@ final class ShopAccess
     {
         return Feature::enabled('site.shop') && (! self::loginRequired() || auth()->check());
     }
+
+    /** True se chi guarda è un Incaricato (scheda incaricato non cessata): solo lui vede quanti clienti e mesi vale un prodotto. I clienti non lo vedono. */
+    public static function viewerIsIncaricato(): bool
+    {
+        $consultant = auth()->user()?->consultant;
+
+        return $consultant !== null && $consultant->status !== 'terminated';
+    }
 }

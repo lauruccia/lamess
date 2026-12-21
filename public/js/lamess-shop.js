@@ -270,6 +270,8 @@
       if (form) form.hidden = v.soldOut;
       var login = $('.buy-login'); if (login) login.hidden = v.soldOut;
       if (skuEl) skuEl.textContent = v.sku;
+      var incEl = $('[data-v-inc]'), incNote = $('[data-v-inc-note]');
+      if (incEl && v.inc) { incEl.textContent = v.inc; if (incNote) incNote.hidden = !v.incPerPiece; }
       if (qty) { qty.max = v.max === null ? 99 : Math.max(1, v.max); if (!(parseInt(qty.value, 10) >= 1)) qty.value = 1; if (parseInt(qty.value, 10) > parseInt(qty.max, 10)) qty.value = qty.max; }
       var img = $('#gallery-img'), ph = $('.gallery-main .ph'), thumbs = $$('.gallery-thumbs button'), want = v.img || (thumbs[0] ? thumbs[0].getAttribute('data-src') : null);
       if (img) { if (want) { img.src = want; } img.hidden = !want; if (ph) ph.hidden = !!want; thumbs.forEach(function (b, i) { b.classList.toggle('on', !v.img && i === 0); }); }

@@ -17,6 +17,7 @@
  </a>
  <div class="pcard-body">
   <h3><a href="{{ $product->shopUrl() }}">{{ $product->displayName() }}</a></h3>
+  @if(\App\Support\ShopAccess::viewerIsIncaricato() && ($incLabel = $product->incaricatoCardLabel()))<p class="pcard-inc" title="{{ __('Quanti clienti e per quanti mesi vale l’acquisto: lo vedono solo gli Incaricati') }}">{{ __('Vale') }} <b>{{ $incLabel }}</b></p>@endif
   @if($product->description)<p class="pcard-desc">{{ $product->description }}</p>@endif
   <div class="pcard-foot">
    <div class="pcard-price">

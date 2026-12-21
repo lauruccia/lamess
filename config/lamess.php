@@ -170,6 +170,20 @@ return [
         'admin_mail_to' => env('LAMESS_ORDINI_MAIL_TO', 'ordini@lamèss.it'), // destinatari dell'avviso «Nuovo ordine» (virgole); vuoto = utenti admin e super admin
         'admin_mail_cc' => env('LAMESS_ORDINI_MAIL_CC', 'katiarossi@lamèss.it'), // in copia (virgole)
         'admin_mail_bcc' => env('LAMESS_ORDINI_MAIL_BCC', 'knmkosmos@gmail.com'), // in copia nascosta (virgole)
+        'auto_deliver_days' => 7, // ordini spediti da questi giorni diventano «consegnato» da soli (lamess:consegne, ogni giorno 07:00); 0 = spento
+        // Avvisi email sulla vita dell'ordine (OrderNotifier), uno per uno da Impostazioni → Email; comunque bloccati se mail_enabled è spento
+        'notify' => [
+            'processing' => true,           // cliente: ordine in preparazione
+            'delivered' => true,            // cliente: ordine consegnato (con scadenza per il reso)
+            'cancelled' => true,            // cliente: ordine non pagato annullato
+            'payment_failed' => true,       // cliente: carta rifiutata su un ordine singolo, con link per riprovare
+            'return_received' => true,      // cliente: conferma della richiesta di reso
+            'return_decision' => true,      // cliente: reso approvato o rifiutato
+            'refund_done' => true,          // cliente: rimborso eseguito
+            'admin_return_request' => true, // amministrazione: nuova richiesta di reso
+            'admin_dispute' => true,        // amministrazione: contestazione del pagamento su Stripe
+            'consultant_order' => true,     // incaricato: un suo cliente ha pagato un ordine
+        ],
     ],
     'subscription' => [
         'monthly_enabled' => true,   // il cliente può attivare l'abbonamento mensile (nuove sottoscrizioni; quelli già attivi proseguono)

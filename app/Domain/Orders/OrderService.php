@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Orders;
 
-use App\Domain\Access\Roles;
 use App\Domain\Audit\AuditLog;
 use App\Domain\Billing\InvoiceService;
 use App\Domain\Customers\AddressCheck;
@@ -27,9 +26,14 @@ use App\Models\Product;
 use App\Models\PvMovement;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Notifications\ClientOrderForConsultant;
 use App\Notifications\NewOrderAdmin;
+use App\Notifications\OrderCancelled;
+use App\Notifications\OrderDelivered;
 use App\Notifications\OrderPaid;
 use App\Notifications\OrderPaymentDetails;
+use App\Notifications\OrderPaymentFailed;
+use App\Notifications\OrderProcessing;
 use App\Notifications\OrderShipped;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -305,18 +309,18 @@ final class OrderService
     /** @return list<string> indirizzi di una voce di config separata da virgole (cc e ccn dell'avviso ordini) */
     public static function mailList(string $key): array
     {
-        return array_values(array_filter(array_map('trim', explode(',', (string) config($key)))));
+        return OrderNotifier::mailList($key);
     }
 
     /** @return list<string> LAMESS_ORDINI_MAIL_TO (virgole) oppure, se vuoto, email degli utenti admin e super admin */
     public function newOrderRecipients(): array
     {
-        $list = self::mailList('lamess.orders.admin_mail_to');
-        if ($list !== []) {
-            return $list;
-        }
+        return OrderNotifier::adminRecipients();
+    }
 
-        return User::role([Roles::ADMIN, Roles::SUPER_ADMIN])->whereNotNull('email')->pluck('email')->unique()->values()->all();
+    private function notifier(): OrderNotifier
+    {
+        return app(OrderNotifier::class);
     }
 
     /** Avvisa l'amministrazione di un nuovo ordine; non blocca mai chi ordina. */
@@ -372,6 +376,7 @@ final class OrderService
         }
         $declined = $error !== null && preg_match('/declin|rifiut|insufficient|expired|incorrect|card_/i', $error) === 1;
         $this->notifyAdminsNewOrder($order, $declined ? 'Pagamento rifiutato' : 'Errore di pagamento');
+        $this->notifier()->toCustomer($order, 'payment_failed', new OrderPaymentFailed($order, $declined));
     }
 
     /** Come sendPaymentDetails ma senza mai bloccare chi ordina: se l'invio non riesce resta una riga nel log e l'ordine prosegue (l'admin può rimandarla). */
@@ -595,6 +600,7 @@ final class OrderService
         } elseif (config('lamess.subscription.notify_admin_paid')) {
             $this->notifyAdminsNewOrder($order, NewOrderAdmin::SUBSCRIPTION_PAID);
         }
+        $this->notifier()->toConsultant($order, 'consultant_order', new ClientOrderForConsultant($order));
         $this->refreshCareerAfterPayment();
 
         return $order->refresh();
@@ -626,6 +632,10 @@ final class OrderService
             $order->update(['status' => 'cancelled']);
             OrderEvent::log($order, 'cancelled', 'Ordine annullato'.(Num::of((string) $order->tasca_used)->isPositive() ? ': compensi della Tasca restituiti (€ '.$order->tasca_used.')' : ''));
         });
+        // Gli ordini degli abbonamenti hanno i loro avvisi (addebito fallito, pausa): qui solo gli ordini singoli.
+        if ($order->subscription_id === null) {
+            $this->notifier()->toCustomer($order, 'cancelled', new OrderCancelled($order->refresh()));
+        }
 
         return $order->refresh();
     }
@@ -755,6 +765,7 @@ final class OrderService
         }
         $order->update(['status' => 'processing', 'processing_at' => now()]);
         OrderEvent::log($order, 'processing', 'Ordine in preparazione');
+        $this->notifier()->toCustomer($order, 'processing', new OrderProcessing($order));
 
         return $order->refresh();
     }
@@ -774,15 +785,41 @@ final class OrderService
         return $order->refresh();
     }
 
-    public function markDelivered(Order $order): Order
+    public function markDelivered(Order $order, bool $automatic = false): Order
     {
         if ($order->status !== 'shipped') {
             throw new OrderException('Si segna come consegnato solo un ordine spedito.');
         }
         $order->update(['status' => 'delivered', 'delivered_at' => now()]);
-        OrderEvent::log($order, 'delivered', 'Ordine consegnato');
+        OrderEvent::log($order, 'delivered', $automatic ? 'Ordine segnato come consegnato in automatico (consegna presunta dopo '.(int) config('lamess.orders.auto_deliver_days').' giorni dalla spedizione)' : 'Ordine consegnato');
+        $this->notifier()->toCustomer($order, 'delivered', new OrderDelivered($order));
 
         return $order->refresh();
+    }
+
+    /**
+     * Consegna presunta: gli ordini spediti da almeno $days giorni e non ancora segnati diventano «consegnato» (con avviso al cliente).
+     * Serve finché il corriere non comunica da solo la consegna; nella cronologia resta scritto che è automatica.
+     *
+     * @return int ordini aggiornati
+     */
+    public function autoDeliver(int $days): int
+    {
+        if ($days <= 0) {
+            return 0;
+        }
+        $done = 0;
+        $limit = now()->subDays($days);
+        foreach (Order::where('status', 'shipped')->whereNotNull('shipped_at')->where('shipped_at', '<=', $limit)->orderBy('id')->get() as $order) {
+            try {
+                $this->markDelivered($order, automatic: true);
+                $done++;
+            } catch (Throwable $e) {
+                Log::warning('Consegna automatica non riuscita', ['ordine' => $order->number, 'errore' => $e->getMessage()]);
+            }
+        }
+
+        return $done;
     }
 
     /** Nota interna: la vede solo il personale, mai il cliente. */

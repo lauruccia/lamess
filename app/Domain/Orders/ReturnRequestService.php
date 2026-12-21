@@ -5,14 +5,20 @@ declare(strict_types=1);
 namespace App\Domain\Orders;
 
 use App\Domain\Engine\Support\Num;
+use App\Models\CreditNote;
 use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\ReturnRequest;
 use App\Models\User;
+use App\Notifications\ReturnRequestAdmin;
+use App\Notifications\ReturnRequestDecided;
+use App\Notifications\ReturnRequestReceived;
 
 /** Richiesta di reso del cliente (entro N giorni dalla consegna) e decisione dell'admin. */
 final class ReturnRequestService
 {
+    public function __construct(private readonly OrderNotifier $notifier) {}
+
     public static function windowDays(): int
     {
         return (int) config('lamess.return_window_days', 14);
@@ -68,6 +74,8 @@ final class ReturnRequestService
         }
         $req = ReturnRequest::create(['order_id' => $order->id, 'user_id' => $user->id, 'items' => $clean, 'reason' => trim($reason)]);
         OrderEvent::log($order, 'return_requested', 'Il cliente ha richiesto un reso: '.trim($reason));
+        $this->notifier->toAdmins($order, 'admin_return_request', new ReturnRequestAdmin($req));
+        $this->notifier->toCustomer($order, 'return_received', new ReturnRequestReceived($req));
 
         return $req;
     }
@@ -79,5 +87,17 @@ final class ReturnRequestService
         }
         $req->update(['status' => ReturnRequest::REJECTED, 'admin_note' => $note ?: null, 'decided_at' => now()]);
         OrderEvent::log($req->order, 'return_rejected', 'Richiesta di reso rifiutata'.($note ? ': '.$note : '.'));
+        $this->notifier->toCustomer($req->order, 'return_decision', new ReturnRequestDecided($req->refresh()));
+    }
+
+    /** La richiesta è stata accolta: il reso (nota di credito) è già registrato; il cliente riceve l'esito con l'eventuale messaggio. */
+    public function approve(ReturnRequest $req, CreditNote $note, ?string $message = null): void
+    {
+        $req->refresh();
+        if ($req->status !== ReturnRequest::REQUESTED) {
+            throw new OrderException('Richiesta già gestita.');
+        }
+        $req->update(['status' => ReturnRequest::APPROVED, 'credit_note_id' => $note->id, 'admin_note' => filled($message) ? trim((string) $message) : null, 'decided_at' => now()]);
+        $this->notifier->toCustomer($req->order, 'return_decision', new ReturnRequestDecided($req->refresh()));
     }
 }

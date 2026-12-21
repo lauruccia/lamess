@@ -189,6 +189,13 @@ Ogni funzione che l'admin può accendere o spegnere da **Funzionalità e viste**
 - Paesi: `Countries::options()` dall'estensione intl (nomi in italiano). Foto su disco `local` in `shop/points`, servite dalla rotta `/media/shop/...` esistente.
 - Avviso: `LamessPointRequestedAdmin` ad admin e super admin (best-effort, solo con `lamess.mail_enabled`). Test: `tests/Feature/Points/LamessPointTest.php`.
 
+### Avvisi email sulla vita dell'ordine (`App\Domain\Orders\OrderNotifier`)
+- Un solo punto per le email di ordine nuove: `toCustomer()`, `toAdmins()` (stessi destinatari, cc e ccn dell'avviso «Nuovo ordine»; solo con `lamess.mail_enabled`), `toConsultant()` (beneficiario dell'ordine, mai se compra lui stesso). Ogni avviso ha l'interruttore `lamess.orders.notify.<chiave>` (acceso se manca, chiavi in `OrderNotifier::KEYS`, voci `order_notify_*` in `SystemSettings`, gruppo Email). Gli errori di invio finiscono nel log e non bloccano mai l'operazione.
+- Notifiche (base `OrderMailNotification`, in coda dopo il commit): `OrderProcessing` (`startProcessing`), `OrderDelivered` (`markDelivered`, anche automatico), `OrderCancelled` (`cancel`, solo ordini senza abbonamento), `OrderPaymentFailed` (`notifyPaymentFailed`, solo ordini singoli), `ReturnRequestReceived` + `ReturnRequestAdmin` (`ReturnRequestService::request`), `ReturnRequestDecided` (`reject` e il nuovo `approve`, usato dall'azione «Approva reso richiesto»), `RefundCompleted` (ogni `Refund` che diventa `done` in `RefundService`), `OrderDisputeAdmin` (`StripeWebhook::handleDispute`), `ClientOrderForConsultant` (`markPaid`).
+- Riepilogo dell'ordine nelle email (righe, spedizione, totale, indirizzo di consegna): trait `App\Notifications\Concerns\OrderSummary`, usato da `OrderPaid`, `OrderPaymentDetails`, `OrderPaymentFailed`; `shippingAddressLine()` serve anche a `NewOrderAdmin`.
+- Consegna presunta: `OrderService::autoDeliver($days)` e comando `lamess:consegne` (ogni giorno 07:00), giorni in `lamess.orders.auto_deliver_days` (predefinito 7, 0 = spento). Quando arriverà l'integrazione con il corriere, la consegna vera chiamerà `markDelivered()`.
+- Test: `tests/Feature/Shop/OrderNotificationsTest.php` e la contestazione in `RefundsOutsidePortalTest`.
+
 ## 8. Anagrafica, onboarding, ordini e pagamenti
 
 ```

@@ -11,6 +11,8 @@ use App\Models\Order;
 use App\Models\OrderEvent;
 use App\Models\Payment;
 use App\Models\Refund;
+use App\Notifications\RefundCompleted;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -26,7 +28,7 @@ final class RefundService
     public const EXTERNAL = 'Rimborso eseguito fuori dal portale';
 
     /** Rimborsi già eseguiti fuori dal portale e non ancora collegati a una nota di credito: fattura e compensi non sono stati stornati. */
-    public static function externalPending(Order $order): \Illuminate\Support\Collection
+    public static function externalPending(Order $order): Collection
     {
         return Refund::where('order_id', $order->id)->whereNull('credit_note_id')->where('status', Refund::DONE)->where('reason', 'like', self::EXTERNAL.'%')->get();
     }
@@ -87,6 +89,7 @@ final class RefundService
         }
         $refund->update(['status' => Refund::DONE, 'provider_ref' => filled($reference) ? $reference : $refund->provider_ref, 'error' => null, 'refunded_at' => now()]);
         OrderEvent::log($refund->order, 'refund_done', 'Rimborso di € '.self::eur($refund->amount).' ('.OrderService::methodLabel($refund->method).') segnato come eseguito'.(filled($reference) ? " · rif. {$reference}" : ''));
+        $this->notifyDone($refund);
 
         return $refund->refresh();
     }
@@ -103,6 +106,7 @@ final class RefundService
             $credit = $this->tasca->refund($order, $amount);
             $refund->update(['status' => Refund::DONE, 'provider_ref' => 'tasca', 'error' => null, 'refunded_at' => now()]);
             OrderEvent::log($order, 'refund_done', 'Rimborso di € '.self::eur($amount).' (compensi della Tasca): restituiti € '.self::eur((string) $credit).' nella Tasca, utilizzabili solo per acquisti');
+            $this->notifyDone($refund);
 
             return;
         }
@@ -121,18 +125,28 @@ final class RefundService
         if ($result === null) {
             // Nessun rimborso automatico per questo metodo: resta da eseguire a mano.
             $refund->update(['status' => Refund::PENDING, 'error' => null]);
-            OrderEvent::log($order, 'refund_pending', "Rimborso di € ".self::eur($amount)." da eseguire a mano ({$label})");
+            OrderEvent::log($order, 'refund_pending', 'Rimborso di € '.self::eur($amount)." da eseguire a mano ({$label})");
 
             return;
         }
         if ($result->paid) {
             $refund->update(['status' => Refund::DONE, 'provider_ref' => $result->reference, 'error' => null, 'refunded_at' => now()]);
             OrderEvent::log($order, 'refund_done', 'Rimborso di € '.self::eur($amount)." eseguito ({$label})".($result->reference ? " · rif. {$result->reference}" : ''));
+            $this->notifyDone($refund);
 
             return;
         }
         $refund->update(['status' => Refund::FAILED, 'error' => $result->error]);
         OrderEvent::log($order, 'refund_failed', 'Rimborso di € '.self::eur($amount)." non riuscito ({$label}): ".($result->error ?: 'errore sconosciuto'));
+    }
+
+    /** Il cliente riceve un'email per ogni rimborso eseguito (con l'importo e dove lo ritrova). */
+    private function notifyDone(Refund $refund): void
+    {
+        $refund->refresh();
+        if ($refund->order !== null) {
+            app(OrderNotifier::class)->toCustomer($refund->order, 'refund_done', new RefundCompleted($refund));
+        }
     }
 
     private static function eur(string|int|float $v): string

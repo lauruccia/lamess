@@ -4,9 +4,9 @@
 # {{ $greeting }}
 @else
 @if ($level === 'error')
-# Ops, qualcosa è andato storto
+# {{ __('Ops, qualcosa è andato storto') }}
 @else
-# Ciao!
+# {{ __('Ciao!') }}
 @endif
 @endif
 
@@ -39,14 +39,14 @@
 @if (! empty($salutation))
 {{ $salutation }}
 @else
-Cordiali saluti,<br>
-Il team {{ config('app.name') }}
+{{ __('Cordiali saluti,') }}<br>
+{{ __('Il team :a', ['a' => config('app.name')]) }}
 @endif
 
 {{-- Subcopy --}}
 @isset($actionText)
 <x-slot:subcopy>
-Se il pulsante «{{ $actionText }}» non funziona, copia e incolla questo indirizzo nel tuo browser: <span class="break-all">[{{ \App\Support\Idn::pretty($displayableActionUrl) }}]({{ $actionUrl }})</span>
+{{ __('Se il pulsante «:b» non funziona, copia e incolla questo indirizzo nel tuo browser:', ['b' => $actionText]) }} <span class="break-all">[{{ \App\Support\Idn::pretty($displayableActionUrl) }}]({{ $actionUrl }})</span>
 </x-slot:subcopy>
 @endisset
 </x-mail::message>

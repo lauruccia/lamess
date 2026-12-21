@@ -34,15 +34,15 @@ class IvdLetterToSign extends Notification implements ShouldQueueAfterCommit
     public function toMail(object $notifiable): MailMessage
     {
         $mail = (new MailMessage)
-            ->subject(($this->reminder ? 'Promemoria: ' : '').'Firma la Lettera di Incarico Lamèss')
-            ->greeting('Ciao '.$notifiable->name.',')
-            ->line('devi firmare la Lettera di Incarico (versione '.$this->version->version.') con i documenti allegati.');
+            ->subject($this->reminder ? __('Promemoria: firma la Lettera di Incarico Lamèss') : __('Firma la Lettera di Incarico Lamèss'))
+            ->greeting(__('Ciao :n,', ['n' => $notifiable->name]))
+            ->line(__('devi firmare la Lettera di Incarico (versione :v) con i documenti allegati.', ['v' => $this->version->version]));
         if (filled($this->version->change_summary)) {
-            $mail->line('**Cosa cambia:** '.$this->version->change_summary);
+            $mail->line(__('**Cosa cambia:** :c', ['c' => $this->version->change_summary]));
         }
 
         return $mail
-            ->line('Basta leggerla, spuntare le accettazioni e inserire il codice che ti arriva per email: ci vogliono pochi minuti.')
-            ->action('Leggi e firma', url('/area/lettera'));
+            ->line(__('Basta leggerla, spuntare le accettazioni e inserire il codice che ti arriva per email: ci vogliono pochi minuti.'))
+            ->action(__('Leggi e firma'), url('/area/lettera'));
     }
 }

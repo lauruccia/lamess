@@ -32,9 +32,11 @@ class StatementReady extends Notification implements ShouldQueueAfterCommit
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)->subject("Il tuo statino di {$this->periodCode} è pronto")
-            ->greeting('Ciao!')
-            ->line("Il mese {$this->periodCode} è stato chiuso e il tuo statino dei compensi è disponibile.")
-            ->action('Vedi lo statino', url('/area/statini/'.$this->periodCode));
+        $p = ['p' => $this->periodCode];
+
+        return (new MailMessage)->subject(__('Il tuo statino di :p è pronto', $p))
+            ->greeting(__('Ciao!'))
+            ->line(__('Il mese :p è stato chiuso e il tuo statino dei compensi è disponibile.', $p))
+            ->action(__('Vedi lo statino'), url('/area/statini/'.$this->periodCode));
     }
 }

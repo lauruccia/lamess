@@ -8,12 +8,16 @@ use Illuminate\Support\Facades\File;
 
 /**
  * Cerca nel codice i testi da tradurre: ogni `__('Testo italiano')` (e `@lang('…')`) nelle viste del sito e nel codice
- * dell'applicazione. Il back-office, le email dei pacchetti e i PDF fiscali restano in italiano e non si scandiscono.
+ * dell'applicazione, comprese le cornici delle email (`vendor/mail`, `vendor/notifications`). Il back-office e i PDF fiscali
+ * restano in italiano e non si scandiscono.
  */
 class StringScanner
 {
     /** @var list<string> cartelle di viste che non si traducono */
     private const SKIP_VIEWS = ['filament', 'vendor', 'pdf'];
+
+    /** @var list<string> cartelle dentro `vendor` che invece si traducono: la cornice delle email (saluti, piè di pagina) */
+    private const VENDOR_VIEWS = ['vendor/mail', 'vendor/notifications'];
 
     /** @var list<string> cartelle del codice che non contengono testi per il pubblico */
     private const SKIP_APP = ['Filament', 'Console', 'Domain/I18n'];
@@ -62,7 +66,8 @@ class StringScanner
         $files = [];
         foreach (File::allFiles(resource_path('views')) as $f) {
             $rel = str_replace('\\', '/', $f->getRelativePathname());
-            if (! str_ends_with($rel, '.php') || in_array(explode('/', $rel)[0], self::SKIP_VIEWS, true)) {
+            $vendorMail = array_filter(self::VENDOR_VIEWS, fn (string $dir) => str_starts_with($rel, $dir.'/')) !== [];
+            if (! str_ends_with($rel, '.php') || (! $vendorMail && in_array(explode('/', $rel)[0], self::SKIP_VIEWS, true))) {
                 continue;
             }
             $files[] = $f->getPathname();

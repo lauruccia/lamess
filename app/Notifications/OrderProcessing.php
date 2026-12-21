@@ -11,10 +11,12 @@ class OrderProcessing extends OrderMailNotification
 {
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)->subject("Ordine {$this->order->number}: in preparazione")
-            ->greeting('Stiamo preparando il tuo pacco')
-            ->line("L'ordine {$this->order->number} è in preparazione nel nostro magazzino.")
-            ->line('Appena lo affidiamo al corriere riceverai un\'email con il codice di tracciamento.')
-            ->action('Vedi il tuo ordine', $this->orderUrl());
+        $n = ['n' => $this->order->number];
+
+        return (new MailMessage)->subject(__('Ordine :n: in preparazione', $n))
+            ->greeting(__('Stiamo preparando il tuo pacco'))
+            ->line(__('L\'ordine :n è in preparazione nel nostro magazzino.', $n))
+            ->line(__('Appena lo affidiamo al corriere riceverai un\'email con il codice di tracciamento.'))
+            ->action(__('Vedi il tuo ordine'), $this->orderUrl());
     }
 }

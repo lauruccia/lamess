@@ -21,7 +21,7 @@
 {{-- Footer --}}
 <x-slot:footer>
 <x-mail::footer>
-KADEO GROUP – Tutti i diritti riservati.<br>CONSORZIO KADEO GROUP - VIA G FERRARIS 63 - AREZZO - P.IVA 02530190517 ● PEC: kadeogroup@pec.it
+KADEO GROUP – {{ __('Tutti i diritti riservati.') }}<br>CONSORZIO KADEO GROUP - VIA G FERRARIS 63 - AREZZO - P.IVA 02530190517 ● PEC: kadeogroup@pec.it
 </x-mail::footer>
 </x-slot:footer>
 </x-mail::layout>

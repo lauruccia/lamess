@@ -17,7 +17,7 @@ final class ConsultantDocumentsMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Documenti dal Consorzio');
+        return new Envelope(subject: __('Documenti dal Consorzio'));
     }
 
     public function content(): Content

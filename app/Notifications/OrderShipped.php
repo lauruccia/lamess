@@ -31,13 +31,16 @@ class OrderShipped extends Notification implements ShouldQueueAfterCommit
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)->subject("Ordine {$this->order->number}: spedito")
-            ->greeting('Il tuo ordine è in viaggio!')
-            ->line("L'ordine {$this->order->number} è stato affidato al corriere".($this->order->carrier ? " {$this->order->carrier}" : '').' e arriverà all\'indirizzo di spedizione indicato.');
+        $n = ['n' => $this->order->number, 'c' => (string) $this->order->carrier];
+        $mail = (new MailMessage)->subject(__('Ordine :n: spedito', $n))
+            ->greeting(__('Il tuo ordine è in viaggio!'))
+            ->line($this->order->carrier
+                ? __('L\'ordine :n è stato affidato al corriere :c e arriverà all\'indirizzo di spedizione indicato.', $n)
+                : __('L\'ordine :n è stato affidato al corriere e arriverà all\'indirizzo di spedizione indicato.', $n));
         if (filled($this->order->tracking_code)) {
-            $mail->line("Codice di tracciamento: **{$this->order->tracking_code}**");
+            $mail->line(__('Codice di tracciamento: **:t**', ['t' => $this->order->tracking_code]));
         }
 
-        return $mail->action('Vedi il tuo ordine', url("/area/ordini/{$this->order->id}"));
+        return $mail->action(__('Vedi il tuo ordine'), url("/area/ordini/{$this->order->id}"));
     }
 }

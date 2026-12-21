@@ -17,19 +17,19 @@ trait OrderSummary
     protected function addOrderSummary(MailMessage $mail, Order $o): MailMessage
     {
         $o->loadMissing('items');
-        $mail->line('**Riepilogo dell\'ordine '.$o->number.'**');
+        $mail->line(__('**Riepilogo dell\'ordine :n**', ['n' => $o->number]));
         foreach ($o->items->whereNull('parent_item_id') as $it) {
-            $price = $it->is_gift ? 'omaggio' : '€ '.Money::eur((string) OrderService::grossUnit($it)->multipliedBy((int) $it->qty));
+            $price = $it->is_gift ? __('omaggio') : '€ '.Money::eur((string) OrderService::grossUnit($it)->multipliedBy((int) $it->qty));
             $mix = $it->mixSummary();
             $mail->line("• {$it->qty} × {$it->name}".($mix !== null ? " ({$mix})" : '')." · {$price}");
         }
         $shippingNet = Num::of((string) ($o->shipping_net ?? 0) ?: '0');
-        $mail->line('Spedizione: '.($shippingNet->isPositive() ? '€ '.Money::eur((string) PricedLine::gross($shippingNet, (string) ($o->shipping_vat_rate ?? 0))) : 'gratuita'));
-        $mail->line('**Totale: € '.Money::eur($o->total).'** (IVA inclusa)');
+        $mail->line(__('Spedizione: :s', ['s' => $shippingNet->isPositive() ? '€ '.Money::eur((string) PricedLine::gross($shippingNet, (string) ($o->shipping_vat_rate ?? 0))) : __('gratuita')]));
+        $mail->line(__('**Totale: € :t** (IVA inclusa)', ['t' => Money::eur($o->total)]));
 
         $address = self::shippingAddressLine($o);
         if ($address !== '—') {
-            $mail->line('**Consegna a:** '.$address);
+            $mail->line(__('**Consegna a:** :a', ['a' => $address]));
         }
 
         return $mail;

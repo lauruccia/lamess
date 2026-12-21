@@ -21,23 +21,23 @@ class ReturnRequestDecided extends OrderMailNotification
         $rq = $this->request;
         $n = $this->order->number;
         if ($rq->status === ReturnRequest::APPROVED) {
-            $mail = (new MailMessage)->subject("Ordine {$n}: reso approvato")
-                ->greeting('Il tuo reso è stato approvato')
-                ->line("Abbiamo accettato la richiesta di reso per l'ordine {$n}.");
+            $mail = (new MailMessage)->subject(__('Ordine :n: reso approvato', ['n' => $n]))
+                ->greeting(__('Il tuo reso è stato approvato'))
+                ->line(__('Abbiamo accettato la richiesta di reso per l\'ordine :n.', ['n' => $n]));
             if ($rq->creditNote !== null) {
-                $mail->line('Abbiamo emesso la nota di credito '.$rq->creditNote->number.' di € '.Money::eur($rq->creditNote->total).'.');
+                $mail->line(__('Abbiamo emesso la nota di credito :c di € :t.', ['c' => $rq->creditNote->number, 't' => Money::eur($rq->creditNote->total)]));
             }
-            $mail->line('Quando il rimborso sarà eseguito riceverai un\'altra email.');
+            $mail->line(__('Quando il rimborso sarà eseguito riceverai un\'altra email.'));
         } else {
-            $mail = (new MailMessage)->subject("Ordine {$n}: richiesta di reso non accolta")
-                ->greeting('La richiesta di reso non è stata accolta')
-                ->line("Non abbiamo potuto accettare la richiesta di reso per l'ordine {$n}.");
+            $mail = (new MailMessage)->subject(__('Ordine :n: richiesta di reso non accolta', ['n' => $n]))
+                ->greeting(__('La richiesta di reso non è stata accolta'))
+                ->line(__('Non abbiamo potuto accettare la richiesta di reso per l\'ordine :n.', ['n' => $n]));
         }
         if (filled($rq->admin_note)) {
-            $mail->line('**Messaggio:** '.$rq->admin_note);
+            $mail->line(__('**Messaggio:** :m', ['m' => $rq->admin_note]));
         }
 
-        return $mail->line('Per dubbi rispondi a questa email o apri un ticket dalla tua area.')
-            ->action('Vedi il tuo ordine', $this->orderUrl());
+        return $mail->line(__('Per dubbi rispondi a questa email o apri un ticket dalla tua area.'))
+            ->action(__('Vedi il tuo ordine'), $this->orderUrl());
     }
 }

@@ -45,19 +45,20 @@ class WithdrawalStatusMail extends Notification implements ShouldQueueAfterCommi
         $r = $this->request;
         $amount = WalletTransaction::format($r->gross, (string) $r->currency);
         $mail = new MailMessage;
+        $a = ['a' => $amount];
         if ($this->event === self::PAID) {
-            $mail->subject("Prelievo di {$amount} pagato")->line("Abbiamo pagato il tuo prelievo di {$amount}: {$amount} sono stati accreditati in KMoney e scalati dalla tua Tasca.");
+            $mail->subject(__('Prelievo di :a pagato', $a))->line(__('Abbiamo pagato il tuo prelievo di :a: :a sono stati accreditati in KMoney e scalati dalla tua Tasca.', $a));
             if (filled($r->payment_reference)) {
-                $mail->line('Riferimento: '.$r->payment_reference);
+                $mail->line(__('Riferimento: :r', ['r' => $r->payment_reference]));
             }
         } elseif ($this->event === self::REJECTED) {
-            $mail->subject("Prelievo di {$amount} respinto")->line("La tua richiesta di prelievo di {$amount} non è stata accettata.")
-                ->line('Motivo: '.($r->rejection_reason ?: '—'))->line('Il saldo non è stato toccato: resta tutto disponibile nella Tasca.');
+            $mail->subject(__('Prelievo di :a respinto', $a))->line(__('La tua richiesta di prelievo di :a non è stata accettata.', $a))
+                ->line(__('Motivo: :m', ['m' => $r->rejection_reason ?: '—']))->line(__('Il saldo non è stato toccato: resta tutto disponibile nella Tasca.'));
         } else {
-            $mail->subject("Richiesta di prelievo di {$amount} ricevuta")->line("Abbiamo ricevuto la tua richiesta di prelievo di {$amount}.")
-                ->line('La trovi nella Tasca con il suo stato. Ti avvisiamo quando viene pagata.');
+            $mail->subject(__('Richiesta di prelievo di :a ricevuta', $a))->line(__('Abbiamo ricevuto la tua richiesta di prelievo di :a.', $a))
+                ->line(__('La trovi nella Tasca con il suo stato. Ti avvisiamo quando viene pagata.'));
         }
 
-        return $mail->action('Apri la Tasca', url('/area/wallet'));
+        return $mail->action(__('Apri la Tasca'), url('/area/wallet'));
     }
 }

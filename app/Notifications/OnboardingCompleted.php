@@ -33,7 +33,7 @@ class OnboardingCompleted extends Notification implements ShouldQueueAfterCommit
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Onboarding completato')
-            ->line('Hai completato l\'onboarding: da ora puoi maturare tutte le commissioni previste e richiedere i pagamenti.');
+            ->subject(__('Onboarding completato'))
+            ->line(__('Hai completato l\'onboarding: da ora puoi maturare tutte le commissioni previste e richiedere i pagamenti.'));
     }
 }

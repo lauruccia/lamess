@@ -13,17 +13,18 @@ class ClientOrderForConsultant extends OrderMailNotification
     public function toMail(object $notifiable): MailMessage
     {
         $o = $this->order;
-        $mail = (new MailMessage)->subject('Nuovo ordine di un tuo cliente: '.($o->buyer?->name ?? $o->number))
-            ->greeting('Un tuo cliente ha fatto un ordine')
-            ->line(($o->buyer?->name ?? 'Un cliente').' ha completato l\'ordine '.$o->number.' di € '.Money::eur($o->total).'.');
+        $who = $o->buyer?->name ?? __('Un cliente');
+        $mail = (new MailMessage)->subject(__('Nuovo ordine di un tuo cliente: :c', ['c' => $o->buyer?->name ?? $o->number]))
+            ->greeting(__('Un tuo cliente ha fatto un ordine'))
+            ->line(__(':c ha completato l\'ordine :n di € :t.', ['c' => $who, 'n' => $o->number, 't' => Money::eur($o->total)]));
         foreach ($o->items->whereNull('parent_item_id') as $it) {
             $mail->line("• {$it->qty} × {$it->name}");
         }
         if ($o->subscription_id !== null) {
-            $mail->line('È un addebito del suo abbonamento.');
+            $mail->line(__('È un addebito del suo abbonamento.'));
         }
 
-        return $mail->line('Puoi seguire i tuoi clienti e i loro ordini dalla tua area.')
-            ->action('Vai alla tua area', url('/area'));
+        return $mail->line(__('Puoi seguire i tuoi clienti e i loro ordini dalla tua area.'))
+            ->action(__('Vai alla tua area'), url('/area'));
     }
 }

@@ -36,15 +36,15 @@ class PersonalPageActivation extends Notification implements ShouldQueueAfterCom
     {
         $until = $this->page->activation_expires_at?->setTimezone('Europe/Rome')->format('d/m/Y');
         if ($this->kind === 'activated') {
-            return (new MailMessage)->subject('La tua pagina personale è attiva')
-                ->line('Il Consorzio ha attivato la tua pagina personale'.($until ? ' fino al '.$until : '').'.')
-                ->line('Dalla tua area riservata puoi scrivere i testi, caricare la foto e metterla online.')
-                ->action('Apri «La mia pagina»', url('/area/pagina'));
+            return (new MailMessage)->subject(__('La tua pagina personale è attiva'))
+                ->line($until ? __('Il Consorzio ha attivato la tua pagina personale fino al :d.', ['d' => $until]) : __('Il Consorzio ha attivato la tua pagina personale.'))
+                ->line(__('Dalla tua area riservata puoi scrivere i testi, caricare la foto e metterla online.'))
+                ->action(__('Apri «La mia pagina»'), url('/area/pagina'));
         }
 
-        return (new MailMessage)->subject('La tua pagina personale sta per scadere')
-            ->line('L\'attivazione della tua pagina personale scade il '.$until.'. Dopo quella data la pagina non sarà più visibile.')
-            ->line('Per rinnovarla (un anno, '.number_format((float) config('lamess.personal_pages.price'), 2, ',', '.').' €) ricarica il conto KMoney se serve e acquista di nuovo il prodotto «Pagina Incaricato Lamèss» su KMoney, poi richiedi il rinnovo dalla tua area riservata.')
-            ->action('Rinnova la pagina', url('/area/pagina'));
+        return (new MailMessage)->subject(__('La tua pagina personale sta per scadere'))
+            ->line(__('L\'attivazione della tua pagina personale scade il :d. Dopo quella data la pagina non sarà più visibile.', ['d' => $until]))
+            ->line(__('Per rinnovarla (un anno, :p €) ricarica il conto KMoney se serve e acquista di nuovo il prodotto «Pagina Incaricato Lamèss» su KMoney, poi richiedi il rinnovo dalla tua area riservata.', ['p' => number_format((float) config('lamess.personal_pages.price'), 2, ',', '.')]))
+            ->action(__('Rinnova la pagina'), url('/area/pagina'));
     }
 }

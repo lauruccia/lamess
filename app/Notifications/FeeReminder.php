@@ -33,8 +33,8 @@ class FeeReminder extends Notification implements ShouldQueueAfterCommit
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Canone annuale in scadenza')
-            ->line('Il canone amministrativo annuale di '.number_format((float) $this->fee->amount, 2, ',', '.').' € scade tra '.$this->daysLeft.' giorni (il '.$this->fee->due_at->setTimezone('Europe/Rome')->format('d/m/Y').').')
-            ->line('Se non viene pagato, la Lettera di Incarico si risolve automaticamente.');
+            ->subject(__('Canone annuale in scadenza'))
+            ->line(__('Il canone amministrativo annuale di :a € scade tra :g giorni (il :d).', ['a' => number_format((float) $this->fee->amount, 2, ',', '.'), 'g' => $this->daysLeft, 'd' => $this->fee->due_at->setTimezone('Europe/Rome')->format('d/m/Y')]))
+            ->line(__('Se non viene pagato, la Lettera di Incarico si risolve automaticamente.'));
     }
 }

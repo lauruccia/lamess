@@ -329,6 +329,7 @@ In **Vendite → Ordini**: dalla riga di un ordine pagato «Stampa etichetta»; 
 - **Traduci le mancanti** (o «Traduci in automatico» per le righe scelte): usa il motore scelto in `.env` (`I18N_DRIVER`); le frasi tradotte così restano «automatiche» finché un traduttore non le **approva** («Segna come approvata» / «Approva le selezionate»).
 - **Scansione**: dopo una modifica alle pagine, «Cerca nuove stringhe» aggiunge le frasi che non ci sono ancora. «Esporta per il traduttore» e «Importa dal traduttore» scambiano un file CSV con il traduttore.
 - L'interruttore «Mostra le traduzioni non ancora riviste» è in *Impostazioni di sistema → Lingue*.
+- **Email**: le email per clienti e Incaricati partono nella lingua che l'utente ha scelto sul sito, se quella lingua è attiva (altrimenti in italiano); le email per l'amministrazione sono sempre in italiano. I testi delle email sono frasi come le altre: li trovi in *Traduzioni* (dopo «Cerca nuove stringhe») e li correggi da lì.
 
 ## Quando il sito mostra una pagina di errore
 Se qualcosa va storto sul server, il sito non mostra più un generico «errore 500»: la pagina spiega **che cosa è successo**, **che cosa ne è stato dell'operazione** e **che cosa fare**. In fondo c'è sempre un **codice** (es. `LM-261112-1021-K7QD`).

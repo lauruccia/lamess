@@ -30,7 +30,7 @@ final class IncaricatoProductValueTest extends TestCase
         $this->actingAs($this->incaricato());
 
         $this->get('/negozio')->assertOk()->assertSee('2 clienti · 12 mesi');
-        $this->get('/negozio/'.$p->slug)->assertOk()->assertSee('Per te Incaricato')->assertSee('2 clienti · 12 mesi')->assertSee('i mesi si sommano per ogni pezzo');
+        $this->get('/negozio/'.$p->slug)->assertOk()->assertSee('2 clienti · 12 mesi')->assertSee('i mesi si sommano per ogni pezzo');
     }
 
     public function test_empty_values_show_the_defaults_in_singular(): void
@@ -47,9 +47,9 @@ final class IncaricatoProductValueTest extends TestCase
 
         $this->actingAs(User::factory()->create());
         $this->get('/negozio')->assertOk()->assertDontSee('12 mesi');
-        $this->get('/negozio/'.$p->slug)->assertOk()->assertDontSee('Per te Incaricato')->assertDontSee('12 mesi');
+        $this->get('/negozio/'.$p->slug)->assertOk()->assertDontSee('12 mesi');
 
         $this->actingAs($this->incaricato('terminated'));
-        $this->get('/negozio/'.$p->slug)->assertOk()->assertDontSee('Per te Incaricato');
+        $this->get('/negozio/'.$p->slug)->assertOk()->assertDontSee('12 mesi');
     }
 }

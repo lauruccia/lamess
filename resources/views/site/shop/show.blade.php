@@ -47,7 +47,7 @@
   <p class="muted small vat-line">{{ __('IVA inclusa · spedizione calcolata al checkout') }}</p>
   @endif
   @if($isIncaricato = \App\Support\ShopAccess::viewerIsIncaricato())
-  <p class="pdp-inc">{{ __('Per te Incaricato: vale') }} <b data-v-inc>{{ $current->incaricatoValueLabel() }}</b><span class="muted small" data-v-inc-note @unless($current->monthsAddUpPerPiece()) hidden @endunless> · {{ __('i mesi si sommano per ogni pezzo') }}</span></p>
+  <p class="pdp-inc">{{ __('Vale') }} <b data-v-inc>{{ $current->incaricatoValueLabel() }}</b><span class="muted small" data-v-inc-note @unless($current->monthsAddUpPerPiece()) hidden @endunless> · {{ __('i mesi si sommano per ogni pezzo') }}</span></p>
   @endif
   @if($product->description)<p class="pdp-lead">{{ $product->description }}</p>@endif
 

@@ -287,7 +287,7 @@ class ShopController extends Controller
         return [
             'priced' => $this->priced($r, $products), 'gifts' => $gifts, 'others' => $others, 'recipients' => $recipients, 'codes' => $this->codes($r),
             'names' => User::whereIn('id', array_keys($others))->pluck('name', 'id'), 'count' => $this->cartCount($r), 'mixTexts' => $this->mixTexts($r, $products),
-            'catalog' => $recipients ? Product::buyable()->orderBy('name')->get() : collect(),
+            'catalog' => $recipients ? Product::buyable()->orderBy('sort_order')->orderBy('name')->get() : collect(),
         ];
     }
 

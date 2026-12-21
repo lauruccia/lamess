@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Customers\ApplicationService;
 use App\Domain\Customers\CustomerService;
-use App\Domain\Customers\RegistrationGate;
 use App\Domain\Customers\ReferralInviteService;
 use App\Domain\Customers\ReferralResolver;
+use App\Domain\Customers\RegistrationGate;
 use App\Domain\Plan\HowItWorksData;
 use App\Http\Middleware\BlockSuspendedAccounts;
 use App\Models\Product;
@@ -17,6 +18,7 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
@@ -49,7 +51,7 @@ class SiteController extends Controller
     /** Home pubblica: presentazione del marchio, con accesso e registrazione (chi è già dentro trova il link alla sua area). */
     public function home(): View
     {
-        $featured = Product::onShelf()->with(['category', 'variants'])->orderBy('id')->limit(3)->get();
+        $featured = Product::onShelf()->with(['category', 'variants'])->orderByDesc('featured')->orderBy('sort_order')->orderBy('id')->limit(3)->get();
 
         return view('site.front.home', ['featured' => $featured]);
     }
@@ -106,7 +108,7 @@ class SiteController extends Controller
     }
 
     /** Avviso «registrazione solo su invito»: stato 403 e nessuna indicizzazione. */
-    private function registrationClosed(): \Illuminate\Http\Response
+    private function registrationClosed(): Response
     {
         return response()->view('site.register-closed', [], 403, ['X-Robots-Tag' => 'noindex, nofollow']);
     }
@@ -145,7 +147,7 @@ class SiteController extends Controller
         if ($application !== null) {
             // sponsor scelto dall'amministrazione (altrimenti l'incaricato «casa», se c'è): link e cookie del browser non contano
             $customer = $customers->register($data, $application->sponsor?->referral_code, null, null, null);
-            app(\App\Domain\Customers\ApplicationService::class)->markRegistered($application, $customer->user);
+            app(ApplicationService::class)->markRegistered($application, $customer->user);
         } else {
             $customer = $customers->register($data, $request->input('ref'), $request->cookie((string) config('lamess.referral_cookie_name')), $data['sponsor_code'] ?? null, $request->cookie((string) config('lamess.referral_invite_cookie_name')));
         }

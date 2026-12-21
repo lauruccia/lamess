@@ -6,6 +6,7 @@ namespace App\Notifications;
 
 use App\Models\Order;
 use App\Models\Subscription;
+use App\Notifications\Concerns\OrderSummary;
 use App\Support\Money;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -14,6 +15,7 @@ use Illuminate\Notifications\Notification;
 
 class OrderPaid extends Notification implements ShouldQueueAfterCommit
 {
+    use OrderSummary;
     use Queueable;
 
     public int $tries = 3;
@@ -37,6 +39,7 @@ class OrderPaid extends Notification implements ShouldQueueAfterCommit
             ->greeting('Grazie per il tuo ordine!')
             ->line("Abbiamo ricevuto il pagamento di {$this->paidText()} per l'ordine {$this->order->number}.")
             ->line('Stiamo preparando la tua spedizione: appena il pacco sarà affidato al corriere riceverai un\'altra email con il codice di tracciamento.');
+        $this->addOrderSummary($mail, $this->order);
         // Ordine di un abbonamento: dice quando sarà il prossimo addebito, così il cliente non ha sorprese.
         $sub = $this->order->subscription;
         if ($sub !== null && $sub->status !== Subscription::CANCELLED) {

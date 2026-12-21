@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Order;
+use App\Notifications\Concerns\OrderSummary;
 use App\Support\Money;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -18,6 +19,7 @@ use Illuminate\Notifications\Notification;
  */
 class OrderPaymentDetails extends Notification implements ShouldQueueAfterCommit
 {
+    use OrderSummary;
     use Queueable;
 
     public int $tries = 3;
@@ -63,6 +65,8 @@ class OrderPaymentDetails extends Notification implements ShouldQueueAfterCommit
             $mail->line(($kmoneyDue ? '**Passo 2 · Carta.** ' : '**Carta.** ').'Paga € '.Money::eur($rest).' con carta di credito o debito dalla pagina dell\'ordine: ci vuole un minuto.');
             $action = $kmoneyDue ? $action : 'Paga con carta';
         }
+
+        $this->addOrderSummary($mail, $o);
 
         return $mail->line('Per qualsiasi dubbio rispondi a questa email o apri un ticket dalla tua area.')->action($action, $url);
     }

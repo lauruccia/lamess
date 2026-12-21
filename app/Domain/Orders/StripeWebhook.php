@@ -10,6 +10,8 @@ use App\Models\OrderEvent;
 use App\Models\Payment;
 use App\Models\Refund;
 use App\Models\Subscription;
+use App\Notifications\OrderDisputeAdmin;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 
 /** Verifica della firma e gestione degli eventi Stripe relativi agli ordini. */
@@ -147,7 +149,7 @@ final class StripeWebhook
             return 'Il cliente ha inserito la carta ma non ha completato la conferma della banca (3D Secure, per esempio la notifica sull\'app o il codice SMS). Deve riaprire il pagamento e confermare.';
         }
         if (($s['status'] ?? '') === 'expired') {
-            $when = isset($s['expires_at']) ? ' il '.\Illuminate\Support\Carbon::createFromTimestamp((int) $s['expires_at'], 'Europe/Rome')->format('d/m/Y H:i') : '';
+            $when = isset($s['expires_at']) ? ' il '.Carbon::createFromTimestamp((int) $s['expires_at'], 'Europe/Rome')->format('d/m/Y H:i') : '';
 
             return 'La pagina di pagamento è scaduta'.$when.' senza che il cliente pagasse. L\'ordine non verrà mai pagato: annullalo e fai rifare l\'ordine al cliente.';
         }
@@ -230,9 +232,13 @@ final class StripeWebhook
 
             return 'dispute_closed';
         }
-        $due = isset($dispute['evidence_details']['due_by']) ? ' · rispondere entro il '.\Illuminate\Support\Carbon::createFromTimestamp((int) $dispute['evidence_details']['due_by'], 'Europe/Rome')->format('d/m/Y H:i') : '';
+        $due = isset($dispute['evidence_details']['due_by']) ? ' · rispondere entro il '.Carbon::createFromTimestamp((int) $dispute['evidence_details']['due_by'], 'Europe/Rome')->format('d/m/Y H:i') : '';
         OrderEvent::log($order, 'dispute', "CONTESTAZIONE su Stripe ({$id}) di € {$eur} · motivo: ".($dispute['reason'] ?? 'non indicato').$due.' · carica le prove dalla dashboard di Stripe', true);
         Log::warning('Stripe: contestazione (chargeback)', ['order' => $order->number, 'dispute' => $id, 'amount' => $eur]);
+        app(OrderNotifier::class)->toAdmins($order, 'admin_dispute', new OrderDisputeAdmin(
+            $order, $eur, (string) ($dispute['reason'] ?? 'non indicato'),
+            isset($dispute['evidence_details']['due_by']) ? Carbon::createFromTimestamp((int) $dispute['evidence_details']['due_by'], 'Europe/Rome')->format('d/m/Y H:i') : null,
+        ));
         $sub = $order->subscription_id ? Subscription::find($order->subscription_id) : null;
         if ($sub !== null && $sub->status === Subscription::ACTIVE) {
             try {

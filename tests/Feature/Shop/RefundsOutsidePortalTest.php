@@ -7,8 +7,8 @@ namespace Tests\Feature\Shop;
 use App\Domain\Orders\OrderService;
 use App\Domain\Orders\PaymentProvider;
 use App\Domain\Orders\PaymentResult;
-use App\Domain\Orders\RefundService;
 use App\Domain\Orders\RefundsCardPayments;
+use App\Domain\Orders\RefundService;
 use App\Domain\Orders\ReturnService;
 use App\Domain\Subscriptions\SubscriptionDigest;
 use App\Models\Order;
@@ -16,6 +16,7 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Refund;
 use App\Models\Subscription;
+use App\Notifications\OrderDisputeAdmin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\Support\ShopDb;
@@ -145,13 +146,16 @@ final class RefundsOutsidePortalTest extends TestCase
         $pi = (string) $order->payments()->where('status', 'paid')->value('provider_ref');
         $created = ['type' => 'charge.dispute.created', 'data' => ['object' => ['id' => 'dp_1', 'payment_intent' => $pi, 'amount' => 12300, 'reason' => 'fraudulent', 'evidence_details' => ['due_by' => now()->addDays(10)->timestamp]]]];
 
+        config(['lamess.mail_enabled' => true, 'lamess.orders.admin_mail_to' => 'ordini@example.test']);
         $this->hook($created)->assertOk();
+        Notification::assertSentOnDemandTimes(OrderDisputeAdmin::class, 1);
         $this->assertSame(Subscription::PAUSED, $sub->refresh()->status);
         $this->assertSame(1, $order->events()->where('type', 'dispute')->count());
         $this->assertStringContainsString('fraudulent', (string) $order->events()->where('type', 'dispute')->value('message'));
 
         $this->hook($created)->assertOk();
         $this->assertSame(1, $order->events()->where('type', 'dispute')->count(), 'notifica ripetuta: una sola nota');
+        Notification::assertSentOnDemandTimes(OrderDisputeAdmin::class, 1);
 
         $this->hook(['type' => 'charge.dispute.closed', 'data' => ['object' => ['id' => 'dp_1', 'payment_intent' => $pi, 'amount' => 12300, 'status' => 'lost']]])->assertOk();
         $this->assertStringContainsString('PERSA', (string) $order->events()->where('type', 'dispute_closed')->value('message'));

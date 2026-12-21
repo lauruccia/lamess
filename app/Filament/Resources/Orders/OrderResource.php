@@ -310,7 +310,7 @@ class OrderResource extends Resource
                     Toggle::make('shipping')->label('Rimborsa anche le spese di spedizione')->default(false)
                         ->visible(fn (Order $record) => (float) $record->shipping_net - (float) $record->shipping_refunded_net > 0),
                     Toggle::make('money')->label('Restituisci i soldi al cliente')->default(true),
-                    Textarea::make('note')->label('Messaggio per il cliente (facoltativo)'),
+                    Textarea::make('note')->label('Messaggio per il cliente (facoltativo, va nell\'email di esito)'),
                 ])
                 ->action(function (Order $record, array $data): void {
                     $rq = $record->returnRequests()->where('status', ReturnRequest::REQUESTED)->latest('id')->first();
@@ -319,12 +319,12 @@ class OrderResource extends Resource
                     }
                     $note = self::doReturn($record, array_map('intval', (array) $rq->items), (string) $rq->reason, (bool) ($data['restock'] ?? false), (bool) ($data['shipping'] ?? false), (bool) ($data['money'] ?? false));
                     if ($note) {
-                        $rq->update(['status' => ReturnRequest::APPROVED, 'credit_note_id' => $note->id, 'admin_note' => ($data['note'] ?? null) ?: null, 'decided_at' => now()]);
+                        app(ReturnRequestService::class)->approve($rq, $note, ($data['note'] ?? null) ?: null);
                     }
                 }),
             Action::make('rejectReturn')->authorize('orders.manage')->label('Rifiuta reso richiesto')->icon('heroicon-o-x-circle')->color('gray')
                 ->visible(fn (Order $record) => $record->returnRequests()->where('status', ReturnRequest::REQUESTED)->exists())
-                ->schema([Textarea::make('note')->label('Motivo del rifiuto (il cliente lo vede)')->required()])
+                ->schema([Textarea::make('note')->label('Motivo del rifiuto (il cliente lo riceve per email)')->required()])
                 ->action(fn (Order $record, array $data) => self::run(function () use ($record, $data): void {
                     $rq = $record->returnRequests()->where('status', ReturnRequest::REQUESTED)->latest('id')->firstOrFail();
                     app(ReturnRequestService::class)->reject($rq, (string) $data['note']);

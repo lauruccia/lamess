@@ -7,6 +7,7 @@ namespace App\Notifications;
 use App\Domain\Orders\OrderService;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
+use App\Notifications\Concerns\OrderSummary;
 use App\Support\Money;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -16,6 +17,7 @@ use Illuminate\Notifications\Notification;
 /** Avviso all'amministrazione: nuovo ordine o esito del pagamento (A: LAMESS_ORDINI_MAIL_TO oppure admin e super admin; Cc: LAMESS_ORDINI_MAIL_CC; Ccn: LAMESS_ORDINI_MAIL_BCC). */
 class NewOrderAdmin extends Notification implements ShouldQueueAfterCommit
 {
+    use OrderSummary;
     use Queueable;
 
     /** Esito usato per l'addebito riuscito di un abbonamento: l'email diventa «pacco da spedire». */
@@ -68,7 +70,8 @@ class NewOrderAdmin extends Notification implements ShouldQueueAfterCommit
             ->line('**Cliente:** '.($o->buyer?->name ?? '—').($o->buyer?->email ? " ({$o->buyer->email})" : ''))
             ->line('**Totale:** € '.Money::eur($o->total))
             ->line("**Pagamento:** {$method}")
-            ->line("**Stato del pagamento:** {$status}");
+            ->line("**Stato del pagamento:** {$status}")
+            ->line('**Spedire a:** '.self::shippingAddressLine($o));
         if (($cc = OrderService::mailList('lamess.orders.admin_mail_cc')) !== []) {
             $mail->cc($cc);
         }
@@ -101,7 +104,7 @@ class NewOrderAdmin extends Notification implements ShouldQueueAfterCommit
         }
         $mail->line('**Totale:** € '.Money::eur($o->total))
             ->line("**Pagamento:** {$method}")
-            ->line('**Spedire a:** '.$this->shippingAddress($o));
+            ->line('**Spedire a:** '.self::shippingAddressLine($o));
         foreach ($o->items->whereNull('parent_item_id') as $it) {
             $mail->line("• {$it->qty} × {$it->name}".($it->is_gift ? ' (omaggio)' : '').(($mix = $it->mixSummary()) !== null ? " - composizione: {$mix}" : ''));
         }
@@ -113,19 +116,5 @@ class NewOrderAdmin extends Notification implements ShouldQueueAfterCommit
         }
 
         return $mail->action('Apri l\'ordine', OrderResource::getUrl('view', ['record' => $o]));
-    }
-
-    /** Indirizzo di spedizione dell'ordine in una riga; se manca, quello di fatturazione. */
-    private function shippingAddress(Order $o): string
-    {
-        $billing = (array) ($o->billing ?? []);
-        $a = is_array($billing['shipping'] ?? null) && ! empty($billing['shipping']['address']) ? $billing['shipping'] : $billing;
-        if (empty($a['address'])) {
-            return '—';
-        }
-        $name = (string) (($a['recipient'] ?? '') ?: (($a['company_name'] ?? '') ?: trim(($a['first_name'] ?? '').' '.($a['last_name'] ?? ''))));
-        $parts = array_filter([$name, (string) $a['address'], trim(($a['zip'] ?? '').' '.($a['city'] ?? '')).(! empty($a['province']) ? ' ('.$a['province'].')' : ''), ! empty($a['phone']) ? 'tel. '.$a['phone'] : null]);
-
-        return implode(', ', $parts);
     }
 }

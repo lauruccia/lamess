@@ -86,8 +86,10 @@
     <fieldset class="mixbox" data-mix data-total="{{ $mixTotal }}" data-pieces="{{ $mixPieces }}">
      <legend>{{ __('Componi la tua box') }}</legend>
      <p class="muted small">{{ $mixPieces > 0 ? __('Scegli :n scatole da :p pezzi, anche tutte diverse.', ['n' => $mixTotal, 'p' => $mixPieces]) : __('Scegli :n scatole, anche tutte diverse.', ['n' => $mixTotal]) }}</p>
+     @php($mixChoices = $product->mixChoiceProducts())
+     @if($mixChoices->isEmpty())<p class="line-warn">{{ __('Al momento non ci sono gusti disponibili per questa box.') }}</p>@endif
      <ul class="mixbox-list">
-      @foreach($product->mixChoiceProducts() as $choice)
+      @foreach($mixChoices as $choice)
        @php($left = $choice->availableQty())
        @php($cap = $left === null ? $mixTotal : min($mixTotal, $left))
        <li class="mixbox-row @if($left === 0) is-out @endif">

@@ -1,5 +1,10 @@
 # Registro aggiornamenti
 
+## 2026-12-23 — Box componibile: i gusti di una box non si possono più eliminare
+- Un prodotto «scatola» scelto come gusto in una box componibile non mostra più «Elimina» (prima, eliminandolo, la box restava con il riquadro «Componi la tua box» vuoto). Per toglierlo si leva prima dall'elenco «Gusti tra cui scegliere» della box. Se una box resta senza gusti, la pagina lo dice invece di mostrare un riquadro vuoto.
+- File: `Product`, vista `site/shop/show`, manuale admin. Test: `MixBoxTest` (8).
+- **SQL: nessuno.** Per ricreare i gusti eventualmente eliminati: `sql/box_tisane_ripara_gusti_211226.sql` nei file del progetto.
+
 ## 2026-12-23 — «Diventa incaricato» ben visibile e aperto alle aziende
 - **Cliente**: «Diventa incaricato» è nel **menu dell'area** e in un **pulsante in cima alla Panoramica**. Prima c'era solo un riquadro in fondo alla colonna laterale (che resta). Lo vede anche chi ha un account senza profilo, che prima non poteva inviare la richiesta. Tutto sparisce insieme spegnendo «Area: «Diventa Incaricato»» in *Funzionalità e viste*.
 - **Aziende** (decisione di Laura): possono diventare incaricato, con la richiesta dal sito o con «Promuovi a incaricato» in Clienti. Firma il **rappresentante legale** (nome, cognome e nascita stanno nel profilo); la lettera riporta ragione sociale, partita IVA, sede e rappresentante. Identificativo: codice fiscale dell'azienda o partita IVA. Regime fiscale iniziale `vat_holder` (nessuna ritenuta). In «Modifica incaricato» la ragione sociale non viene sostituita dal nome del rappresentante.

@@ -9,6 +9,7 @@ use App\Domain\Features\Feature;
 use App\Domain\Network\ConsultantConversion;
 use App\Domain\Onboarding\IvdService;
 use App\Filament\Resources\Consultants\Pages\EditConsultant;
+use App\Filament\Resources\Customers\Pages\EditCustomer;
 use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Models\Consultant;
 use App\Models\IvdContract;
@@ -98,6 +99,19 @@ final class BecomeConsultantVisibilityTest extends TestCase
 
         $this->assertSame('Acme Srl', $consultant->refresh()->name);
         $this->assertSame('Verdi', $consultant->user->profile->last_name);
+    }
+
+    public function test_editing_a_company_customer_keeps_the_legal_representative(): void
+    {
+        $user = $this->client('company');
+        $user->profile->update(['birth_date' => '1985-03-01', 'birth_place' => 'Roma']);
+        $customer = app(CustomerService::class)->ensureCustomer($user, null);
+
+        Livewire::actingAs(User::factory()->role('super_admin')->create())->test(EditCustomer::class, ['record' => $customer->id])
+            ->fillForm(['phone' => '3331234567'])->call('save')->assertHasNoFormErrors();
+
+        $profile = $user->profile()->first();
+        $this->assertSame(['3331234567', 'Anna', 'Bianchi', '1985-03-01', 'Roma'], [$profile->phone, $profile->first_name, $profile->last_name, $profile->birth_date?->format('Y-m-d'), $profile->birth_place]);
     }
 
     public function test_consultants_do_not_see_it(): void

@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Auth;
 /**
  * «Accedi come»: il super_admin entra nel portale con l'account di un altro utente registrato (incaricato, cliente, admin) per vedere
  * ciò che vede lui e aiutarlo. È l'unico a poterlo fare; ogni ingresso e ogni ritorno finiscono nel log di audit, e finché è attivo
- * restano bloccati pagamenti, password, firme e dati bancari (middleware «impersonation.safe»): si guarda e si assiste, non si agisce al posto suo.
+ * restano bloccati pagamenti, password, firme, documenti e dati bancari (middleware «impersonation.safe»): si guarda e si assiste, non si agisce
+ * al posto suo. Fa eccezione la richiesta di prelievo, che passa poi dall'approvazione e nel log riporta chi l'ha fatta e per chi.
  */
 final class Impersonation
 {
@@ -39,6 +40,12 @@ final class Impersonation
     public static function canImpersonate(?User $admin, User $target): bool
     {
         return $admin !== null && $admin->isSuperAdmin() && $admin->getKey() !== $target->getKey();
+    }
+
+    /** La richiesta di prelievo per conto dell'incaricato: solo se chi ha fatto «Accedi come» è ancora super_admin. */
+    public static function canRequestWithdrawal(?Request $request = null): bool
+    {
+        return self::impersonator($request)?->isSuperAdmin() ?? false;
     }
 
     public static function start(Request $request, User $admin, User $target): void

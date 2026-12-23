@@ -11,14 +11,18 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Durante un «Accedi come» del super_admin non si fanno azioni al posto dell'utente che muovono soldi o identità:
- * pagamenti, KMoney, password, firma della lettera, IBAN e documenti, prelievi, cessioni.
+ * pagamenti, KMoney, password, firma della lettera, IBAN e documenti, cessioni.
+ *
+ * Unica eccezione, «impersonation.safe:prelievo»: la richiesta di prelievo, che va comunque approvata in «Prelievi su richiesta».
  */
 final class BlockWhileImpersonating
 {
-    public function handle(Request $request, Closure $next): Response
+    public const WITHDRAWAL = 'prelievo';
+
+    public function handle(Request $request, Closure $next, ?string $exception = null): Response
     {
-        if (Impersonation::active($request)) {
-            $message = 'Stai guardando il portale come un altro utente: questa azione (pagamenti, password, firme, dati bancari) è bloccata. Torna al tuo account per farla.';
+        if (Impersonation::active($request) && ! ($exception === self::WITHDRAWAL && Impersonation::canRequestWithdrawal($request))) {
+            $message = 'Stai guardando il portale come un altro utente: questa azione è bloccata. Può farla solo la persona dal proprio account.';
             if ($request->expectsJson()) {
                 return response()->json(['message' => $message], 403);
             }

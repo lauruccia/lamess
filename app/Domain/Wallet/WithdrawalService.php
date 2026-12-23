@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Wallet;
 
 use App\Domain\Access\Actor;
+use App\Domain\Access\Impersonation;
 use App\Domain\Access\Roles;
 use App\Domain\Audit\AuditLog;
 use App\Domain\Engine\Support\Num;
@@ -104,7 +105,8 @@ final class WithdrawalService
                 'iban' => $ky ? '' : (string) $c->iban, 'iban_holder' => $ky ? null : $c->iban_holder, 'bic' => $ky ? null : $c->bic, 'status' => WithdrawalRequest::REQUESTED, 'requested_at' => now(),
                 'due_by' => self::dueBy(CarbonImmutable::now())->format('Y-m-d'),
             ]);
-            AuditLog::record('withdrawal.requested', 'Prelievo di '.WalletTransaction::format($amount, $currency)." richiesto da {$c->code}", $r, ['netto' => $f['net'], 'valuta' => $currency]);
+            $by = Impersonation::impersonator();
+            AuditLog::record('withdrawal.requested', 'Prelievo di '.WalletTransaction::format($amount, $currency).($by === null ? " richiesto da {$c->code}" : " richiesto da {$by->email} per conto di {$c->code}"), $r, ['netto' => $f['net'], 'valuta' => $currency]);
 
             return $r;
         });

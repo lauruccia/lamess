@@ -179,7 +179,7 @@ Route::middleware(['auth', 'feature'])->prefix('area')->group(function () {
     Route::get('/pagina/pagamento', [PersonalPageController::class, 'payReturn'])->middleware('throttle:30,1');
     Route::get('/contest', [AreaContestController::class, 'index']);
     Route::get('/wallet', [WalletController::class, 'wallet']);
-    Route::post('/wallet/prelievo', [WalletController::class, 'withdraw'])->middleware('impersonation.safe')->middleware('throttle:10,1');
+    Route::post('/wallet/prelievo', [WalletController::class, 'withdraw'])->middleware('impersonation.safe:prelievo')->middleware('throttle:10,1');
     Route::post('/wallet/prelievo/{withdrawal}/documento', [WalletController::class, 'addDocument'])->middleware('impersonation.safe')->middleware('throttle:10,1');
     Route::get('/wallet/prelievo/{withdrawal}/documento', [WalletController::class, 'document']);
     Route::post('/wallet/prelievo/{withdrawal}/annulla', [WalletController::class, 'cancelWithdrawal'])->middleware('impersonation.safe')->middleware('throttle:10,1');

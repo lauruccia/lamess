@@ -1,5 +1,10 @@
 # Registro aggiornamenti
 
+## 2026-12-23 — Prelievo chiesto con «Accedi come»
+- Con «Accedi come» ora si può **chiedere un prelievo** (€ o KY) dalla Tasca dell'incaricato. Prima il portale rifiutava la richiesta senza mostrare alcun messaggio nella pagina. C'è una conferma con importo e nome; valgono i controlli normali e la richiesta va approvata in *Prelievi su richiesta*. Nel log resta chi l'ha fatta e per chi.
+- Restano bloccati pagamenti e ordini, abbonamenti, KMoney, profilo e password, firme, documenti (anche allegati al prelievo) e dati bancari. La **fascia arancione** ora li elenca, nelle sei lingue; nella Tasca un'azione bloccata mostra il motivo.
+- File: `BlockWhileImpersonating`, `Impersonation`, `ImpersonateAction`, `WalletController`, `WithdrawalService`, viste `site/layout` e `site/area/wallet`, `routes/web.php`, `lang/*.json`, manuali. Test: `ImpersonationTest`, `WalletWithdrawalsReceiptsTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-23 — Area incaricato: nascosto il periodo prima del portale
 - **Regola** (decisione di Laura): l'incaricato non vede più i dati dei compensi del sistema precedente. Nascosti: prelievi e ricevute prima del **16/10/2026**, statini mensili e «Dettaglio compensi» dei mesi prima di **ottobre 2026**, statini bonus delle settimane prima di quella del 16/10, «Ultimo statino» in Panoramica e «Residuo precedente» dei mesi nascosti. Anche gli indirizzi diretti e i PDF danno «pagina non trovata».
 - Ottobre 2026 resta visibile per intero. Non cambiano ordini, clienti e rete. In amministrazione resta tutto e nessun dato viene cancellato.

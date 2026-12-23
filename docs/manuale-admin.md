@@ -317,8 +317,12 @@ Un ordine rende cliente chi lo fa se **il totale dell'ordine raggiunge l'importo
 - **Un prodotto che deve fare cliente a prescindere dal prezzo**: accendi l'interruttore sulla scheda prodotto.
 - La migrazione `2026_11_05_100000_product_makes_client` aggiunge `makes_client` a `products`, `order_items` e `pv_movements` (vedi «Migrazioni senza terminale» per l'SQL).
 
-## Accedi come un altro utente (solo super_admin)
-Da **Utenti**, **Clienti** e **Incaricati** il pulsante «Accedi come» (conferma richiesta) ti porta nel portale con l'account scelto, per vedere ciò che vede lui. Una fascia arancione in alto ricorda dove sei; «Torna al mio account» rientra nel tuo. Durante l'accesso sono bloccati pagamenti, KMoney, password, firma della lettera, IBAN/documenti e prelievi. Ingresso e uscita sono nel log di audit (`impersonation.started` / `impersonation.stopped`) e le azioni compiute riportano anche il tuo nome.
+## Accedi come un altro utente (funzioni di sistema riservate)
+Da **Utenti**, **Clienti** e **Incaricati** il pulsante «Accedi come» (conferma richiesta) ti porta nel portale con l'account scelto, per vedere ciò che vede lui. Una fascia arancione in alto ricorda dove sei; «Torna al mio account» rientra nel tuo. Durante l'accesso sono bloccati pagamenti e ordini, abbonamenti, KMoney, profilo e password, firme, documenti e dati bancari: la fascia li elenca.
+
+**Prelievo per conto dell'incaricato**: dalla sua *Tasca* puoi inviare la richiesta di prelievo (€ o KY). Prima dell'invio il portale chiede conferma con importo e nome. Valgono gli stessi controlli di sempre (documento verificato, IBAN, minimo, disponibile) e la richiesta va comunque approvata in *Prelievi su richiesta*. L'incaricato riceve la solita email di conferma; il documento fiscale lo può aggiungere solo lui. Per ritirare una richiesta sbagliata usa *Rifiuta* in *Prelievi su richiesta*: «Annulla» nella Tasca resta riservato all'incaricato. Nel log di audit la riga `withdrawal.requested` dice chi ha fatto la richiesta e per chi.
+
+ Ingresso e uscita sono nel log di audit (`impersonation.started` / `impersonation.stopped`) e le azioni compiute riportano anche il tuo nome.
 
 ## Etichette di spedizione
 In **Vendite → Ordini**: dalla riga di un ordine pagato «Stampa etichetta»; selezionando più ordini «Stampa etichette (foglio A4)» ne mette 8 per foglio. Il formato è sempre lo stesso, quello di 8 etichette per foglio A4: un'etichetta sola occupa la prima casella del foglio, con le stesse dimensioni. Il destinatario è l'indirizzo di consegna dell'ordine (altrimenti la fatturazione); sotto l'indirizzo compaiono **telefono** (quello della consegna, altrimenti quello del profilo del cliente) ed **email** del cliente; il mittente è la ragione sociale in `LAMESS_COMPANY_*`. Gli ordini non ancora pagati o annullati vengono saltati.

@@ -28,7 +28,7 @@
  <div><h1>I miei clienti</h1><p class="sub">Le persone iscritte con il tuo link o assegnate a te. Vedi solo i recapiti, per aiutarle con i loro ordini.</p></div>
  <div class="pg-actions"><a class="btn accent" href="/area/referral">Condividi il link</a></div>
 </div>
-@if($all->isEmpty() && ! $selfRow)
+@if($all->isEmpty() && ! $selfRow && $rows->isEmpty())
  <section class="panel"><div class="empty"><span class="ico">@include('site.area._i', ['n' => 'users'])</span><div><strong>Nessun cliente per ora</strong><p>Quando qualcuno si registra con il tuo link referral comparirà qui. Il tuo link: <a href="{{ \App\Domain\Content\ReferralQr::url($c) }}">{{ \App\Domain\Content\ReferralQr::pretty($c) }}</a></p><a class="btn accent" href="/area/referral">Apri link e QR code</a></div></div></section>
 @else
  <div class="kpis">

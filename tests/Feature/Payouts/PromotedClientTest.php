@@ -177,6 +177,7 @@ final class PromotedClientTest extends TestCase
 
         $this->actingAs($this->sponsor->user)->get('/area/clienti')->assertOk()->assertSee('Ex Cliente')->assertSee('ora incaricato')
             ->assertSee('vale fino al 31/03/2027')->assertDontSee($user->email);
+        $this->get('/area/clienti?q=Cliente')->assertOk()->assertSee('Ex Cliente')->assertDontSee('Nessun cliente per ora');
         $this->get('/area/clienti?mese=2027-04')->assertOk()->assertDontSee('Ex Cliente');
         $this->get('/area/clienti?stato=senza-ordini')->assertOk()->assertDontSee('Ex Cliente');
 

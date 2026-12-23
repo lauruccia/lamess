@@ -259,7 +259,15 @@ class Product extends Model
 
         return ! OrderItem::where('product_id', $this->id)->exists()
             && ! KitComponent::where('component_product_id', $this->id)->exists()
-            && ! BundleRule::where('gift_product_id', $this->id)->orWhere('trigger_product_id', $this->id)->exists();
+            && ! BundleRule::where('gift_product_id', $this->id)->orWhere('trigger_product_id', $this->id)->exists()
+            && ! $this->isMixChoice();
+    }
+
+    /** È uno dei gusti di una box componibile: non si cancella (la box resterebbe senza gusti), al massimo si toglie dall'elenco della box. */
+    public function isMixChoice(): bool
+    {
+        return static::whereNotNull('mix_boxes')->whereNotNull('mix_choices')->get(['id', 'mix_boxes', 'mix_choices'])
+            ->contains(fn (Product $box) => in_array($this->id, $box->mixChoiceIds(), true));
     }
 
     public function tracksStock(): bool

@@ -166,4 +166,10 @@ final class MixBoxTest extends TestCase
         $this->assertSame([$this->ginseng->id, $this->camomilla->id], $p->mixChoiceIds());
         $this->assertSame(400, $p->mixPieces());
     }
+
+    public function test_a_flavour_used_by_a_box_cannot_be_deleted(): void
+    {
+        $this->assertFalse($this->detox->isDeletable());
+        $this->assertTrue($this->product('S20-ALTRO', '0', ['active' => false])->isDeletable());
+    }
 }

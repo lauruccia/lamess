@@ -12,6 +12,7 @@
     $lastOrder = $d['orders']['recent']->first();
     $kk = $progress['kosmos'] ?? null;
     $nt = $kk ? collect($kk['tiers'])->firstWhere('is_next', true) : null;
+    $canBecome = $user->canAskToBecomeConsultant() && \App\Domain\Features\AreaMenu::allows('area/diventa-incaricato');
     $walletOn = $c && $c->status === 'active' && \App\Domain\Wallet\WithdrawalService::enabled();
 @endphp
 
@@ -54,6 +55,7 @@
  </div>
  <div class="pg-actions">
   <a class="btn accent" href="/negozio">Vai al negozio</a>
+  @if($canBecome)<a class="btn" href="/area/diventa-incaricato">Diventa incaricato</a>@endif
   <a class="btn ghost" href="/area/assistenza">Serve aiuto?</a>
  </div>
 </div>
@@ -280,7 +282,7 @@
   </section>
   @endif
 
-  @if(! $c && $user->profile?->type === 'private' && \App\Domain\Features\AreaMenu::allows('area/diventa-incaricato'))
+  @if($canBecome)
    <section class="panel accent">
     <header><h2>Diventa Incaricato Lamèss</h2></header>
     <div class="panel-body">

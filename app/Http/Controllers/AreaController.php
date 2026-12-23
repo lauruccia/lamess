@@ -542,10 +542,11 @@ class AreaController extends Controller
     public function apply(Request $request, IvdService $ivd, ReferralResolver $resolver): RedirectResponse
     {
         ItalianProvinces::applyTo($request, 'province', 'country_code');
-        $data = $request->validate([
+        $company = $this->ensureProfile($request->user())->isCompany();
+        $data = $request->validate(($company ? ['first_name' => 'required|string|max:120', 'last_name' => 'required|string|max:120'] : []) + [
             'tax_code' => 'required', 'birth_date' => 'required|date', 'birth_place' => 'required', 'address' => 'required',
             'city' => 'required', 'zip' => 'required', 'province' => 'nullable', 'country_code' => 'nullable|size:2', 'phone' => 'nullable', 'pec' => 'nullable|email', 'sponsor_code' => 'nullable', 'accept' => 'accepted',
-        ], SiteController::MESSAGES);
+        ], SiteController::MESSAGES, SiteController::ATTRIBUTES);
         $locked = $this->lockedSponsor($request->user());
         if ($locked !== null) {
             $data['sponsor_code'] = null; // lo sponsor del link referral non si cambia
@@ -555,7 +556,7 @@ class AreaController extends Controller
             return back()->withInput()->withErrors(['sponsor_code' => 'Sponsor non trovato o non abilitato a sponsorizzare.']);
         }
         try {
-            $contract = $ivd->apply($request->user(), collect($data)->except(['sponsor_code', 'accept'])->all(), $sponsor);
+            $contract = $ivd->apply($request->user()->refresh(), collect($data)->except(['sponsor_code', 'accept'])->all(), $sponsor);
             $req = $ivd->requestSignature($contract);
         } catch (OnboardingException $e) {
             return back()->withInput()->withErrors(['tax_code' => $e->getMessage()]);

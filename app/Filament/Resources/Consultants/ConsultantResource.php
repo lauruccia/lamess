@@ -31,7 +31,6 @@ use App\Filament\Support\PasswordResetAction;
 use App\Filament\Support\RankHoldAction;
 use App\Filament\Support\SendDocumentsAction;
 use App\Models\Consultant;
-use App\Models\User;
 use App\Support\StatusLabels;
 use BackedEnum;
 use Carbon\Carbon;
@@ -114,7 +113,7 @@ class ConsultantResource extends Resource
                             ->helperText('Se resta vuoto entra senza sponsor. Non modificabile dopo l\'iscrizione.')->columnSpan(['md' => 4]),
                         DateTimePicker::make('since')->label('Firma Lettera IVD (ora italiana)')->timezone('Europe/Rome')->required()->default(now())->seconds(false)->columnSpan($half),
                     ]),
-                    Section::make('2 · Anagrafica')->description('Solo persone fisiche maggiorenni.')->columns($six)->schema([
+                    Section::make('2 · Anagrafica')->description('Per una persona maggiorenne. Un\'azienda si registra come cliente di tipo Azienda e si promuove da Clienti.')->columns($six)->schema([
                         TextInput::make('first_name')->label('Nome')->required()->visibleOn('create')->columnSpan($half),
                         TextInput::make('last_name')->label('Cognome')->required()->visibleOn('create')->columnSpan($half),
                         TextInput::make('name')->label('Nome e cognome')->required()->visibleOn('edit')->columnSpanFull(),

@@ -21,8 +21,27 @@ class Profile extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function isCompany(): bool
+    {
+        return $this->type === 'company';
+    }
+
+    /** Nome e cognome della persona: per un'azienda è il rappresentante legale. */
+    public function personName(): string
+    {
+        return trim("{$this->first_name} {$this->last_name}");
+    }
+
+    /** Codice che identifica l'intestatario dell'incarico: codice fiscale o, per un'azienda che non l'ha indicato, partita IVA. */
+    public function fiscalKey(): ?string
+    {
+        $key = filled($this->tax_code) ? $this->tax_code : ($this->isCompany() ? $this->vat_number : null);
+
+        return filled($key) ? mb_strtoupper(trim((string) $key)) : null;
+    }
+
     public function fullName(): string
     {
-        return $this->type === 'company' ? (string) $this->company_name : trim("{$this->first_name} {$this->last_name}");
+        return $this->isCompany() ? (string) $this->company_name : $this->personName();
     }
 }

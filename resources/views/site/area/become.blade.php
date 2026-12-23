@@ -5,7 +5,7 @@
 @php
     $step = $awaiting ? 2 : (($contract && in_array($contract->status, ['signed', 'accepted'])) ? 3 : 1);
 @endphp
-<div class="pg-head"><div><h1>Diventa Incaricato</h1><p class="sub">Solo le persone fisiche maggiorenni possono diventare Incaricati. Ci vogliono pochi minuti.</p></div></div>
+<div class="pg-head"><div><h1>Diventa Incaricato</h1><p class="sub">Possono diventare Incaricati le persone maggiorenni e le aziende, tramite il rappresentante legale. Ci vogliono pochi minuti.</p></div></div>
 <div class="split">
  <div class="stack">
   @if($awaiting)
@@ -66,6 +66,7 @@
    <div class="note note-ok"><div><strong>Domanda già in corso o incarico attivo</strong>Non serve fare altro qui: trovi tutto nella tua area.</div><a class="btn" href="/area">Torna alla tua area</a></div>
   @else
    @php($p = $user->profile)
+   @php($isCompany = $p?->isCompany() === true)
    @php($sp = $lockedSponsor ?? $user->customer?->consultant)
    <form method="post" action="/area/diventa-incaricato" class="stack">@csrf
     <section class="panel">
@@ -87,21 +88,25 @@
      <header><h2>2 · Dati anagrafici</h2></header>
      <div class="panel-body">
       <div class="form-grid">
-       <div><label for="b-nm">Nome e cognome</label><input id="b-nm" value="{{ $p?->fullName() }}" readonly></div>
+       <div><label for="b-nm">{{ $isCompany ? 'Ragione sociale' : 'Nome e cognome' }}</label><input id="b-nm" value="{{ $p?->fullName() ?: $user->name }}" readonly></div>
        <div><label for="b-em">Email</label><input id="b-em" value="{{ $user->email }}" readonly></div>
-       <div class="full"><label for="b-cf">Codice fiscale *</label><input id="b-cf" name="tax_code" value="{{ old('tax_code', $p?->tax_code) }}" autocapitalize="characters" required></div>
+       <div class="full"><label for="b-cf">{{ $isCompany ? 'Codice fiscale dell\'azienda (o partita IVA) *' : 'Codice fiscale *' }}</label><input id="b-cf" name="tax_code" value="{{ old('tax_code', $p?->fiscalKey()) }}" autocapitalize="characters" required></div>
+       @if($isCompany)
+       <div><label for="b-fn">Nome del rappresentante legale *</label><input id="b-fn" name="first_name" maxlength="120" value="{{ old('first_name', $p->first_name) }}" required></div>
+       <div><label for="b-ln">Cognome del rappresentante legale *</label><input id="b-ln" name="last_name" maxlength="120" value="{{ old('last_name', $p->last_name) }}" required></div>
+       @endif
        <div><label for="b-bd">Data di nascita *</label><input id="b-bd" type="date" name="birth_date" value="{{ old('birth_date', $p?->birth_date?->format('Y-m-d')) }}" max="{{ now()->subYears((int) config('lamess.adult_age'))->toDateString() }}" required></div>
        <div><label for="b-bp">Luogo di nascita *</label><input id="b-bp" name="birth_place" value="{{ old('birth_place', $p?->birth_place) }}" required></div>
       </div>
-      <p class="muted" style="margin:12px 0 0;font-size:13px">Nome ed email sono quelli del tuo account: si correggono dal profilo. Possono diventare incaricati solo persone fisiche maggiorenni.</p>
+      <p class="muted" style="margin:12px 0 0;font-size:13px">{{ $isCompany ? 'Ragione sociale ed email sono quelle del tuo account: si correggono dal profilo. Data e luogo di nascita sono del rappresentante legale, che firma la lettera e deve essere maggiorenne.' : 'Nome ed email sono quelli del tuo account: si correggono dal profilo. Devi essere maggiorenne.' }}</p>
      </div>
     </section>
 
     <section class="panel">
-     <header><h2>3 · Residenza e contatti</h2></header>
+     <header><h2>3 · {{ $isCompany ? 'Sede e contatti' : 'Residenza e contatti' }}</h2></header>
      <div class="panel-body">
       <div class="form-grid">
-       <div class="full"><label for="b-ad">Indirizzo di residenza *</label><input id="b-ad" name="address" value="{{ old('address', $p?->address) }}" autocomplete="street-address" required></div>
+       <div class="full"><label for="b-ad">{{ $isCompany ? 'Indirizzo della sede *' : 'Indirizzo di residenza *' }}</label><input id="b-ad" name="address" value="{{ old('address', $p?->address) }}" autocomplete="street-address" required></div>
        <div><label for="b-ci">Città *</label><input id="b-ci" name="city" value="{{ old('city', $p?->city) }}" required></div>
        <div class="form-grid" style="grid-template-columns:1fr 90px;gap:0 14px">
         <div><label for="b-zi">CAP *</label><input id="b-zi" name="zip" value="{{ old('zip', $p?->zip) }}" inputmode="numeric" required></div>

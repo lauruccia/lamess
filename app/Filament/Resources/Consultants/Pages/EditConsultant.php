@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Consultants\Pages;
 use App\Domain\Access\Superadmin;
 use App\Domain\Audit\AuditLog;
 use App\Domain\Career\CareerProgress;
+use App\Domain\Consultants\Consultant360;
 use App\Domain\Features\Feature;
 use App\Domain\Network\ConsultantAccess;
 use App\Domain\Network\NetworkException;
@@ -69,7 +70,7 @@ class EditConsultant extends EditRecord
     public static bool $formActionsAreSticky = true;
 
     /** Campi dell'anagrafica che stanno nel profilo dell'utente di accesso. */
-    private const PROFILE_FIELDS = ['first_name', 'last_name', 'birth_date', 'birth_place', 'address', 'city', 'zip', 'province', 'country_code', 'phone', 'pec'];
+    private const PROFILE_FIELDS = ['company_name', 'first_name', 'last_name', 'birth_date', 'birth_place', 'address', 'city', 'zip', 'province', 'country_code', 'phone', 'pec'];
 
     /** Dati personali e recapiti: senza un utente di accesso non hanno dove essere salvati, quindi servono insieme all'email. */
     private const NEEDS_ACCESS_FIELDS = ['birth_date', 'birth_place', 'phone', 'pec', 'address', 'city', 'zip', 'province'];
@@ -85,7 +86,7 @@ class EditConsultant extends EditRecord
     ];
 
     private const PROFILE_LABELS = [
-        'first_name' => 'Nome', 'last_name' => 'Cognome', 'birth_date' => 'Data di nascita', 'birth_place' => 'Luogo di nascita',
+        'company_name' => 'Ragione sociale', 'first_name' => 'Nome', 'last_name' => 'Cognome', 'birth_date' => 'Data di nascita', 'birth_place' => 'Luogo di nascita',
         'address' => 'Indirizzo', 'city' => 'Città', 'zip' => 'CAP', 'province' => 'Provincia', 'country_code' => 'Nazione', 'phone' => 'Telefono', 'pec' => 'PEC',
         'tax_code' => 'Codice fiscale (anagrafica)',
     ];
@@ -107,6 +108,7 @@ class EditConsultant extends EditRecord
     {
         $adult = now()->subYears((int) config('lamess.adult_age'))->toDateString();
         $divider = ['style' => 'border-bottom:1px solid rgba(187,180,175,.35);padding-bottom:1.25rem'];
+        $isCompany = fn (): bool => $this->accessUser()?->profile?->isCompany() === true;
         $noAccess = fn (): bool => $this->getRecord()->user_id === null;
         $needsEmail = fn (Get $get): bool => $noAccess() && collect(self::NEEDS_ACCESS_FIELDS)->contains(fn (string $f): bool => filled($get($f)));
         $dates = fn (DatePicker $d): DatePicker => $d->native(false)->displayFormat('d/m/Y')->format('Y-m-d')->closeOnDateSelection();
@@ -117,8 +119,9 @@ class EditConsultant extends EditRecord
             Tabs::make('Dati')->persistTabInQueryString('sezione')->columnSpanFull()->tabs([
                 Tab::make('Anagrafica')->icon(Heroicon::OutlinedUser)->schema([
                     Section::make('Dati personali')->description('Come compaiono nella lettera d\'incarico e nei documenti.')->aside()->contained(false)->extraAttributes($divider)->columns(2)->schema([
-                        TextInput::make('first_name')->label('Nome')->required()->maxLength(100),
-                        TextInput::make('last_name')->label('Cognome')->required()->maxLength(100),
+                        TextInput::make('company_name')->label('Ragione sociale')->required()->maxLength(190)->visible($isCompany)->columnSpanFull(),
+                        TextInput::make('first_name')->label(fn (): string => $isCompany() ? 'Nome del rappresentante legale' : 'Nome')->required(fn (): bool => ! $isCompany())->maxLength(100),
+                        TextInput::make('last_name')->label(fn (): string => $isCompany() ? 'Cognome del rappresentante legale' : 'Cognome')->required(fn (): bool => ! $isCompany())->maxLength(100),
                         TextInput::make('person_key')->label('Codice fiscale')->trim()->maxLength(20)->columnSpanFull()
                             ->extraInputAttributes(['style' => 'text-transform:uppercase'])
                             ->dehydrateStateUsing(fn ($state) => filled($state) ? mb_strtoupper(trim((string) $state)) : null)
@@ -286,7 +289,7 @@ class EditConsultant extends EditRecord
             return null;
         }
 
-        if (\App\Domain\Consultants\Consultant360::canSeeFullIban()) {
+        if (Consultant360::canSeeFullIban()) {
             return trim(chunk_split($iban, 4, ' '));
         }
 
@@ -329,9 +332,11 @@ class EditConsultant extends EditRecord
         unset($data['iban']);
         $user = $this->accessUser();
         $profile = $user === null ? null : Profile::query()->where('user_id', $user->id)->first();
-        [$first, $last] = array_pad(explode(' ', trim($c->name), 2), 2, '');
+        // il nome di un'azienda non si spezza in nome e cognome: quei campi sono del rappresentante legale
+        [$first, $last] = $profile?->isCompany() ? ['', ''] : array_pad(explode(' ', trim($c->name), 2), 2, '');
 
         return array_merge($data, [
+            'company_name' => $profile?->company_name,
             'first_name' => $profile?->first_name ?: $first,
             'last_name' => $profile?->last_name ?: $last,
             'birth_date' => $profile?->birth_date?->format('Y-m-d'),
@@ -345,7 +350,7 @@ class EditConsultant extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         /** @var Consultant $record */
-        $name = trim(($data['first_name'] ?? '').' '.($data['last_name'] ?? ''));
+        $name = filled($data['company_name'] ?? null) ? trim((string) $data['company_name']) : trim(($data['first_name'] ?? '').' '.($data['last_name'] ?? ''));
 
         // L'accesso è l'unico passaggio che può essere rifiutato per regole di business: se fallisce non si salva nulla.
         if ($record->user_id === null && filled($data['email'] ?? null)) {

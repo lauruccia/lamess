@@ -1,5 +1,10 @@
 # Registro aggiornamenti
 
+## 2026-12-23 — Area incaricato: nascosto il periodo prima del portale
+- **Regola** (decisione di Laura): l'incaricato non vede più i dati dei compensi del sistema precedente. Nascosti: prelievi e ricevute prima del **16/10/2026**, statini mensili e «Dettaglio compensi» dei mesi prima di **ottobre 2026**, statini bonus delle settimane prima di quella del 16/10, «Ultimo statino» in Panoramica e «Residuo precedente» dei mesi nascosti. Anche gli indirizzi diretti e i PDF danno «pagina non trovata».
+- Ottobre 2026 resta visibile per intero. Non cambiano ordini, clienti e rete. In amministrazione resta tutto e nessun dato viene cancellato.
+- File: `PortalStart` (nuovo), `Period::sincePortalStart`, `WithdrawalRequest`, `WalletController`, `AreaController`, `BonusStatementController`, `AreaDashboard`, `StatementService`, viste `site/layout` e `site/area/wallet`, manuali. Test: `PreviousSystemHiddenTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-23 — Tasca: i prelievi prima del 16/10/2026 sono solo storico
 - **Problema**: le richieste importate da Odoo e rimaste «Richiesto» o «Approvato» venivano sottratte dal disponibile, anche se i loro compensi non sono mai entrati nella Tasca. Esempio: saldo 40 €, vecchia richiesta da 167 €, disponibile 0 €.
 - **Regola** (decisione di Laura): i prelievi richiesti **prima del 16/10/2026** restano visibili ma non sono conteggiati. Vale per il disponibile, per gli acquisti con la Tasca, per i controlli in approvazione, per il numero di richieste da gestire nel menu e per la liquidazione agli eredi. Non si possono più approvare, rifiutare, annullare o segnare come pagati, neanche dalla pagina Pagamenti; sono indicati come «Storico». Stati, saldi e movimenti non cambiano.

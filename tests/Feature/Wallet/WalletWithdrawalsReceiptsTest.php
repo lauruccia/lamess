@@ -277,7 +277,7 @@ final class WalletWithdrawalsReceiptsTest extends TestCase
         $svc->request($a, '100'); // restano 88
     }
 
-    public function test_withdrawals_before_the_tasca_started_are_visible_but_never_counted_or_processed(): void
+    public function test_withdrawals_before_the_tasca_started_are_only_visible_to_the_back_office_and_never_counted(): void
     {
         [, $a] = $this->closedOctober();
         $this->admin();
@@ -303,7 +303,7 @@ final class WalletWithdrawalsReceiptsTest extends TestCase
         $this->assertSame(WithdrawalRequest::REQUESTED, $requested->refresh()->status);
         Livewire::test(ListWithdrawalRequests::class)->assertCanSeeTableRecords([$approved, $requested])->assertSee('Storico: non conteggiato')
             ->assertTableActionHidden('approve', $requested)->assertTableActionHidden('reject', $requested);
-        $this->actingAs($a->user)->get('/area/wallet')->assertOk()->assertSee('non conteggiata nella Tasca')->assertDontSee('/annulla');
+        $this->actingAs($a->user)->get('/area/wallet')->assertOk()->assertDontSee('1.000,00')->assertDontSee('/annulla');
 
         // le richieste nuove impegnano il saldo, dal 16/10 compreso
         $svc->approve($svc->request($a, '500'));

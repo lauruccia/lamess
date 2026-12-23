@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Carbon\CarbonImmutable;
+use App\Support\PortalStart;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,22 +53,16 @@ class WithdrawalRequest extends Model
         return WalletTransaction::format($this->gross, (string) ($this->currency ?: WalletTransaction::EUR));
     }
 
-    /** Avvio della Tasca, in UTC come le date salvate. */
-    public static function tascaStart(): CarbonImmutable
-    {
-        return CarbonImmutable::parse((string) config('lamess.tasca_started_on', '2026-10-16'), 'Europe/Rome')->utc();
-    }
-
-    /** Prelievo del sistema precedente: resta visibile, ma non impegna il saldo e non si lavora più. */
+    /** Prelievo del sistema precedente: resta visibile solo all'amministrazione, non impegna il saldo e non si lavora più. */
     public function isHistorical(): bool
     {
-        return $this->requested_at !== null && $this->requested_at->lt(self::tascaStart());
+        return $this->requested_at !== null && $this->requested_at->lt(PortalStart::at());
     }
 
     /** Solo i prelievi richiesti dall'avvio della Tasca in poi. */
     public function scopeCurrent(Builder $query): void
     {
-        $query->where('requested_at', '>=', self::tascaStart());
+        $query->where('requested_at', '>=', PortalStart::at());
     }
 
     /** Ancora impegna il saldo: richiesto o approvato ma non ancora pagato, escluso lo storico. */

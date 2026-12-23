@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Payouts;
 
-use App\Domain\Plan\LegacyPlan;
 use App\Domain\Engine\Support\Num;
+use App\Domain\Plan\LegacyPlan;
 use App\Models\Consultant;
 use App\Models\Period;
 use App\Models\Settlement;
@@ -61,7 +61,7 @@ final class StatementService
 
         $settlement = Settlement::with('payout')->where('period_id', $period->id)->where('consultant_id', $c->id)->first();
         $carried = BigDecimal::zero();
-        foreach (Settlement::where('consultant_id', $c->id)->where('status', 'open')->whereHas('period', fn ($p) => $p->where('code', '<', $period->code))->pluck('accrued') as $a) {
+        foreach (Settlement::where('consultant_id', $c->id)->where('status', 'open')->whereHas('period', fn ($p) => $p->sincePortalStart()->where('code', '<', $period->code))->pluck('accrued') as $a) {
             $carried = $carried->plus($a);
         }
 

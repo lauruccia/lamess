@@ -104,15 +104,15 @@
     <div class="list">
      @foreach($requests as $r)
       <div class="item" data-cur="{{ $r->currency ?: 'eur' }}">
-       <span class="main"><span class="t">{{ $r->grossLabel() }} <span class="st st-{{ in_array($r->status, ['paid','approved'], true) ? 'ok' : ($r->status === 'rejected' ? 'err' : 'warn') }}">{{ \App\Support\StatusLabels::label($r->status) }}</span>@if($r->isHistorical()) <span class="st">Storico</span>@endif</span>
-        <span class="m">Richiesta il {{ \App\Support\Ui::date($r->requested_at) }}@if($r->isKy()) · in KMoney, pagata a mano dall'amministrazione @else · netto previsto € {{ $eur($r->net) }}@if((float) $r->withholding) (ritenuta € {{ $eur($r->withholding) }})@endif @if($r->isHistorical()) · sistema precedente, non conteggiata nella Tasca @else · pagamento entro il {{ $r->due_by->format('d/m/Y') }}@endif @endif @if($r->status === 'paid' && $r->payment_reference) · rif. {{ $r->payment_reference }}@endif @if($r->status === 'rejected') · motivo: {{ $r->rejection_reason }}@endif</span></span>
+       <span class="main"><span class="t">{{ $r->grossLabel() }} <span class="st st-{{ in_array($r->status, ['paid','approved'], true) ? 'ok' : ($r->status === 'rejected' ? 'err' : 'warn') }}">{{ \App\Support\StatusLabels::label($r->status) }}</span></span>
+        <span class="m">Richiesta il {{ \App\Support\Ui::date($r->requested_at) }}@if($r->isKy()) · in KMoney, pagata a mano dall'amministrazione @else · netto previsto € {{ $eur($r->net) }}@if((float) $r->withholding) (ritenuta € {{ $eur($r->withholding) }})@endif · pagamento entro il {{ $r->due_by->format('d/m/Y') }}@endif @if($r->status === 'paid' && $r->payment_reference) · rif. {{ $r->payment_reference }}@endif @if($r->status === 'rejected') · motivo: {{ $r->rejection_reason }}@endif</span></span>
        <span class="end" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         @if($r->isKy())
         @elseif($r->document_path)<a href="/area/wallet/prelievo/{{ $r->id }}/documento">Documento: {{ $r->document_name }}</a>
         @elseif(in_array($r->status, ['requested','approved','paid'], true))
          <form method="post" action="/area/wallet/prelievo/{{ $r->id }}/documento" enctype="multipart/form-data" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">@csrf<input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" required aria-label="Documento fiscale"><button class="btn ghost" style="padding:7px 14px;font-size:13.5px">Aggiungi documento</button></form>
         @endif
-        @if($r->status === 'requested' && ! $r->isHistorical())<form method="post" action="/area/wallet/prelievo/{{ $r->id }}/annulla" onsubmit="return confirm('Annullare questa richiesta di prelievo?')">@csrf<button class="btn ghost" style="padding:7px 14px;font-size:13.5px">Annulla</button></form>@endif
+        @if($r->status === 'requested')<form method="post" action="/area/wallet/prelievo/{{ $r->id }}/annulla" onsubmit="return confirm('Annullare questa richiesta di prelievo?')">@csrf<button class="btn ghost" style="padding:7px 14px;font-size:13.5px">Annulla</button></form>@endif
        </span>
       </div>
      @endforeach

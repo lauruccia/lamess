@@ -81,7 +81,7 @@
     $isConsultant && \App\Domain\Contests\ContestProgress::hasAny($me->consultant) ? ['/area/contest', 'Contest', fn ($p) => str_starts_with($p, 'area/contest'), 'Compensi'] : null,
     $isConsultant ? ['/area/statini', 'Statini', fn ($p) => str_starts_with($p, 'area/statini'), 'Compensi'] : null,
     $isConsultant && \App\Domain\Wallet\WithdrawalService::enabled() ? ['/area/wallet', 'Tasca', fn ($p) => str_starts_with($p, 'area/wallet'), 'Compensi'] : null,
-    $isConsultant && (config('lamess.fiscal.receipts_enabled') || \App\Models\CommissionReceipt::where('consultant_id', $me->consultant->id)->exists()) ? ['/area/ricevute', 'Ricevute', fn ($p) => str_starts_with($p, 'area/ricevute'), 'Compensi'] : null,
+    $isConsultant && (config('lamess.fiscal.receipts_enabled') || \App\Models\CommissionReceipt::where('consultant_id', $me->consultant->id)->where('issued_at', '>=', \App\Support\PortalStart::at())->exists()) ? ['/area/ricevute', 'Ricevute', fn ($p) => str_starts_with($p, 'area/ricevute'), 'Compensi'] : null,
     $me?->canAskToBecomeConsultant() ? ['/area/diventa-incaricato', 'Diventa incaricato', fn ($p) => str_starts_with($p, 'area/diventa-incaricato'), null] : null,
     ['/area/ordini', 'Ordini', fn ($p) => str_starts_with($p, 'area/ordini'), 'Acquisti'],
     ['/area/abbonamenti', 'Abbonamenti', fn ($p) => str_starts_with($p, 'area/abbonamenti'), 'Acquisti'],

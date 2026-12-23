@@ -6,6 +6,11 @@
 - **Da verificare** con commercialista o legale: il testo della lettera e le dichiarazioni dell'art. 12 sono pensati per una persona fisica. La cessione del codice resta riservata alle persone fisiche.
 - File: `User`, `Profile`, `IvdService`, `ConsultantConversion`, `AreaController`, `CustomerResource`, `ConsultantResource`, `EditConsultant`, `EditCustomer` (salvando un'azienda restano i dati del rappresentante legale), viste `site/layout`, `site/area/home`, `site/area/become`, `pdf/ivd-letter`, `pdf/ivd-letter-version`, manuali. Test: `BecomeConsultantVisibilityTest` (8), `CustomersAndIvdTest`. Nessuna migrazione, **nessun SQL**.
 
+## 2026-12-21 — Traduzioni mancanti: mappa Lamèss Point e box componibile
+- Tradotti in inglese, tedesco, spagnolo, francese e olandese i 57 testi del sito che non avevano traduzione (pagina e mappa Lamèss Point, box componibile nel negozio e negli abbonamenti, «Vale 1 cliente · 2 mesi» per gli Incaricati) e i plurali «:n cliente», «:n mese», «:n box». Dopo il deploy, *Traduzioni → «Cerca nuove stringhe»* li porta nella tabella.
+- Il test `EmailTranslationsTest` ora controlla anche che **ogni** testo del sito abbia la traduzione in tutte le lingue: chi aggiunge una frase deve aggiungerla anche in `lang/en|de|es|fr|nl.json`.
+- File: `lang/*.json`, test, manuali. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-21 — Email a clienti e Incaricati nella lingua di chi le riceve
 - **Cosa c'è**: tutte le email per clienti e Incaricati (ordini, resi, rimborsi, abbonamenti, prelievi, statini, canone, candidatura, lettera di incarico, codice di firma, documenti KYC, inviti, accesso e recupero password, pagina personale, documenti dal Consorzio) e la cornice comune («Ciao!», «Cordiali saluti», «Il team Lamèss», «Tutti i diritti riservati») partono nella **lingua scelta dall'utente** (campo `locale`), se quella lingua è attiva; altrimenti in italiano. Le email per l'amministrazione restano in italiano.
 - **Traduzioni**: 240 frasi nuove in inglese, tedesco, spagnolo, francese e olandese nei file `lang/xx.json`, comprese le voci dei documenti KYC e i suggerimenti di correzione. Dopo il deploy, *Traduzioni → «Cerca nuove stringhe»* le porta nella tabella (stato «automatica»), da dove si possono rivedere e modificare come le altre frasi del sito.

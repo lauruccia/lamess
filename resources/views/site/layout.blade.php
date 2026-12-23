@@ -27,9 +27,9 @@
 @php(\App\Domain\Orders\PendingCart::pending(request()))
 @php($cartCount = array_sum((array) session('cart', [])) + array_sum(array_map('array_sum', (array) session('cart_others', []))))
 @if(\App\Domain\Access\Impersonation::active(request()) && $me)
-<div class="impersonation-bar" role="status" style="background:#b45309;color:#fff;padding:.5rem 1rem;display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.9rem">
+<div class="impersonation-bar" role="status" style="background:#b45309;color:#fff;padding:.5rem 1rem">
  <span>{!! __('Stai usando il portale come <b>:p</b> (:p2). Sono bloccati: pagamenti e ordini, abbonamenti, KMoney, profilo e password, firme, documenti e dati bancari.', ['p' => e($me->name ?: $me->email), 'p2' => e($me->email)]) !!}@if($isConsultant && \App\Domain\Wallet\WithdrawalService::enabled() && \App\Domain\Access\Impersonation::canRequestWithdrawal(request())) {{ __('Puoi chiedere un prelievo per questa persona dalla sua Tasca.') }}@endif</span>
- <form method="POST" action="{{ route('impersonation.stop') }}" style="margin:0">@csrf<button type="submit" style="background:#fff;color:#92400e;border:0;border-radius:6px;padding:.3rem .8rem;font-weight:600;cursor:pointer">{{ __('Torna al mio account') }}</button></form>
+ <form method="POST" action="{{ route('impersonation.stop') }}" style="margin:0">@csrf<button type="submit" style="background:#fff;color:#92400e;border:0;border-radius:6px;margin:0;padding:.3rem .8rem;font-weight:600;white-space:nowrap;cursor:pointer">{{ __('Torna al mio account') }}</button></form>
 </div>
 @endif
 <header class="site-header">
@@ -154,7 +154,9 @@
  </div></section>
 </div>
 @else
+{{-- I messaggi di esito si mostrano solo qui: le singole pagine non li ripetono. --}}
 @if(session('status'))<div class="ok">{{ session('status') }}</div>@endif
+@if(session('impersonation_blocked'))<div class="note note-err" role="alert"><div>{{ session('impersonation_blocked') }}</div></div>@endif
 @yield('content')
 @endif
 </main>

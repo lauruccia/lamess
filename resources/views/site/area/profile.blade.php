@@ -14,8 +14,6 @@
  </div>
 </div>
 
-@if(session('status'))<div class="note note-ok"><div>{{ session('status') }}</div></div>@endif
-
 <div class="split">
  <div class="stack">
   <form method="post" action="/area/profilo" class="panel">@csrf

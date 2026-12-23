@@ -1,5 +1,10 @@
 # Registro aggiornamenti
 
+## 2026-12-23 — Messaggi di conferma non più ripetuti
+- In **Tasca**, **I miei dati**, **Eventi** e **I miei abbonamenti** il messaggio di esito (per esempio «Richiesta di prelievo inviata») compariva due volte: ora solo in cima alla pagina. Anche l'avviso «questa azione è bloccata» di «Accedi come» si vede una volta sola, in tutte le pagine dell'area.
+- Fascia arancione di «Accedi come» più bassa: testo e pulsante affiancati, a capo solo sui telefoni.
+- File: viste `site/layout`, `site/area/{wallet,profile,events}`, `site/shop/subscriptions`, `BlockWhileImpersonating`, `lamess-site.css`. Test: `WalletWithdrawalsReceiptsTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-23 — Prelievo chiesto con «Accedi come»
 - Con «Accedi come» ora si può **chiedere un prelievo** (€ o KY) dalla Tasca dell'incaricato. Prima il portale rifiutava la richiesta senza mostrare alcun messaggio nella pagina. C'è una conferma con importo e nome; valgono i controlli normali e la richiesta va approvata in *Prelievi su richiesta*. Nel log resta chi l'ha fatta e per chi.
 - Restano bloccati pagamenti e ordini, abbonamenti, KMoney, profilo e password, firme, documenti (anche allegati al prelievo) e dati bancari. La **fascia arancione** ora li elenca, nelle sei lingue; nella Tasca un'azione bloccata mostra il motivo.

@@ -63,7 +63,7 @@ final class HardeningTest extends TestCase
 
         foreach (['/area/cessione', '/area/profilo'] as $url) {
             $this->actingAs($target)->withSession([Impersonation::SESSION_KEY => $admin->id])
-                ->from('/area')->post($url, [])->assertRedirect('/area')->assertSessionHasErrors('impersonation');
+                ->from('/area')->post($url, [])->assertRedirect('/area')->assertSessionHas('impersonation_blocked');
         }
     }
 

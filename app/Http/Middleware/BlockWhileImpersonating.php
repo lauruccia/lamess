@@ -27,7 +27,7 @@ final class BlockWhileImpersonating
                 return response()->json(['message' => $message], 403);
             }
 
-            return back()->withErrors(['order' => $message, 'kmoney' => $message, 'impersonation' => $message])->with('status', null);
+            return back()->with('impersonation_blocked', $message)->with('status', null);
         }
 
         return $next($request);

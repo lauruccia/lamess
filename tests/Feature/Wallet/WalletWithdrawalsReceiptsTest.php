@@ -484,11 +484,21 @@ final class WalletWithdrawalsReceiptsTest extends TestCase
         $this->post('/area/wallet/prelievo', ['amount' => '5'])->assertSessionHasErrors('amount');
         $this->post('/area/wallet/prelievo', ['amount' => '99999'])->assertSessionHasErrors('amount');
         $this->post('/area/wallet/prelievo', ['amount' => '50', 'document' => UploadedFile::fake()->create('f.pdf', 10, 'application/pdf')])->assertSessionHasErrors('document');
-        $this->post("/area/wallet/prelievo/{$w->id}/annulla")->assertSessionHasErrors('impersonation');
-        $this->post("/area/wallet/prelievo/{$w->id}/documento", ['document' => UploadedFile::fake()->create('f.pdf', 10, 'application/pdf')])->assertSessionHasErrors('impersonation');
+        $this->post("/area/wallet/prelievo/{$w->id}/annulla")->assertSessionHas('impersonation_blocked');
+        $this->post("/area/wallet/prelievo/{$w->id}/documento", ['document' => UploadedFile::fake()->create('f.pdf', 10, 'application/pdf')])->assertSessionHas('impersonation_blocked');
 
         $this->assertSame(1, WithdrawalRequest::count());
         $this->assertSame(WithdrawalRequest::REQUESTED, $w->refresh()->status);
+    }
+
+    public function test_outcome_and_blocked_messages_are_shown_only_once(): void
+    {
+        [, $a] = $this->closedOctober();
+        foreach (['/area/wallet', '/area/profilo', '/area/eventi', '/area/abbonamenti'] as $url) {
+            $html = $this->actingAs($a->user)->withSession(['status' => 'Esito di prova', 'impersonation_blocked' => 'Blocco di prova'])->get($url)->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, 'Esito di prova'), $url);
+            $this->assertSame(1, substr_count($html, 'Blocco di prova'), $url);
+        }
     }
 
     public function test_an_impersonator_who_is_no_longer_super_admin_cannot_request_a_withdrawal(): void
@@ -497,7 +507,7 @@ final class WalletWithdrawalsReceiptsTest extends TestCase
         $admin = User::factory()->role(Roles::ADMIN)->create();
 
         $this->actingAs($a->user)->withSession([Impersonation::SESSION_KEY => $admin->id])
-            ->post('/area/wallet/prelievo', ['amount' => '100'])->assertSessionHasErrors('impersonation');
+            ->post('/area/wallet/prelievo', ['amount' => '100'])->assertSessionHas('impersonation_blocked');
         $this->assertSame(0, WithdrawalRequest::count());
     }
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Payouts;
 
-use App\Domain\Onboarding\Iban;
 use App\Domain\Audit\AuditLog;
 use App\Domain\Engine\Support\Num;
+use App\Domain\Onboarding\Iban;
 use App\Domain\Wallet\WithdrawalService;
 use App\Models\CalculationRun;
 use App\Models\CommissionStatement;
@@ -14,6 +14,7 @@ use App\Models\Consultant;
 use App\Models\Payout;
 use App\Models\Period;
 use App\Models\Settlement;
+use App\Models\WithdrawalRequest;
 use App\Notifications\PayoutPaid;
 use App\Notifications\StatementReady;
 use Brick\Math\BigDecimal;
@@ -235,6 +236,9 @@ final class PayoutService
     {
         if ($payout->status !== Payout::TO_PAY) {
             throw new PayoutException('Solo un pagamento «da pagare» si può segnare come pagato.');
+        }
+        if (WithdrawalRequest::where('payout_id', $payout->id)->first()?->isHistorical()) {
+            throw new PayoutException('Questo pagamento viene da un prelievo del sistema precedente alla Tasca: si può solo consultare o annullare.');
         }
         DB::transaction(function () use ($payout, $reference, $paidAt): void {
             $payout->update(['status' => Payout::PAID, 'reference' => $reference, 'paid_at' => $paidAt, 'paid_by' => $this->actorLabel()]);

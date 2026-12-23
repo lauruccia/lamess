@@ -6,6 +6,7 @@ namespace Tests\Feature\Wallet;
 
 use App\Domain\Access\Roles;
 use App\Domain\Payouts\FiscalCalculator;
+use App\Domain\Payouts\PayoutException;
 use App\Domain\Payouts\PayoutService;
 use App\Domain\Payouts\ReceiptService;
 use App\Domain\Periods\PeriodService;
@@ -309,6 +310,24 @@ final class WalletWithdrawalsReceiptsTest extends TestCase
         $this->assertSame('388.00', $w->situation($a)['available']);
         $old(WithdrawalRequest::REQUESTED, '2026-10-15 22:00:00'); // mezzanotte del 16/10 in Italia
         $this->assertSame('1500.00', $w->situation($a)['reserved']);
+    }
+
+    public function test_a_payout_linked_to_a_historical_withdrawal_cannot_be_paid_from_the_payouts_page(): void
+    {
+        [, $a] = $this->closedOctober();
+        $this->admin();
+        $r = app(WithdrawalService::class)->request($a, '500');
+        app(WithdrawalService::class)->approve($r);
+        $r->refresh()->update(['requested_at' => '2026-10-15 10:00:00']);
+
+        try {
+            app(PayoutService::class)->markPaid($r->payout, 'CRO1', now());
+            $this->fail('Il pagamento di un prelievo storico non deve passare.');
+        } catch (PayoutException $e) {
+            $this->assertStringContainsString('sistema precedente', $e->getMessage());
+        }
+        $this->assertSame(Payout::TO_PAY, $r->payout->refresh()->status);
+        $this->assertSame('888.00', (string) app(WalletService::class)->balance($a->id));
     }
 
     public function test_cancel_reject_and_payout_cancel_release_the_balance(): void

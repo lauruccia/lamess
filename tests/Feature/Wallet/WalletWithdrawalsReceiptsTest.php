@@ -276,6 +276,41 @@ final class WalletWithdrawalsReceiptsTest extends TestCase
         $svc->request($a, '100'); // restano 88
     }
 
+    public function test_withdrawals_before_the_tasca_started_are_visible_but_never_counted_or_processed(): void
+    {
+        [, $a] = $this->closedOctober();
+        $this->admin();
+        $w = app(WalletService::class);
+        $svc = app(WithdrawalService::class);
+        $old = fn (string $status, string $requestedAt): WithdrawalRequest => WithdrawalRequest::create([
+            'consultant_id' => $a->id, 'gross' => '1000.00', 'net' => '818.10', 'iban' => (string) $a->iban, 'status' => $status,
+            'requested_at' => $requestedAt, 'due_by' => '2026-10-23', 'source' => 'odoo', 'external_ref' => 'odoo:'.$requestedAt,
+        ]);
+        $approved = $old(WithdrawalRequest::APPROVED, '2026-07-17 16:56:41');
+        $requested = $old(WithdrawalRequest::REQUESTED, '2026-10-15 21:59:59'); // 23:59:59 del 15/10 in Italia
+
+        $this->assertSame('0.00', $w->situation($a)['reserved']);
+        $this->assertSame('888.00', $w->situation($a)['available']);
+        foreach (['approve' => [], 'cancel' => [], 'reject' => ['motivo']] as $method => $args) {
+            try {
+                $svc->{$method}($requested, ...$args);
+                $this->fail("«{$method}» non deve passare su un prelievo storico.");
+            } catch (WalletException $e) {
+                $this->assertStringContainsString('sistema precedente', $e->getMessage());
+            }
+        }
+        $this->assertSame(WithdrawalRequest::REQUESTED, $requested->refresh()->status);
+        Livewire::test(ListWithdrawalRequests::class)->assertCanSeeTableRecords([$approved, $requested])->assertSee('Storico: non conteggiato')
+            ->assertTableActionHidden('approve', $requested)->assertTableActionHidden('reject', $requested);
+        $this->actingAs($a->user)->get('/area/wallet')->assertOk()->assertSee('non conteggiata nella Tasca')->assertDontSee('/annulla');
+
+        // le richieste nuove impegnano il saldo, dal 16/10 compreso
+        $svc->approve($svc->request($a, '500'));
+        $this->assertSame('388.00', $w->situation($a)['available']);
+        $old(WithdrawalRequest::REQUESTED, '2026-10-15 22:00:00'); // mezzanotte del 16/10 in Italia
+        $this->assertSame('1500.00', $w->situation($a)['reserved']);
+    }
+
     public function test_cancel_reject_and_payout_cancel_release_the_balance(): void
     {
         [, $a] = $this->closedOctober();

@@ -1,5 +1,11 @@
 # Registro aggiornamenti
 
+## 2026-12-23 — Tasca: i prelievi prima del 16/10/2026 sono solo storico
+- **Problema**: le richieste importate da Odoo e rimaste «Richiesto» o «Approvato» venivano sottratte dal disponibile, anche se i loro compensi non sono mai entrati nella Tasca. Esempio: saldo 40 €, vecchia richiesta da 167 €, disponibile 0 €.
+- **Regola** (decisione di Laura): i prelievi richiesti **prima del 16/10/2026** restano visibili ma non sono conteggiati. Vale per il disponibile, per gli acquisti con la Tasca, per i controlli in approvazione, per il numero di richieste da gestire nel menu e per la liquidazione agli eredi. Non si possono più approvare, rifiutare, annullare o segnare come pagati; sono indicati come «Storico». Stati, saldi e movimenti non cambiano.
+- Data in `lamess.tasca_started_on` (ora italiana).
+- File: `WithdrawalRequest`, `WalletService`, `WithdrawalService`, `InheritanceService`, `WithdrawalRequestResource`, vista `site/area/wallet`, `config/lamess.php`, manuali. Test: `WalletWithdrawalsReceiptsTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-23 — L'ordine fatto da cliente vale anche per chi diventa incaricato
 - **Regola** (decisione di Laura): chi ha ordinato da cliente e poi diventa incaricato dà il punto al suo incaricato fino alla scadenza originale, come prima, e **lo stesso ordine vale anche per lui** per i mesi che restano. Esempio: ordine da 12 mesi a dicembre 2026, promozione a febbraio 2027: conta per tutti e due fino al 31/12/2027.
 - Vale per scaglioni dei diretti, livelli indiretti, qualifiche e **Bonus di Struttura** (l'ordine è il primo dei 3 clienti in 30 giorni, con la data della promozione). Non genera nuovi compensi sulla vendita.

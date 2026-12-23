@@ -57,10 +57,14 @@ final class WalletService
         return Num::money($pool);
     }
 
-    /** Importo già impegnato da prelievi richiesti o approvati e non ancora pagati. */
+    /**
+     * Importo già impegnato da prelievi richiesti o approvati e non ancora pagati.
+     * I prelievi precedenti all'avvio della Tasca non contano: i loro compensi non ci sono mai entrati.
+     */
     public function reserved(int $consultantId, ?int $exceptRequestId = null, string $currency = WalletTransaction::EUR): BigDecimal
     {
         $sum = WithdrawalRequest::where('consultant_id', $consultantId)->where('currency', $currency)->whereIn('status', [WithdrawalRequest::REQUESTED, WithdrawalRequest::APPROVED])
+            ->current()
             ->when($exceptRequestId, fn ($q) => $q->where('id', '!=', $exceptRequestId))->sum('gross');
 
         return Num::money(BigDecimal::of((string) ($sum ?? 0)));

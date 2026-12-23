@@ -7,7 +7,6 @@
 @endphp
 <div class="pg-head"><div><h1>Eventi e corsi</h1><p class="sub">Webinar, corsi ed eventi del Consorzio. Iscriviti in un click: se i posti sono esauriti entri in lista d'attesa.</p></div></div>
 @foreach($errors->all() as $m)<div class="note note-err"><div>{{ $m }}</div></div>@endforeach
-@if(session('status'))<div class="note note-ok"><div>{{ session('status') }}</div></div>@endif
 
 @if($events->isEmpty())
  <section class="panel"><div class="empty"><span class="ico">@include('site.area._i', ['n' => 'calendar'])</span><div><strong>Nessun appuntamento in programma</strong><p>Quando il Consorzio pubblica un evento lo trovi qui e nella tua panoramica.</p></div></div></section>

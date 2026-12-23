@@ -52,7 +52,7 @@ final class ImpersonationTest extends TestCase
         $this->actingAs($target);
 
         $this->from('/area/profilo')->post('/area/profilo/password', ['current_password' => 'x', 'password' => 'Nuova-Password-123!', 'password_confirmation' => 'Nuova-Password-123!'])
-            ->assertRedirect('/area/profilo')->assertSessionHasErrors('impersonation');
+            ->assertRedirect('/area/profilo')->assertSessionHas('impersonation_blocked');
         $this->get('/area')->assertOk()->assertSee('Torna al mio account');
     }
 

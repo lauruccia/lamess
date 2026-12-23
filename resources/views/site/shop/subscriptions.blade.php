@@ -20,7 +20,6 @@
  <div class="pg-actions"><a class="btn accent" href="/negozio">{{ __('Scegli i prodotti') }}</a></div>
 </div>
 
-@if(session('status'))<div class="note note-ok"><div>{{ session('status') }}</div></div>@endif
 @if(request('carta') === 'ok')<div class="note note-ok"><div>{{ __('Stiamo registrando la nuova carta: entro pochi istanti sarà attiva per i prossimi addebiti.') }}</div></div>@endif
 @error('order')<div class="note note-err"><div>{{ $message }}</div></div>@enderror
 

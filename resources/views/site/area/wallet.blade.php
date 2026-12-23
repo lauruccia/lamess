@@ -64,8 +64,6 @@
 @endphp
 <div class="w-page">
 <div class="pg-head"><div><h1>Tasca</h1><p class="sub">I tuoi compensi in euro e in KMoney: saldo, prelievi e documenti.</p></div></div>
-@if(session('status'))<div class="note note-ok"><div>{{ session('status') }}</div></div>@endif
-@error('impersonation')<div class="note note-err"><div>{{ $message }}</div></div>@enderror
 @if((float) $s['blocked'] != 0)
  <div class="note"><div><strong>€ {{ $eur($s['blocked']) }} bloccati</strong>{{ implode(', ', $s['reasons']) }}</div><a class="btn" href="/area/onboarding">Completa i dati</a></div>
 @elseif($s['reasons'])

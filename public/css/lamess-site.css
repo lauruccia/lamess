@@ -273,3 +273,8 @@ body.is-auth .auth-wrap{min-height:calc(100vh - 118px)}
 /* menu pubblico esteso: sotto questa larghezza restano solo Negozio, carrello e accesso */
 @media(max-width:1280px){.top-links a.hide-lg{display:none}}
 @media(min-width:1281px){.top-links a.hide-lg{white-space:nowrap;padding:8px 10px}.site-header .bar:has(a.hide-lg){max-width:1240px}}
+
+/* fascia «Accedi come»: testo e pulsante affiancati, a capo solo sui telefoni */
+.impersonation-bar{display:flex;gap:8px 16px;align-items:center;justify-content:center;font-size:14px;line-height:1.4}
+.impersonation-bar>span{min-width:0}.impersonation-bar>form{flex:none}
+@media(max-width:700px){.impersonation-bar{flex-wrap:wrap;font-size:13px;text-align:center}}

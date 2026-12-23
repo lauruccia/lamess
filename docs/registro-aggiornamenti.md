@@ -1,5 +1,12 @@
 # Registro aggiornamenti
 
+## 2026-12-23 — L'ordine fatto da cliente vale anche per chi diventa incaricato
+- **Regola** (decisione di Laura): chi ha ordinato da cliente e poi diventa incaricato dà il punto al suo incaricato fino alla scadenza originale, come prima, e **lo stesso ordine vale anche per lui** per i mesi che restano. Esempio: ordine da 12 mesi a dicembre 2026, promozione a febbraio 2027: conta per tutti e due fino al 31/12/2027.
+- Vale per scaglioni dei diretti, livelli indiretti, qualifiche e **Bonus di Struttura** (l'ordine è il primo dei 3 clienti in 30 giorni, con la data della promozione). Non genera nuovi compensi sulla vendita.
+- Vale **da dicembre 2026** (`lamess.carried_client_from`), anche per chi è già stato promosso; i mesi precedenti non cambiano. Se l'incaricato ricompra per sé, i mesi nuovi si sommano alla scadenza e resta un solo cliente. Vale solo se l'acquisto proprio conta come cliente (K04). I punti assegnati a mano non passano al nuovo incaricato.
+- **I miei clienti**: l'ex cliente promosso resta visibile al suo incaricato, con «ora incaricato» e la data di scadenza, finché dà il punto; il nuovo incaricato vede la stessa data sulla propria riga.
+- File: `KosmosCalculator::carriedIntervals`, `SnapshotBuilder::carriedOrders`, `IncaricatiSimulator`, `AreaController`, vista `site/area/customers`, `config/lamess.php`, manuali. Test: `PromotedClientTest` (8). Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-23 — «Diventa incaricato» ben visibile e aperto alle aziende
 - **Cliente**: «Diventa incaricato» è nel **menu dell'area** e in un **pulsante in cima alla Panoramica**. Prima c'era solo un riquadro in fondo alla colonna laterale (che resta). Lo vede anche chi ha un account senza profilo, che prima non poteva inviare la richiesta. Tutto sparisce insieme spegnendo «Area: «Diventa Incaricato»» in *Funzionalità e viste*.
 - **Aziende** (decisione di Laura): possono diventare incaricato, con la richiesta dal sito o con «Promuovi a incaricato» in Clienti. Firma il **rappresentante legale** (nome, cognome e nascita stanno nel profilo); la lettera riporta ragione sociale, partita IVA, sede e rappresentante. Identificativo: codice fiscale dell'azienda o partita IVA. Regime fiscale iniziale `vat_holder` (nessuna ritenuta). In «Modifica incaricato» la ragione sociale non viene sostituita dal nome del rappresentante.

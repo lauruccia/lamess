@@ -113,9 +113,18 @@ final class WithdrawalService
         return $r;
     }
 
+    /** I prelievi del sistema precedente sono solo consultabili. */
+    private function assertCurrent(WithdrawalRequest $r): void
+    {
+        if ($r->isHistorical()) {
+            throw new WalletException('È un prelievo del sistema precedente alla Tasca: si può solo consultare.');
+        }
+    }
+
     /** L’incaricato ritira la richiesta finché non è approvata. */
     public function cancel(WithdrawalRequest $r): WithdrawalRequest
     {
+        $this->assertCurrent($r);
         if ($r->status !== WithdrawalRequest::REQUESTED) {
             throw new WalletException('Solo una richiesta non ancora approvata si può annullare.');
         }
@@ -127,6 +136,7 @@ final class WithdrawalService
 
     public function reject(WithdrawalRequest $r, string $reason): WithdrawalRequest
     {
+        $this->assertCurrent($r);
         if (! in_array($r->status, [WithdrawalRequest::REQUESTED], true)) {
             throw new WalletException('Si respinge solo una richiesta in attesa.');
         }
@@ -143,6 +153,7 @@ final class WithdrawalService
     /** Approva: ricalcola, ricontrolla il saldo e crea il pagamento «da pagare». */
     public function approve(WithdrawalRequest $r): WithdrawalRequest
     {
+        $this->assertCurrent($r);
         if ($r->status !== WithdrawalRequest::REQUESTED) {
             throw new WalletException('Si approva solo una richiesta in attesa.');
         }
@@ -212,6 +223,7 @@ final class WithdrawalService
      */
     public function markPaid(WithdrawalRequest $r, ?string $reference = null): WithdrawalRequest
     {
+        $this->assertCurrent($r);
         if (! $r->isKy()) {
             throw new WalletException('I prelievi in € si segnano pagati dal pagamento «da pagare» (pagina Pagamenti).');
         }

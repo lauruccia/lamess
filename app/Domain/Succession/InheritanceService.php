@@ -181,7 +181,7 @@ final class InheritanceService
         if (Payout::where('consultant_id', $c->id)->where('status', Payout::TO_PAY)->exists()) {
             throw new SuccessionException('Ci sono pagamenti «da pagare» intestati al defunto: annullali o segnali come pagati prima di liquidare agli eredi.');
         }
-        if (WithdrawalRequest::where('consultant_id', $c->id)->whereIn('status', [WithdrawalRequest::REQUESTED, WithdrawalRequest::APPROVED])->exists()) {
+        if (WithdrawalRequest::where('consultant_id', $c->id)->current()->whereIn('status', [WithdrawalRequest::REQUESTED, WithdrawalRequest::APPROVED])->exists()) {
             throw new SuccessionException('Ci sono richieste di prelievo del defunto ancora aperte: respingile o chiudile prima.');
         }
 

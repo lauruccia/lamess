@@ -194,3 +194,5 @@ Dopo «Conferma ordine» con bonifico ricevi l'email con i dati di pagamento (IB
 
 ## I miei clienti (incaricati)
 Il primo cliente in elenco sei tu (i tuoi acquisti, perché sei anche cliente di te stesso). Scegli il **mese** in alto (il filtro «Mese»): **verde** chi dà il punto nel mese, **arancione** chi sta per scadere, **grigio** chi non ha ordini (vale 0). In alto: **Clienti iscritti** (chi si è iscritto con il tuo link o ti è stato assegnato, tu escluso), **Clienti personali** (quelli che contano per il piano nel mese, tu compreso se i tuoi acquisti valgono: è lo stesso numero della Panoramica e di «Il mio ramo») e **Venduto ai clienti** (solo gli ordini dei clienti; i tuoi acquisti sono indicati a parte).
+
+**Se un tuo cliente diventa incaricato** il suo ordine ti dà il punto fino alla scadenza: lo trovi ancora in elenco con la scritta «ora incaricato» e la data fino a cui vale. **Se eri cliente e sei diventato incaricato**, l'ordine che avevi fatto vale anche per te per i mesi che restano: lo vedi sulla tua riga.

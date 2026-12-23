@@ -28,7 +28,7 @@
  <div><h1>I miei clienti</h1><p class="sub">Le persone iscritte con il tuo link o assegnate a te. Vedi solo i recapiti, per aiutarle con i loro ordini.</p></div>
  <div class="pg-actions"><a class="btn accent" href="/area/referral">Condividi il link</a></div>
 </div>
-@if($all->isEmpty() && ! $selfRow)
+@if($all->isEmpty() && ! $selfRow && $rows->isEmpty())
  <section class="panel"><div class="empty"><span class="ico">@include('site.area._i', ['n' => 'users'])</span><div><strong>Nessun cliente per ora</strong><p>Quando qualcuno si registra con il tuo link referral comparirà qui. Il tuo link: <a href="{{ \App\Domain\Content\ReferralQr::url($c) }}">{{ \App\Domain\Content\ReferralQr::pretty($c) }}</a></p><a class="btn accent" href="/area/referral">Apri link e QR code</a></div></div></section>
 @else
  <div class="kpis">
@@ -66,15 +66,15 @@
     @php($st = $states[$r->user_id][0] ?? null)
     @php($w = $states[$r->user_id][1] ?? 0)
     <tr @if($st !== null) class="{{ $stateInfo[$st][0] }}{{ $isSelf ? ' cl-self' : '' }}" @elseif($isSelf) class="cl-self" @endif>
-     <td data-l="Cliente"><div class="who"><span class="avatar" style="width:36px;height:36px;font-size:13px">{{ \App\Support\Ui::initials($r->user?->profile?->fullName() ?: (string) $r->user?->name) }}</span><div style="text-align:left"><b>{{ $r->user?->profile?->fullName() ?: $r->user?->name }}</b>@if($isSelf)<span class="st st-ok">tu</span>@elseif($r->user?->profile?->type === 'company')<span>azienda</span>@endif</div></div></td>
-     <td data-l="Contatti"><a href="mailto:{{ $r->user?->email }}">{{ $r->user?->email }}</a>@if($r->user?->profile?->phone)<br><span class="muted">{{ $r->user->profile->phone }}</span>@endif</td>
+     <td data-l="Cliente"><div class="who"><span class="avatar" style="width:36px;height:36px;font-size:13px">{{ \App\Support\Ui::initials($r->user?->profile?->fullName() ?: (string) $r->user?->name) }}</span><div style="text-align:left"><b>{{ $r->user?->profile?->fullName() ?: $r->user?->name }}</b>@if($isSelf)<span class="st st-ok">tu</span>@elseif($r->getAttribute('is_promoted'))<span class="st st-ok">ora incaricato</span>@elseif($r->user?->profile?->type === 'company')<span>azienda</span>@endif</div></div></td>
+     <td data-l="Contatti">@if($r->getAttribute('is_promoted'))<a href="/area/rete">Il mio ramo</a>@else<a href="mailto:{{ $r->user?->email }}">{{ $r->user?->email }}</a>@if($r->user?->profile?->phone)<br><span class="muted">{{ $r->user->profile->phone }}</span>@endif @endif</td>
      <td data-l="Iscritto dal">{{ \App\Support\Ui::date($r->registered_at) }}</td>
-     <td data-l="Ordini del mese" class="num">@if($o)<strong>{{ $o->n }}</strong> · € {{ $eur($o->spent) }}@else<span class="st">nessuno</span>@endif</td>
+     <td data-l="Ordini del mese" class="num">@if($o)<strong>{{ $o->n }}</strong> · € {{ $eur($o->spent) }}@elseif($r->getAttribute('is_promoted'))—@else<span class="st">nessuno</span>@endif</td>
      <td data-l="Primo ordine">{{ $o?->first_paid ? \App\Support\Ui::date(\Carbon\Carbon::parse($o->first_paid, 'UTC')) : '—' }}</td>
      <td data-l="Ultimo ordine">{{ $o?->last_paid ? \App\Support\Ui::date(\Carbon\Carbon::parse($o->last_paid, 'UTC')) : '—' }}</td>
      @if($kosmos !== null)
       <td data-l="Ordine più alto" class="num">{{ $o ? '€ '.$eur($o->biggest) : '—' }}</td>
-      <td data-l="In {{ $monthLabel }}"><span class="cl-badge {{ $stateInfo[$st][0] }}" title="{{ $stateInfo[$st][2] }}">{{ $stateInfo[$st][1] }}@if($w > 1) · vale {{ $w }}@endif</span></td>
+      <td data-l="In {{ $monthLabel }}"><span class="cl-badge {{ $stateInfo[$st][0] }}" title="{{ $stateInfo[$st][2] }}">{{ $stateInfo[$st][1] }}@if($w > 1) · vale {{ $w }}@endif</span>@if($w > 0 && isset($validUntil[$r->user_id]))<br><small class="muted">Ordine fatto da cliente: vale fino al {{ $validUntil[$r->user_id]->format('d/m/Y') }}</small>@endif</td>
      @endif
     </tr>
    @endforeach

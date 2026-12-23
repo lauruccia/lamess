@@ -54,6 +54,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -181,14 +182,15 @@ class AreaController extends Controller
      * expired = non vale più · under = ha ordinato ma sotto il minimo · none = nessun ordine · before = diventerà cliente più avanti.
      *
      * @param  list<array{at: \DateTimeImmutable, months: int, clients: int}>  $valid  ordini che rendono cliente
+     * @param  array{month: int, orders: list<array{at: \DateTimeImmutable, months: int, clients: int}>}|null  $carried  solo per l'incaricato stesso: ordini fatti quando era cliente
      * @return array{0:string,1:int} stato e quanti clienti vale nel mese
      */
-    private function customerMonthState(array $valid, int $month, bool $hasPaidOrders): array
+    private function customerMonthState(array $valid, int $month, bool $hasPaidOrders, ?array $carried = null): array
     {
-        if ($valid === []) {
+        if ($valid === [] && $carried === null) {
             return [$hasPaidOrders ? 'under' : 'none', 0];
         }
-        $segments = KosmosCalculator::coverageIntervals($valid);
+        $segments = $carried === null ? KosmosCalculator::coverageIntervals($valid) : KosmosCalculator::carriedIntervals($carried['orders'], $valid, $carried['month']);
         $countsIn = static function (int $m) use ($valid, $segments): int {
             $w = 0;
             foreach ($valid as $o) {
@@ -210,7 +212,7 @@ class AreaController extends Controller
 
             return [$ordered ? 'ordered' : ($countsIn($month + 1) > 0 ? 'covered' : 'expiring'), $weight];
         }
-        $firstMonth = min(array_map(static fn (array $o) => KosmosCalculator::monthIndex($o['at']), $valid));
+        $firstMonth = min([...array_map(static fn (array $o) => KosmosCalculator::monthIndex($o['at']), $valid), ...($carried === null ? [] : [$carried['month']])]);
 
         return [$month < $firstMonth ? 'before' : 'expired', 0];
     }
@@ -256,9 +258,22 @@ class AreaController extends Controller
             ->selectRaw('buyer_user_id, count(*) as n, min(paid_at) as first_paid, max(paid_at) as last_paid, sum(total) as spent, max(total) as biggest')->groupBy('buyer_user_id')->get()->keyBy('buyer_user_id');
 
         // Come il piano conta ciascuno nel mese scelto.
-        $states = [];
+        // $validUntil: fino a quando vale l'ordine fatto da cliente da chi poi è diventato incaricato.
+        $states = $validUntil = [];
         if ($kosmos !== null) {
             $qualifying = SnapshotBuilder::qualifyingOrders(now(), $plan, (string) $me->id)[(string) $me->id] ?? [];
+            $carried = SnapshotBuilder::carriedOrders(now(), $plan, SnapshotBuilder::qualifyingOrders(now(), $plan, null, (int) $meUser->id))[(int) $me->id] ?? null;
+            if ($carried !== null) {
+                $validUntil[$meUser->id] = $this->lastValidDay($carried['orders']);
+            }
+            // Ex clienti diventati incaricati: non sono più nell'elenco clienti, ma il loro ordine dà il punto fino alla scadenza.
+            foreach ($this->promotedCustomers($me, $qualifying, $people->pluck('user_id')->all()) as $p) {
+                $state = $this->customerMonthState($qualifying[(string) $p->user_id], $monthIndex, true);
+                if ($state[1] > 0) {
+                    $people->push($p);
+                    $validUntil[$p->user_id] = $this->lastValidDay($qualifying[(string) $p->user_id]);
+                }
+            }
             $ownCounts = $plan->policies->is('kosmos_own_purchase_as_client', 'on');
             foreach ($people as $p) {
                 $isSelf = (bool) $p->getAttribute('is_self');
@@ -268,7 +283,7 @@ class AreaController extends Controller
                     continue;
                 }
                 $valid = $qualifying[$isSelf ? 'self:'.$me->id : (string) $p->user_id] ?? [];
-                $states[$p->user_id] = $this->customerMonthState($valid, $monthIndex, isset($orders[$p->user_id]));
+                $states[$p->user_id] = $this->customerMonthState($valid, $monthIndex, isset($orders[$p->user_id]) || (bool) $p->getAttribute('is_promoted'), $isSelf ? $carried : null);
             }
         }
         $tally = ['ordered' => 0, 'covered' => 0, 'expiring' => 0, 'zero' => 0];
@@ -299,7 +314,7 @@ class AreaController extends Controller
                 $st = $states[$r->user_id][0] ?? null;
 
                 return match ($state) {
-                    'senza-ordini' => $o === null,
+                    'senza-ordini' => $o === null && ! $r->getAttribute('is_promoted'),
                     'contano' => in_array($st, ['ordered', 'covered', 'expiring'], true),
                     'scadono' => $st === 'expiring',
                     'zero' => in_array($st, ['expired', 'under', 'none'], true),
@@ -320,8 +335,38 @@ class AreaController extends Controller
         return view('site.area.customers', [
             'rows' => $rows, 'selfRow' => $page === 1 ? $selfRow : null, 'selfUserId' => $meUser->id, 'all' => $all, 'orders' => $orders, 'monthOrders' => $monthOrders, 'kosmos' => $kosmos, 'progress' => $progress,
             'search' => $search, 'state' => $state, 'filters' => self::CUSTOMER_FILTERS, 'planFilters' => self::CUSTOMER_PLAN_FILTERS,
-            'month' => $month->format('Y-m'), 'monthLabel' => $month->locale('it')->translatedFormat('F Y'), 'monthOptions' => $monthOptions, 'states' => $states, 'tally' => $tally,
+            'month' => $month->format('Y-m'), 'monthLabel' => $month->locale('it')->translatedFormat('F Y'), 'monthOptions' => $monthOptions, 'states' => $states, 'tally' => $tally, 'validUntil' => $validUntil,
         ]);
+    }
+
+    /**
+     * Chi ha ordinato come cliente di questo incaricato e ora è un incaricato a sua volta (esclusi gli account sospesi, che non si mostrano).
+     *
+     * @param  array<string, list<array{at: \DateTimeImmutable, months: int, clients: int}>>  $qualifying
+     * @param  list<int>  $shown  utenti già in elenco
+     * @return Collection<int, Customer>
+     */
+    private function promotedCustomers(Consultant $me, array $qualifying, array $shown)
+    {
+        $ids = array_values(array_diff(array_filter(array_keys($qualifying), 'is_int'), $shown));
+
+        return Consultant::query()->whereIn('user_id', $ids)->where('status', '!=', 'terminated')
+            ->whereNotIn('id', AccountSuspension::hiddenConsultantIds())->with('user.profile')->orderBy('id')->get()
+            ->map(function (Consultant $c) use ($me): Customer {
+                $row = new Customer(['user_id' => $c->user_id, 'assigned_consultant_id' => $me->id, 'registered_at' => $c->user?->created_at]);
+                $row->setRelation('user', $c->user);
+                $row->setAttribute('is_promoted', true);
+
+                return $row;
+            });
+    }
+
+    /** Ultimo giorno di validità di questi ordini. @param list<array{at: \DateTimeImmutable, months: int, clients: int}> $orders */
+    private function lastValidDay(array $orders): CarbonImmutable
+    {
+        $last = max(array_column(KosmosCalculator::coverageIntervals($orders), 1));
+
+        return CarbonImmutable::create(intdiv($last, 12), $last % 12 + 1, 1, 0, 0, 0, 'Europe/Rome')->endOfMonth();
     }
 
     private function activeConsultant(Request $request): Consultant

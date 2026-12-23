@@ -236,6 +236,8 @@ return [
     'structure_bonus_hour' => 6,
     // Taglio dei dati del Bonus di Struttura: giorno ISO (1-7) fino a cui si considerano i dati (a fine giornata); 0 = nessun taglio
     'structure_bonus_cutoff_weekday' => 7,
+    // Ordine fatto da cliente da chi poi diventa incaricato: vale anche per lui dalla promozione, ma non prima di questa data (i mesi già chiusi non cambiano)
+    'carried_client_from' => '2026-12-01',
     // Interruttore «nascondi il vecchio piano di marketing» (PV/PR): nasconde senza cancellare. Modificabile da pannello.
     'legacy_plan_hidden' => (bool) env('LAMESS_LEGACY_PLAN_HIDDEN', true),
     // Bonifici SEPA (pain.001): conto dell'azienda da cui partono i pagamenti agli incaricati

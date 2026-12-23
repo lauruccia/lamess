@@ -1,5 +1,12 @@
 # Registro aggiornamenti
 
+## 2026-12-23 — L'ordine fatto da cliente vale anche per chi diventa incaricato
+- **Regola** (decisione di Laura): chi ha ordinato da cliente e poi diventa incaricato dà il punto al suo incaricato fino alla scadenza originale, come prima, e **lo stesso ordine vale anche per lui** per i mesi che restano. Esempio: ordine da 12 mesi a dicembre 2026, promozione a febbraio 2027: conta per tutti e due fino al 31/12/2027.
+- Vale per scaglioni dei diretti, livelli indiretti, qualifiche e **Bonus di Struttura** (l'ordine è il primo dei 3 clienti in 30 giorni, con la data della promozione). Non genera nuovi compensi sulla vendita.
+- Vale **da dicembre 2026** (`lamess.carried_client_from`), anche per chi è già stato promosso; i mesi precedenti non cambiano. Se l'incaricato ricompra per sé, i mesi nuovi si sommano alla scadenza e resta un solo cliente. Vale solo se l'acquisto proprio conta come cliente (K04). I punti assegnati a mano non passano al nuovo incaricato.
+- **I miei clienti**: l'ex cliente promosso resta visibile al suo incaricato, con «ora incaricato» e la data di scadenza, finché dà il punto; il nuovo incaricato vede la stessa data sulla propria riga.
+- File: `KosmosCalculator::carriedIntervals`, `SnapshotBuilder::carriedOrders`, `IncaricatiSimulator`, `AreaController`, vista `site/area/customers`, `config/lamess.php`, manuali. Test: `PromotedClientTest` (8). Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-23 — Box componibile: i gusti di una box non si possono più eliminare
 - Un prodotto «scatola» scelto come gusto in una box componibile non mostra più «Elimina» (prima, eliminandolo, la box restava con il riquadro «Componi la tua box» vuoto). Per toglierlo si leva prima dall'elenco «Gusti tra cui scegliere» della box. Se una box resta senza gusti, la pagina lo dice invece di mostrare un riquadro vuoto.
 - File: `Product`, vista `site/shop/show`, manuale admin. Test: `MixBoxTest` (8).

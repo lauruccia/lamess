@@ -71,9 +71,9 @@ final class CustomersAndIvdTest extends TestCase
         $company = app(CustomerService::class)->register(['email' => 'c@example.test', 'password' => 'password-123', 'type' => 'company', 'company_name' => 'Acme', 'vat_number' => '1', 'pec' => 'a@pec.it']);
         try {
             $svc->apply($company->user, $this->ivdData(), $s);
-            $this->fail('azienda non ammessa');
+            $this->fail('azienda senza rappresentante legale non ammessa');
         } catch (OnboardingException $e) {
-            $this->assertStringContainsString('persone fisiche', $e->getMessage());
+            $this->assertStringContainsString('first_name', $e->getMessage());
         }
 
         $minor = $this->fan($s);

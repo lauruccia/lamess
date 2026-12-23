@@ -37,11 +37,12 @@ final class IvdService
     public function apply(User $user, array $profileData, ?Consultant $sponsor): IvdContract
     {
         $profile = $user->profile ?? throw new OnboardingException('Profilo mancante.');
-        if ($profile->type !== 'private') {
-            throw new OnboardingException('Solo le persone fisiche possono diventare Incaricati.');
-        }
         $profile->update($profileData);
         $profile->refresh();
+        // per un'azienda nome, cognome e nascita sono quelli del rappresentante legale, che firma la lettera
+        if ($profile->isCompany() && blank($profile->company_name)) {
+            throw new OnboardingException('Dato obbligatorio mancante: ragione sociale.');
+        }
         foreach (['first_name', 'last_name', 'tax_code', 'birth_date', 'birth_place', 'address', 'city', 'zip'] as $f) {
             if (blank($profile->{$f})) {
                 throw new OnboardingException("Dato obbligatorio mancante: {$f}.");
@@ -49,7 +50,7 @@ final class IvdService
         }
         $minBirth = now()->subYears((int) config('lamess.adult_age'));
         if ($profile->birth_date->greaterThan($minBirth)) {
-            throw new OnboardingException('L\'Incaricato deve essere maggiorenne.');
+            throw new OnboardingException($profile->isCompany() ? 'Il rappresentante legale deve essere maggiorenne.' : 'L\'Incaricato deve essere maggiorenne.');
         }
         if ($user->consultant()->whereNot('status', 'terminated')->exists() || IvdContract::where('user_id', $user->id)->whereIn('status', ['awaiting_signature', 'signed', 'accepted'])->exists()) {
             throw new OnboardingException('Esiste già una domanda o un incarico per questo utente.');
@@ -125,7 +126,7 @@ final class IvdService
                 : $this->network->enroll([
                     'code' => $this->nextCode(), 'referral_code' => $this->newReferralCode(), 'name' => $profile->fullName(),
                     'person_key' => mb_strtoupper($profile->tax_code), 'user_id' => $user->id,
-                ], $c->sponsor, $now);
+                ] + ($profile->isCompany() ? ['fiscal_regime' => 'vat_holder'] : []), $c->sponsor, $now);
 
             $planName = CompPlanVersion::inForce()?->name;
             $acceptances = IvdAcceptances::evidence($accepted, $planName, $now);

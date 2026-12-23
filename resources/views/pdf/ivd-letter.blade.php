@@ -22,9 +22,12 @@ table{width:100%;border-collapse:collapse}td{padding:3px 6px;vertical-align:top}
 <p class="small">Modello versione {{ $contract->template_version }} · Lamèss® — Kadeo Group</p>
 <div class="box"><table>
 <tr><td class="l">Incaricato</td><td><strong>{{ $profile->fullName() }}</strong></td></tr>
-<tr><td class="l">Codice fiscale</td><td>{{ $profile->tax_code }}</td></tr>
+<tr><td class="l">Codice fiscale</td><td>{{ $profile->fiscalKey() }}</td></tr>
+@if($profile->isCompany())<tr><td class="l">Partita IVA</td><td>{{ $profile->vat_number }}</td></tr>
+@if($profile->personName() !== '')<tr><td class="l">Rappresentante legale</td><td>{{ $profile->personName() }}</td></tr>@endif
+@endif
 <tr><td class="l">Nato/a</td><td>{{ $profile->birth_place }} il {{ $profile->birth_date?->format('d/m/Y') }}</td></tr>
-<tr><td class="l">Residenza</td><td>{{ $profile->address }}, {{ $profile->zip }} {{ $profile->city }} {{ $profile->province }}</td></tr>
+<tr><td class="l">{{ $profile->isCompany() ? 'Sede' : 'Residenza' }}</td><td>{{ $profile->address }}, {{ $profile->zip }} {{ $profile->city }} {{ $profile->province }}</td></tr>
 <tr><td class="l">Codice attività</td><td>{{ $consultant->code }}</td></tr>
 <tr><td class="l">Sponsor</td><td>{{ $sponsor ? $sponsor->name.' ['.$sponsor->code.']' : '—' }}</td></tr>
 </table></div>
@@ -44,7 +47,7 @@ table{width:100%;border-collapse:collapse}td{padding:3px 6px;vertical-align:top}
 
 <table class="firme"><tr>
 <td>@if(is_file($signature))<img src="{{ $signature }}" style="height:56px"><br>@endif<strong>Consorzio KADEO GROUP</strong><br>Presidente del Consiglio Direttivo</td>
-<td><strong>Incaricato</strong><br>{{ $profile->fullName() }}<br><span class="small">firmato elettronicamente con codice OTP</span></td>
+<td><strong>Incaricato</strong><br>{{ $profile->fullName() }}@if($profile->isCompany())<br>{{ $profile->personName() }}, rappresentante legale @endif<br><span class="small">firmato elettronicamente con codice OTP</span></td>
 </tr></table>
 
 <div class="box"><strong>Firma elettronica</strong><br>

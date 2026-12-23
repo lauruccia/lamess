@@ -190,8 +190,11 @@ class EditCustomer extends EditRecord
                     $profile->{$field} = filled($value) ? (is_string($value) ? trim($value) : $value) : ($field === 'country_code' ? 'IT' : null);
                 }
             }
-            if ($profile->type === 'company') {
-                $profile->first_name = $profile->last_name = $profile->birth_date = $profile->birth_place = null;
+            if ($profile->isCompany()) {
+                if ($profile->getOriginal('type') !== 'company') {
+                    // da privato ad azienda i dati della persona si tolgono; se era già azienda sono quelli del rappresentante legale e restano
+                    $profile->first_name = $profile->last_name = $profile->birth_date = $profile->birth_place = null;
+                }
             } else {
                 $profile->company_name = $profile->vat_number = $profile->sdi_code = null;
             }

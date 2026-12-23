@@ -278,7 +278,7 @@ Realizzati il 26/10/2026 (migrazioni `2026_11_11_100000_ivd_letter_versions` e `
 I manuali sono in `docs/` (elenco nel `README.md`). `php artisan lamess:parametri` produce solo le tabelle del piano precedente (vedi sezione 4 per la sovrascrittura); `php artisan lamess:manuale` ricostruisce il dossier HTML unico dai manuali.
 
 ## Accesso come (impersonation)
-`App\Domain\Access\Impersonation` (sessione `impersonator_id`), azione Filament `ImpersonateAction`, middleware `impersonation.safe` (`BlockWhileImpersonating`) sulle rotte di pagamento/password/firma/IBAN/prelievi/KMoney, rotta `POST /area/torna-admin`. `SiteClosed` lascia passare durante l'accesso; `AuditLog::actor()` aggiunge il super_admin. Test: `ImpersonationTest`.
+`App\Domain\Access\Impersonation` (sessione `impersonator_id`), azione Filament `ImpersonateAction`, middleware `impersonation.safe` (`BlockWhileImpersonating`) sulle rotte di pagamento/password/firma/IBAN/documenti/KMoney. Eccezione: `POST /area/wallet/prelievo` usa `impersonation.safe:prelievo`, che lascia passare se `Impersonation::canRequestWithdrawal()` (chi impersona è ancora super_admin); allegati, annullamento e aggiunta documento restano bloccati. Rotta `POST /area/torna-admin`. `SiteClosed` lascia passare durante l'accesso; `AuditLog::actor()` aggiunge il super_admin. Test: `ImpersonationTest`.
 
 ## Etichette di spedizione
 `App\Domain\Orders\ShippingLabelService` + vista `pdf/shipping-labels`; rotta `GET /admin-files/orders/etichette?ids=1,2 (sempre foglio A4 con 8 caselle, anche per un ordine solo)`; azioni in `OrderResource`. Test: `ShippingLabelsTest`.

@@ -22,7 +22,7 @@ final class ImpersonateAction
                 return $target instanceof User && Impersonation::canImpersonate(auth()->user(), $target) && ! Impersonation::active();
             })
             ->requiresConfirmation()->modalHeading('Accedi come questo utente')
-            ->modalDescription('Vedrai il portale esattamente come lo vede lui. Pagamenti, password, firme e dati bancari restano bloccati; ingresso e uscita sono registrati nel log. Con «Torna al mio account» rientri nel tuo.')
+            ->modalDescription('Vedrai il portale esattamente come lo vede lui. Restano bloccati pagamenti e ordini, abbonamenti, KMoney, profilo e password, firme, documenti e dati bancari. Puoi chiedere un prelievo per un incaricato. Ingresso e uscita sono registrati nel log. Con «Torna al mio account» rientri nel tuo.')
             ->action(function ($record) use ($userOf) {
                 $target = $userOf($record);
                 abort_unless($target instanceof User, 404);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Wallet;
 
+use App\Domain\Access\Impersonation;
 use App\Domain\Access\Roles;
 use App\Domain\Payouts\FiscalCalculator;
 use App\Domain\Payouts\PayoutException;
@@ -18,6 +19,7 @@ use App\Domain\Wallet\WalletException;
 use App\Domain\Wallet\WalletService;
 use App\Domain\Wallet\WithdrawalService;
 use App\Filament\Resources\WithdrawalRequests\Pages\ListWithdrawalRequests;
+use App\Models\AuditEntry;
 use App\Models\CommissionReceipt;
 use App\Models\Consultant;
 use App\Models\Payout;
@@ -28,6 +30,7 @@ use App\Models\WithdrawalRequest;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 use Tests\Support\NetworkDb;
 use Tests\TestCase;
@@ -451,6 +454,51 @@ final class WalletWithdrawalsReceiptsTest extends TestCase
         $this->assertSame('cancelled', $w->refresh()->status);
 
         $this->actingAs(User::factory()->create())->get('/area/wallet')->assertNotFound();
+    }
+
+    public function test_super_admin_requests_a_withdrawal_while_impersonating_and_the_log_says_who_and_for_whom(): void
+    {
+        [, $a] = $this->closedOctober();
+        $super = User::factory()->role(Roles::SUPER_ADMIN)->create();
+        $this->actingAs($a->user)->withSession([Impersonation::SESSION_KEY => $super->id]);
+
+        $this->get('/area/wallet')->assertOk()->assertSee('data-confirm-for', false)->assertDontSee('id="w-doc"', false)
+            ->assertSee('Puoi chiedere un prelievo per questa persona');
+        $this->post('/area/wallet/prelievo', ['amount' => '100,00'])->assertSessionHasNoErrors();
+
+        $w = WithdrawalRequest::sole();
+        $this->assertSame($a->id, $w->consultant_id);
+        $this->assertSame(WithdrawalRequest::REQUESTED, $w->status);
+        $log = AuditEntry::where('action', 'withdrawal.requested')->sole();
+        $this->assertStringContainsString("richiesto da {$super->email} per conto di {$a->code}", $log->description);
+        $this->assertStringContainsString($super->email, $log->actor_label);
+    }
+
+    public function test_while_impersonating_withdrawal_rules_still_apply_and_documents_and_cancel_stay_blocked(): void
+    {
+        [, $a] = $this->closedOctober();
+        $w = app(WithdrawalService::class)->request($a, '100');
+        $super = User::factory()->role(Roles::SUPER_ADMIN)->create();
+        $this->actingAs($a->user)->withSession([Impersonation::SESSION_KEY => $super->id]);
+
+        $this->post('/area/wallet/prelievo', ['amount' => '5'])->assertSessionHasErrors('amount');
+        $this->post('/area/wallet/prelievo', ['amount' => '99999'])->assertSessionHasErrors('amount');
+        $this->post('/area/wallet/prelievo', ['amount' => '50', 'document' => UploadedFile::fake()->create('f.pdf', 10, 'application/pdf')])->assertSessionHasErrors('document');
+        $this->post("/area/wallet/prelievo/{$w->id}/annulla")->assertSessionHasErrors('impersonation');
+        $this->post("/area/wallet/prelievo/{$w->id}/documento", ['document' => UploadedFile::fake()->create('f.pdf', 10, 'application/pdf')])->assertSessionHasErrors('impersonation');
+
+        $this->assertSame(1, WithdrawalRequest::count());
+        $this->assertSame(WithdrawalRequest::REQUESTED, $w->refresh()->status);
+    }
+
+    public function test_an_impersonator_who_is_no_longer_super_admin_cannot_request_a_withdrawal(): void
+    {
+        [, $a] = $this->closedOctober();
+        $admin = User::factory()->role(Roles::ADMIN)->create();
+
+        $this->actingAs($a->user)->withSession([Impersonation::SESSION_KEY => $admin->id])
+            ->post('/area/wallet/prelievo', ['amount' => '100'])->assertSessionHasErrors('impersonation');
+        $this->assertSame(0, WithdrawalRequest::count());
     }
 
     public function test_area_receipt_pages(): void

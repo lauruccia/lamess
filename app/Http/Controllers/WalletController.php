@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Access\Impersonation;
 use App\Domain\Payouts\ReceiptService;
 use App\Domain\Payouts\StatementLifecycle;
 use App\Domain\Support\SupportException;
@@ -54,6 +55,9 @@ class WalletController extends Controller
             'currency' => ['nullable', 'in:eur,ky'],
             'document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ], ['amount.regex' => 'Indica un importo valido, per esempio 120,50.', 'required' => 'Indica l\'importo.', 'document.mimes' => 'Il documento deve essere un PDF o un\'immagine JPG o PNG.', 'document.max' => 'Il documento può pesare al massimo 5 MB.']);
+        if ($request->hasFile('document') && Impersonation::active($request)) {
+            return back()->withErrors(['document' => 'Con «Accedi come» non si allegano documenti: invia la richiesta senza, l\'incaricato può aggiungerlo dopo.'])->withInput();
+        }
         try {
             $r = $svc->request($c, str_replace(',', '.', $data['amount']), $data['currency'] ?? WalletTransaction::EUR);
         } catch (WalletException $e) {

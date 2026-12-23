@@ -54,6 +54,7 @@
 @endpush
 @section('content')
 @php
+    $asOther = \App\Domain\Access\Impersonation::active(request());
     $eur = fn ($v) => \App\Support\Money::eur($v);
     $ky = fn ($v) => \App\Support\Money::ky($v);
     // valori pronti per il pulsante «Tutto» (virgola decimale, come li accetta il modulo)
@@ -64,6 +65,7 @@
 <div class="w-page">
 <div class="pg-head"><div><h1>Tasca</h1><p class="sub">I tuoi compensi in euro e in KMoney: saldo, prelievi e documenti.</p></div></div>
 @if(session('status'))<div class="note note-ok"><div>{{ session('status') }}</div></div>@endif
+@error('impersonation')<div class="note note-err"><div>{{ $message }}</div></div>@enderror
 @if((float) $s['blocked'] != 0)
  <div class="note"><div><strong>€ {{ $eur($s['blocked']) }} bloccati</strong>{{ implode(', ', $s['reasons']) }}</div><a class="btn" href="/area/onboarding">Completa i dati</a></div>
 @elseif($s['reasons'])
@@ -139,7 +141,7 @@
  <aside class="w-side">
   @if($enabled)
    <form method="post" action="/area/wallet/prelievo" class="panel accent w-form" enctype="multipart/form-data" id="prelievo"
-    data-av-eur="{{ $maxEur }}" data-av-ky="{{ $maxKy }}" data-blk-eur="{{ implode(', ', $s['reasons']) }}" data-blk-ky="{{ implode(', ', $sKy['reasons']) }}">@csrf
+    data-av-eur="{{ $maxEur }}" data-av-ky="{{ $maxKy }}" data-blk-eur="{{ implode(', ', $s['reasons']) }}" data-blk-ky="{{ implode(', ', $sKy['reasons']) }}" @if($asOther) data-confirm-for="{{ auth()->user()->name ?: auth()->user()->email }}" @endif>@csrf
     <header><h2>Chiedi un prelievo</h2></header>
     <div class="panel-body">
      <div class="w-opts" role="radiogroup" aria-label="Cosa vuoi prelevare">
@@ -151,9 +153,13 @@
      @error('amount')<p class="err" id="w-err">{{ $message }}</p>@enderror
      <p class="w-warn" id="w-blk" hidden></p>
      <div id="w-eur" @if($wCur === 'ky') hidden @endif>
+      @if($asOther)
+      <p class="w-help">Con «Accedi come» non si allegano documenti: l'incaricato può aggiungere la fattura o ricevuta dopo, dalla richiesta.</p>
+      @else
       <label for="w-doc" style="margin-top:12px">Fattura o ricevuta (facoltativa)</label><input id="w-doc" type="file" name="document" accept=".pdf,.jpg,.jpeg,.png">
       @error('document')<p class="err">{{ $message }}</p>@enderror
       <p class="w-help">Puoi allegarla ora o aggiungerla dopo, dalla richiesta. Non è obbligatoria per prelevare.</p>
+      @endif
       <p class="w-help">Minimo € 15,00. Dal prelievo si detraggono la commissione bonifico di € {{ $eur($fee) }} e le eventuali trattenute fiscali, indicate nella ricevuta. Il bonifico parte entro 5 giorni lavorativi dall'approvazione.</p>
      </div>
      <div id="w-ky" @if($wCur === 'eur') hidden @endif>
@@ -203,6 +209,12 @@
         f.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(function () { amount.focus({ preventScroll: true }); }, 350);
       });
     });
+    if (f.dataset.confirmFor) {
+      f.addEventListener('submit', function (e) {
+        var what = cur() === 'ky' ? amount.value + ' KY' : '€ ' + amount.value;
+        if (!confirm('Chiedere un prelievo di ' + what + ' per conto di ' + f.dataset.confirmFor + '? La persona riceve la conferma via email e nel log resta che la richiesta l\'hai fatta tu.')) { e.preventDefault(); }
+      });
+    }
     sync();
   }
   var chips = document.querySelectorAll('[data-wf]');

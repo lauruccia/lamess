@@ -124,8 +124,6 @@ final class KosmosCalculator
                 foreach ($segments as [$first, $last, $clients]) {
                     if ($first <= $month && $month <= $last) {
                         $weights[(string) $owner][(string) $customer] = max($weights[(string) $owner][(string) $customer] ?? 0, $clients);
-
-                        break;
                     }
                 }
             }
@@ -202,6 +200,40 @@ final class KosmosCalculator
             $end = $start + max(1, $o['months']) - 1;
             $out[] = [$start, $end, max(1, $o['clients'] ?? 1)];
         }
+
+        return $out;
+    }
+
+    /**
+     * Tratti di validità di un incaricato come cliente di sé stesso quando, prima della promozione, aveva ordini fatti da cliente:
+     * dal mese $from valgono anche per lui, fino alla loro scadenza originale. I suoi acquisti successivi si sommano alla scadenza,
+     * come ogni riordino. Prima di $from contano solo gli acquisti fatti da incaricato.
+     *
+     * @param  list<array{at: DateTimeImmutable, months: int, clients?: int}>  $carried  ordini fatti da cliente
+     * @param  list<array{at: DateTimeImmutable, months: int, clients?: int}>  $own  acquisti fatti da incaricato
+     * @param  int  $from  primo mese in cui gli ordini fatti da cliente valgono per lui (vedi monthIndex)
+     * @return list<array{0:int,1:int,2:int}> tratti [primo mese, ultimo mese, clienti]
+     */
+    public static function carriedIntervals(array $carried, array $own, int $from): array
+    {
+        $out = [];
+        foreach (self::coverageIntervals($own) as [$first, $last, $clients]) {
+            if ($first < $from) {
+                $out[] = [$first, min($last, $from - 1), $clients];
+            }
+        }
+        $merged = self::coverageIntervals([...$carried, ...$own]);
+        foreach ($carried as $o) {
+            // il mese dell'ordine: conta se la promozione è arrivata nello stesso mese
+            $idx = self::monthIndex($o['at']);
+            $merged[] = [$idx, $idx, max(1, $o['clients'] ?? 1)];
+        }
+        foreach ($merged as [$first, $last, $clients]) {
+            if ($last >= $from) {
+                $out[] = [max($first, $from), $last, $clients];
+            }
+        }
+
         return $out;
     }
 

@@ -214,7 +214,9 @@ final class IncaricatiSimulator
     {
         $out = [];
         foreach ($d->base->customerFirstPurchase[$owner] ?? [] as $customer => $_) {
-            $out[(string) $customer] = true;
+            if (! str_starts_with((string) $customer, 'self:')) { // l'incaricato cliente di sé stesso non è un cliente a cui simulare ordini
+                $out[(string) $customer] = true;
+            }
         }
         foreach ($d->movements as $m) {
             if ($m->ownerId === $owner && $m->kind === 'pvf' && $m->customerId !== null) {

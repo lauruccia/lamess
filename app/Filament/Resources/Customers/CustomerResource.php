@@ -153,7 +153,7 @@ class CustomerResource extends Resource
                     ->visible(fn (Customer $record): bool => ! Superadmin::is() && static::canEdit($record))
                     ->url(fn (Customer $record): string => static::getUrl('edit', ['record' => $record])),
                 Action::make('promote')->label('Promuovi a incaricato')->iconButton()->tooltip('Promuovi a incaricato')->icon('heroicon-o-arrow-up-circle')->authorize('network.manage')
-                    ->visible(fn (Customer $record) => $record->user?->profile?->type !== 'company' && ! (bool) $record->getAttribute('has_live_consultant'))
+                    ->visible(fn (Customer $record) => ! (bool) $record->getAttribute('has_live_consultant'))
                     ->modalDescription('Il cliente entra subito nell\'albero come incaricato attivo, con codice e link referral nuovi. Lettera d\'incarico e KYC si completano dopo.')
                     ->schema(self::promoteForm())->action(fn (Customer $record, array $data) => self::promote($record, $data)),
                 ImpersonateAction::forRow(fn (Customer $r) => $r->user, true),

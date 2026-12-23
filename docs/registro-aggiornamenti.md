@@ -1,5 +1,11 @@
 # Registro aggiornamenti
 
+## 2026-12-23 — «Diventa incaricato» ben visibile e aperto alle aziende
+- **Cliente**: «Diventa incaricato» è nel **menu dell'area** e in un **pulsante in cima alla Panoramica**. Prima c'era solo un riquadro in fondo alla colonna laterale (che resta). Lo vede anche chi ha un account senza profilo, che prima non poteva inviare la richiesta. Tutto sparisce insieme spegnendo «Area: «Diventa Incaricato»» in *Funzionalità e viste*.
+- **Aziende** (decisione di Laura): possono diventare incaricato, con la richiesta dal sito o con «Promuovi a incaricato» in Clienti. Firma il **rappresentante legale** (nome, cognome e nascita stanno nel profilo); la lettera riporta ragione sociale, partita IVA, sede e rappresentante. Identificativo: codice fiscale dell'azienda o partita IVA. Regime fiscale iniziale `vat_holder` (nessuna ritenuta). In «Modifica incaricato» la ragione sociale non viene sostituita dal nome del rappresentante.
+- **Da verificare** con commercialista o legale: il testo della lettera e le dichiarazioni dell'art. 12 sono pensati per una persona fisica. La cessione del codice resta riservata alle persone fisiche.
+- File: `User`, `Profile`, `IvdService`, `ConsultantConversion`, `AreaController`, `CustomerResource`, `ConsultantResource`, `EditConsultant`, `EditCustomer` (salvando un'azienda restano i dati del rappresentante legale), viste `site/layout`, `site/area/home`, `site/area/become`, `pdf/ivd-letter`, `pdf/ivd-letter-version`, manuali. Test: `BecomeConsultantVisibilityTest` (8), `CustomersAndIvdTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-21 — Traduzioni mancanti: mappa Lamèss Point e box componibile
 - Tradotti in inglese, tedesco, spagnolo, francese e olandese i 57 testi del sito che non avevano traduzione (pagina e mappa Lamèss Point, box componibile nel negozio e negli abbonamenti, «Vale 1 cliente · 2 mesi» per gli Incaricati) e i plurali «:n cliente», «:n mese», «:n box». Dopo il deploy, *Traduzioni → «Cerca nuove stringhe»* li porta nella tabella.
 - Il test `EmailTranslationsTest` ora controlla anche che **ogni** testo del sito abbia la traduzione in tutte le lingue: chi aggiunge una frase deve aggiungerla anche in `lang/en|de|es|fr|nl.json`.

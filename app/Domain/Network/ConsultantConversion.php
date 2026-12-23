@@ -147,25 +147,22 @@ final class ConsultantConversion
         return 'terminated';
     }
 
-    /** Il cliente diventa incaricato attivo. Senza sponsor esplicito usa l'incaricato a cui è assegnato. */
+    /** Il cliente, privato o azienda, diventa incaricato attivo. Senza sponsor esplicito usa l'incaricato a cui è assegnato. */
     public function promoteToConsultant(User $user, ?Consultant $sponsor, string $reason): Consultant
     {
         if (Consultant::where('user_id', $user->id)->where('status', '!=', 'terminated')->exists()) {
             throw new NetworkException('Questa persona è già un incaricato.');
         }
         $profile = $user->profile;
-        if ($profile !== null && $profile->type === 'company') {
-            throw new NetworkException('Solo le persone fisiche possono diventare incaricati.');
-        }
         $sponsor ??= $user->customer?->consultant;
-        $taxCode = $profile !== null && filled($profile->tax_code) ? mb_strtoupper((string) $profile->tax_code) : null;
+        $taxCode = $profile?->fiscalKey();
 
         return DB::transaction(function () use ($user, $sponsor, $reason, $taxCode, $profile): Consultant {
             $consultant = $this->network->enroll([
                 'code' => $this->nextCode(), 'referral_code' => $this->newReferralCode(),
                 'name' => $profile !== null ? ($profile->fullName() ?: $user->name) : $user->name,
                 'person_key' => $taxCode, 'user_id' => $user->id, 'onboarding_complete' => false, 'kyc_status' => 'none',
-            ], $sponsor, new DateTimeImmutable);
+            ] + ($profile?->isCompany() ? ['fiscal_regime' => 'vat_holder'] : []), $sponsor, new DateTimeImmutable);
             if (! $user->hasRole('consultant')) {
                 $user->assignRole('consultant');
             }

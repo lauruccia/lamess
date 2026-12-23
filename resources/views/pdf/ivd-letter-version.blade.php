@@ -22,8 +22,11 @@ table{width:100%;border-collapse:collapse}td{padding:3px 6px;vertical-align:top}
 <p class="small">Versione {{ $version->version }}{{ $version->revision > 0 ? ' (rev. '.$version->revision.')' : '' }} · Lamèss® — Kadeo Group · firma della versione aggiornata</p>
 <div class="box"><table>
 <tr><td class="l">Incaricato</td><td><strong>{{ $profile->fullName() }}</strong></td></tr>
-<tr><td class="l">Codice fiscale</td><td>{{ $profile->tax_code }}</td></tr>
-<tr><td class="l">Residenza</td><td>{{ $profile->address }}, {{ $profile->zip }} {{ $profile->city }} {{ $profile->province }}</td></tr>
+<tr><td class="l">Codice fiscale</td><td>{{ $profile->fiscalKey() }}</td></tr>
+@if($profile->isCompany())<tr><td class="l">Partita IVA</td><td>{{ $profile->vat_number }}</td></tr>
+@if($profile->personName() !== '')<tr><td class="l">Rappresentante legale</td><td>{{ $profile->personName() }}</td></tr>@endif
+@endif
+<tr><td class="l">{{ $profile->isCompany() ? 'Sede' : 'Residenza' }}</td><td>{{ $profile->address }}, {{ $profile->zip }} {{ $profile->city }} {{ $profile->province }}</td></tr>
 <tr><td class="l">Codice attività</td><td>{{ $consultant->code }}</td></tr>
 </table></div>
 @if(filled($version->change_summary))<div class="box"><strong>Cosa cambia rispetto alla versione precedente</strong><br>{!! nl2br(e($version->change_summary)) !!}</div>@endif

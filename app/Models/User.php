@@ -63,6 +63,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->hasOne(Consultant::class);
     }
 
+    /** Vero se è un cliente, privato o azienda, a cui proporre «Diventa incaricato»: non lo è già. */
+    public function canAskToBecomeConsultant(): bool
+    {
+        return $this->consultant === null || $this->consultant->status === 'terminated';
+    }
+
     /**
      * Get the attributes that should be cast.
      *

@@ -154,7 +154,7 @@ return [
     'tasca_bonus_percent' => 25,
     // Prelievo minimo dei KY (KMoney) della Tasca: i KY non hanno trattenute né commissioni, si pagano a mano in KMoney.
     'ky_min_withdrawal' => 15,
-    // Avvio della Tasca (ora italiana): i prelievi richiesti prima di questa data vengono dal sistema precedente, si vedono ma non si conteggiano né si pagano da qui.
+    // Avvio del portale (ora italiana): prelievi, ricevute e statini precedenti vengono da un altro sistema. Li vede solo l'amministrazione e i prelievi non si conteggiano né si pagano da qui.
     'tasca_started_on' => '2026-10-16',
     // Metodi di pagamento offerti nel checkout (modificabili da Negozio → Pagamenti e spedizioni)
     'payments' => ['card' => true, 'transfer' => true, 'kmoney' => true],

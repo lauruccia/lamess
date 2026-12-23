@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Domain\Payouts\ReceiptService;
 use App\Domain\Payouts\StatementLifecycle;
 use App\Domain\Support\SupportException;
+use App\Domain\Wallet\TascaPurchase;
 use App\Domain\Wallet\WalletException;
 use App\Domain\Wallet\WalletService;
 use App\Domain\Wallet\WithdrawalService;
@@ -14,8 +15,11 @@ use App\Models\CommissionReceipt;
 use App\Models\Consultant;
 use App\Models\WalletTransaction;
 use App\Models\WithdrawalRequest;
+use App\Support\PortalStart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /** Tasca (ex wallet), prelievi e ricevute dell’incaricato. */
 class WalletController extends Controller
@@ -36,9 +40,9 @@ class WalletController extends Controller
             'enabled' => WithdrawalService::enabled(), 's' => $wallet->situation($c),
             'sKy' => $wallet->situation($c, null, WalletTransaction::KY), 'kyMin' => (string) WithdrawalService::kyMinimum(),
             'transactions' => WalletTransaction::where('consultant_id', $c->id)->orderByDesc('id')->limit(100)->get(),
-            'requests' => WithdrawalRequest::where('consultant_id', $c->id)->orderByDesc('id')->limit(20)->get(),
+            'requests' => WithdrawalRequest::where('consultant_id', $c->id)->current()->orderByDesc('id')->limit(20)->get(),
             'fee' => (string) config('lamess.fiscal.bank_fee'),
-            'tascaUsable' => (string) app(\App\Domain\Wallet\TascaPurchase::class)->usable($c), 'tascaBonus' => \App\Domain\Wallet\TascaPurchase::bonusPercent(), 'tascaOn' => \App\Domain\Wallet\TascaPurchase::enabled(),
+            'tascaUsable' => (string) app(TascaPurchase::class)->usable($c), 'tascaBonus' => TascaPurchase::bonusPercent(), 'tascaOn' => TascaPurchase::enabled(),
         ]);
     }
 
@@ -65,7 +69,7 @@ class WalletController extends Controller
         return back()->with('status', 'Richiesta di prelievo inviata. Il pagamento avviene entro 5 giorni lavorativi dall\'approvazione.'.($request->hasFile('document') ? '' : ' Il documento fiscale puoi aggiungerlo dopo, dalla richiesta.'));
     }
 
-    private function storeDocument(WithdrawalRequest $r, \Illuminate\Http\UploadedFile $file): void
+    private function storeDocument(WithdrawalRequest $r, UploadedFile $file): void
     {
         $path = $file->store('withdrawal-documents/'.$r->consultant_id, 'local');
         $r->update(['document_path' => $path, 'document_name' => mb_substr($file->getClientOriginalName(), 0, 150), 'document_added_at' => now()]);
@@ -74,7 +78,7 @@ class WalletController extends Controller
     public function addDocument(Request $request, WithdrawalRequest $withdrawal): RedirectResponse
     {
         $c = $this->me($request);
-        abort_unless((int) $withdrawal->consultant_id === (int) $c->id && ! $withdrawal->isKy(), 404);
+        abort_unless((int) $withdrawal->consultant_id === (int) $c->id && ! $withdrawal->isHistorical() && ! $withdrawal->isKy(), 404);
         $request->validate(['document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120']], ['document.required' => 'Scegli il file da allegare.', 'document.mimes' => 'Il documento deve essere un PDF o un\'immagine JPG o PNG.', 'document.max' => 'Il documento può pesare al massimo 5 MB.']);
         if (! in_array($withdrawal->status, [WithdrawalRequest::REQUESTED, WithdrawalRequest::APPROVED, WithdrawalRequest::PAID], true)) {
             return back()->withErrors(['amount' => 'A questa richiesta non si può più aggiungere un documento.']);
@@ -87,15 +91,15 @@ class WalletController extends Controller
     public function document(Request $request, WithdrawalRequest $withdrawal)
     {
         $c = $this->me($request);
-        abort_unless((int) $withdrawal->consultant_id === (int) $c->id && $withdrawal->document_path !== null, 404);
+        abort_unless((int) $withdrawal->consultant_id === (int) $c->id && ! $withdrawal->isHistorical() && $withdrawal->document_path !== null, 404);
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->download($withdrawal->document_path, $withdrawal->document_name ?: 'documento');
+        return Storage::disk('local')->download($withdrawal->document_path, $withdrawal->document_name ?: 'documento');
     }
 
     public function cancelWithdrawal(Request $request, WithdrawalRequest $withdrawal, WithdrawalService $svc): RedirectResponse
     {
         $c = $this->me($request);
-        abort_unless((int) $withdrawal->consultant_id === (int) $c->id, 404);
+        abort_unless((int) $withdrawal->consultant_id === (int) $c->id && ! $withdrawal->isHistorical(), 404);
         try {
             $svc->cancel($withdrawal);
         } catch (WalletException $e) {
@@ -109,12 +113,12 @@ class WalletController extends Controller
     {
         $c = $this->me($request);
 
-        return view('site.area.receipts', ['rows' => CommissionReceipt::where('consultant_id', $c->id)->orderByDesc('id')->get()]);
+        return view('site.area.receipts', ['rows' => CommissionReceipt::where('consultant_id', $c->id)->where('issued_at', '>=', PortalStart::at())->orderByDesc('id')->get()]);
     }
 
     private function myReceipt(Request $request, CommissionReceipt $receipt): CommissionReceipt
     {
-        abort_unless((int) $receipt->consultant_id === (int) $this->me($request)->id, 404);
+        abort_unless((int) $receipt->consultant_id === (int) $this->me($request)->id && $receipt->issued_at->gte(PortalStart::at()), 404);
 
         return $receipt;
     }

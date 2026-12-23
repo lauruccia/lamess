@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\PortalStart;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -38,6 +40,12 @@ class Period extends Model
     public function runs(): HasMany
     {
         return $this->hasMany(CalculationRun::class);
+    }
+
+    /** Solo i mesi dall'avvio del portale: i precedenti non si mostrano all'incaricato. */
+    public function scopeSincePortalStart(Builder $query): void
+    {
+        $query->where('code', '>=', PortalStart::month());
     }
 
     public function isClosed(): bool

@@ -109,7 +109,7 @@ final class AreaDashboard
             'clients' => Customer::notConsultants()->where('assigned_consultant_id', $consultantId)->count(),
             'network' => (clone $paths)->count(),
             'direct' => (clone $paths)->where('depth', 1)->count(),
-            'settlement' => Settlement::with('period')->where('consultant_id', $consultantId)->get()->sortByDesc(fn (Settlement $r) => $r->period->code)->first(),
+            'settlement' => Settlement::with('period')->where('consultant_id', $consultantId)->whereHas('period', fn ($q) => $q->sincePortalStart())->get()->sortByDesc(fn (Settlement $r) => $r->period->code)->first(),
         ];
     }
 }

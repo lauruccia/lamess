@@ -122,6 +122,8 @@ Scegliendo la carta nel checkout vieni portato alla **pagina sicura di Stripe**:
 - Per le **ricevute** (quando saranno attive) il modulo si chiama «Segnala un'anomalia».
 
 ## Tasca e prelievi su richiesta
+Nell'area trovi prelievi e ricevute dal **16/10/2026** e statini e compensi da **ottobre 2026**, da quando è attivo il portale. Per i periodi precedenti scrivi all'assistenza.
+
 La **Tasca** (*Area → Tasca*, sottotitolo «I tuoi documenti»; prima si chiamava Wallet) compare solo se il piano in vigore prevede il pagamento su richiesta: con il Piano Incaricati è così. Se il piano pagasse in automatico non la vedresti.
 - **Saldo**: tre riquadri, *Saldo* (totale accreditato), *Disponibile per il prelievo* (con quanto è già stato richiesto) e *Bloccato*. Se qualcosa blocca il prelievo (documento da verificare, IBAN mancante, pagamenti sospesi) un avviso ti dice cosa manca e il pulsante *Completa i dati* porta all'onboarding.
 - **Movimenti**: ogni mese chiuso accredita i compensi; ogni Bonus di Struttura confermato viene accreditato alla conferma («Bonus di Struttura — nome [codice]»). Gli storni restano a debito e si compensano con gli accrediti successivi.

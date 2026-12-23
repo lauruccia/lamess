@@ -496,7 +496,7 @@ class AreaController extends Controller
     public function earnings(Request $request)
     {
         $me = $this->activeConsultant($request);
-        $periods = Period::query()
+        $periods = Period::query()->sincePortalStart()
             ->where(fn ($q) => $q->whereNotNull('official_run_id')->orWhereIn('id', CalculationRun::query()->where('status', 'completed')->select('period_id')))
             ->orderByDesc('code')->limit(24)->get();
         $code = (string) $request->query('mese', '');
@@ -511,7 +511,7 @@ class AreaController extends Controller
     public function statements(Request $request)
     {
         $c = $request->user()->consultant ?? abort(404);
-        $rows = Settlement::with('period')->where('consultant_id', $c->id)->get()->sortByDesc(fn ($r) => $r->period->code)->values();
+        $rows = Settlement::with('period')->where('consultant_id', $c->id)->whereHas('period', fn ($q) => $q->sincePortalStart())->get()->sortByDesc(fn ($r) => $r->period->code)->values();
 
         $statements = CommissionStatement::where('consultant_id', $c->id)->get()->keyBy('period_id');
 
@@ -554,7 +554,7 @@ class AreaController extends Controller
     private function statementTarget(Request $request, string $code): array
     {
         $c = $request->user()->consultant ?? abort(404);
-        $p = Period::where('code', $code)->where('status', Period::CLOSED)->firstOrFail();
+        $p = Period::where('code', $code)->sincePortalStart()->where('status', Period::CLOSED)->firstOrFail();
         Settlement::where('period_id', $p->id)->where('consultant_id', $c->id)->firstOrFail();
 
         return [$p, $c];

@@ -1,5 +1,10 @@
 # Registro aggiornamenti
 
+## 2026-12-24 — Checkout: spedizione gratuita con KMoney anche nel riepilogo
+- Pagando con KMoney un carrello al 100% KMoney (Italia), il passo «Pagamento e consegna» mostrava la spedizione gratuita ma «Riepilogo e conferma» la rimetteva a pagamento, nel totale e nel pulsante. Era un errore di visualizzazione: lo script della pagina non leggeva il metodo scelto nel passo precedente. L'ordine veniva già creato senza spedizione.
+- Con KMoney la scelta «Ordine singolo» ora dice «Spedizione gratuita» invece di «Spedizione a pagamento».
+- File: `public/js/lamess-shop.js`, vista `site/shop/checkout`, manuali. Test: `CheckoutBillingLockTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-23 — Messaggi di conferma non più ripetuti
 - In **Tasca**, **I miei dati**, **Eventi** e **I miei abbonamenti** il messaggio di esito (per esempio «Richiesta di prelievo inviata») compariva due volte: ora solo in cima alla pagina. Anche l'avviso «questa azione è bloccata» di «Accedi come» si vede una volta sola, in tutte le pagine dell'area.
 - Fascia arancione di «Accedi come» più bassa: testo e pulsante affiancati, a capo solo sui telefoni.

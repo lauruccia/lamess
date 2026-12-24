@@ -156,6 +156,12 @@
     box.focus({ preventScroll: true });
   }
 
+  // Checkout: metodo di pagamento scelto. Nel riepilogo finale non ci sono i radio: la scelta arriva dai passi precedenti in un campo nascosto.
+  function payMethod() {
+    var r = $('input[type=radio][name=payment_method]:checked') || $('#checkout-form input[type=hidden][name=payment_method]');
+    return r ? r.value : '';
+  }
+
   // Checkout: l'abbonamento (mensile o bimestrale) si paga solo con carta o KMoney
   function subscription() {
     var box = $('[data-subscribe-box]'); if (!box) return;
@@ -185,7 +191,7 @@
   // Checkout: gli importi «In KMoney» nel riepilogo compaiono solo se si sceglie KMoney come pagamento
   function kmoneyAmounts() {
     var els = $$('[data-km-only]'); if (!els.length) return;
-    function sync() { var pm = $('input[name=payment_method]:checked'); els.forEach(function (e) { e.hidden = !(pm && pm.value === 'kmoney'); }); }
+    function sync() { var km = payMethod() === 'kmoney'; els.forEach(function (e) { e.hidden = !km; }); }
     $$('input[name=payment_method]').forEach(function (r) { r.addEventListener('change', sync); });
     sync();
   }
@@ -193,7 +199,7 @@
   // Checkout: pagando con KMoney in Italia la spedizione è gratuita: totali e riepilogo seguono il metodo scelto
   function kmoneyFreeShip() {
     var on = $$('[data-km-free-on]'), off = $$('[data-km-free-off]'); if (!on.length && !off.length) return;
-    function sync() { var pm = $('input[name=payment_method]:checked'), km = !!(pm && pm.value === 'kmoney'); on.forEach(function (e) { e.hidden = !km; }); off.forEach(function (e) { e.hidden = km; }); }
+    function sync() { var km = payMethod() === 'kmoney'; on.forEach(function (e) { e.hidden = !km; }); off.forEach(function (e) { e.hidden = km; }); }
     $$('input[name=payment_method]').forEach(function (r) { r.addEventListener('change', sync); });
     sync();
   }

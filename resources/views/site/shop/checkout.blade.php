@@ -145,7 +145,7 @@
    @if($cadences !== [])
    <fieldset class="choice" data-subscribe-box>
     <legend>{{ __('Come vuoi riceverla') }}</legend>
-    <label class="opt-card"><input type="radio" form="checkout-form" name="subscribe" value="none" @checked($sub === 'none')><span class="dot"></span><span class="oc-text"><b>{{ __('Ordine singolo') }}</b><small>{{ __('Spedizione a pagamento') }}</small></span></label>
+    <label class="opt-card"><input type="radio" form="checkout-form" name="subscribe" value="none" @checked($sub === 'none')><span class="dot"></span><span class="oc-text"><b>{{ __('Ordine singolo') }}</b><small>@if($kmFree)<span data-km-free-off @if($pay === 'kmoney') hidden @endif>{{ __('Spedizione a pagamento') }}</span><span data-km-free-on @if($pay !== 'kmoney') hidden @endif>{{ __('Spedizione gratuita') }}</span>@else{{ __('Spedizione a pagamento') }}@endif</small></span></label>
     @isset($cadences['monthly'])
     <label class="opt-card opt-featured" data-subscribe-monthly><input type="radio" form="checkout-form" name="subscribe" value="monthly" @checked($sub === 'monthly')><span class="dot"></span><span class="oc-text"><b>{{ __('Abbonamento mensile') }}</b><small>{{ __('Ripeti questo ordine ogni mese, con carta o KMoney. Lo interrompi quando vuoi.') }}</small></span><em class="oc-tag oc-tag-accent">{{ __('Spedizione gratuita') }}</em></label>
     @endisset

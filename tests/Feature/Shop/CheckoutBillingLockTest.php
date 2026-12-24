@@ -7,6 +7,7 @@ namespace Tests\Feature\Shop;
 use App\Domain\Customers\ShippingAddressBook;
 use App\Models\Order;
 use App\Models\Profile;
+use App\Models\ShippingRate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\ShopDb;
 use Tests\TestCase;
@@ -97,7 +98,7 @@ final class CheckoutBillingLockTest extends TestCase
     public function test_foreign_customer_can_save_billing_and_checkout_without_a_tax_code(): void
     {
         config(['lamess.shop_countries' => ['IT', 'NL']]);
-        \App\Models\ShippingRate::create(['country_code' => 'NL', 'amount_net' => '15.00', 'vat_rate' => '22.00']);
+        ShippingRate::create(['country_code' => 'NL', 'amount_net' => '15.00', 'vat_rate' => '22.00']);
         $user = $this->buyer($this->activeSponsor());
         Profile::where('user_id', $user->id)->update(['address' => null, 'city' => null, 'zip' => null, 'tax_code' => null, 'country_code' => 'NL']);
         $p = $this->product('A', '100.00');
@@ -126,7 +127,7 @@ final class CheckoutBillingLockTest extends TestCase
     public function test_the_country_of_the_locked_billing_address_can_be_changed_from_the_checkout(): void
     {
         config(['lamess.shop_countries' => ['IT', 'NL']]);
-        \App\Models\ShippingRate::create(['country_code' => 'NL', 'amount_net' => '15.00', 'vat_rate' => '22.00']);
+        ShippingRate::create(['country_code' => 'NL', 'amount_net' => '15.00', 'vat_rate' => '22.00']);
         $user = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '100.00');
         $this->assertSame('IT', $user->profile->country_code ?: 'IT');
@@ -184,6 +185,26 @@ final class CheckoutBillingLockTest extends TestCase
 
         $this->post('/area/checkout', ['payment_method' => 'transfer', 'subscribe' => 'none', 'privacy' => '1'] + $this->billing())->assertRedirect();
         $this->assertSame(1, Order::count());
+    }
+
+    public function test_with_kmoney_the_final_step_and_the_order_have_free_shipping(): void
+    {
+        $user = $this->buyer($this->activeSponsor());
+        $p = $this->product('A', '100.00', ['kmoney_percent' => 100]);
+
+        $this->actingAs($user)->withSession(['cart' => [$p->id => 1]])->post('/area/checkout/passo/2', ['ship_to' => 'billing']);
+        $this->post('/area/checkout/passo/3', ['payment_method' => 'kmoney', 'subscribe' => 'none'])->assertRedirect('/area/checkout/riepilogo');
+        $html = $this->get('/area/checkout/riepilogo')->assertOk()->getContent();
+
+        // Nel riepilogo il metodo è un campo nascosto: lo script deve leggerlo da lì, non solo dai radio.
+        $this->assertStringContainsString('type="hidden" name="payment_method" value="kmoney"', $html);
+        $this->assertStringContainsString('<div data-km-free-off  hidden >', $html);
+        $this->assertStringContainsString('input[type=hidden][name=payment_method]', (string) file_get_contents(public_path('js/lamess-shop.js')));
+
+        $this->post('/area/checkout', ['payment_method' => 'kmoney', 'subscribe' => 'none', 'privacy' => '1'] + $this->billing())->assertRedirect();
+        $order = Order::firstOrFail();
+        $this->assertEqualsWithDelta(0, (float) $order->shipping_net, 0.001);
+        $this->assertEqualsWithDelta((float) $order->total, (float) $order->kmoney_amount, 0.001);
     }
 
     public function test_nothing_is_preselected_on_the_payment_page(): void

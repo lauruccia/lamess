@@ -74,7 +74,7 @@ final class SubscriptionKMoneySyncTest extends TestCase
 
     private function start(): CarbonImmutable
     {
-        $t = now('Europe/Rome')->toImmutable()->startOfMonth()->addDays(9)->setTime(10, 0);
+        $t = now('UTC')->toImmutable()->startOfMonth()->addDays(9)->setTime(10, 0);
         $this->travelTo($t);
 
         return $t;

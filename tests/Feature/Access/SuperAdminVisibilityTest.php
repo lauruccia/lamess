@@ -147,10 +147,13 @@ final class SuperAdminVisibilityTest extends TestCase
         $this->assertFalse($this->admin->fresh()->isSuperAdmin());
     }
 
-    /** Nessun codice dell'app deve leggere users saltando lo scope, tranne l'import da Odoo. */
+    /**
+     * Nessun codice dell'app deve leggere users saltando lo scope, tranne l'import da Odoo e i file elencati.
+     * AccountSuspension usa solo gli id degli account sospesi come sottoquery: non mostra nessun utente.
+     */
     public function test_no_raw_queries_on_users_table_outside_allowlist(): void
     {
-        $allow = ['OdooImporter.php', 'UserAdministration.php', 'AuditLog.php', 'HidesSuperAdmins.php'];
+        $allow = ['OdooImporter.php', 'UserAdministration.php', 'AuditLog.php', 'HidesSuperAdmins.php', 'AccountSuspension.php'];
         $offenders = [];
         $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path()));
         foreach ($it as $file) {

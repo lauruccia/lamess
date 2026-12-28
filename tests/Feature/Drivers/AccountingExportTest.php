@@ -28,6 +28,10 @@ final class AccountingExportTest extends TestCase
     {
         parent::setUp();
         Notification::fake();
+        config(['lamess.seller' => [
+            'name' => 'Lamèss S.r.l.', 'vat_number' => 'IT01234567890', 'address' => 'Via Roma 1', 'email' => 'a@b.it',
+            'tax_code' => '01234567890', 'zip' => '89100', 'city' => 'Reggio Calabria', 'province' => 'rc', 'regime' => 'RF01',
+        ]]);
     }
 
     private function paidOrder(array $billing = [], string $method = 'card'): Order
@@ -63,7 +67,7 @@ final class AccountingExportTest extends TestCase
 
     public function test_zip_has_the_fatturapa_xml_a_summary_with_one_row_per_rate_and_a_readme(): void
     {
-        $o = $this->paidOrder(['type' => 'company', 'company_name' => 'Acme S.r.l.', 'vat_number' => 'IT09876543210', 'tax_code' => '', 'first_name' => '', 'last_name' => '']);
+        $o = $this->paidOrder(['type' => 'company', 'company_name' => 'Acme S.r.l.', 'vat_number' => 'IT09876543210', 'tax_code' => '', 'first_name' => '', 'last_name' => '', 'sdi_code' => 'ABC1234']);
         $day = CarbonImmutable::now('Europe/Rome')->toDateString();
 
         $r = app(AccountingExport::class)->forPeriod($day, $day);
@@ -124,7 +128,7 @@ final class AccountingExportTest extends TestCase
 
     public function test_a_document_with_incomplete_data_gets_no_xml_but_a_row_marked_with_the_error(): void
     {
-        $o = $this->paidOrder(['type' => 'private', 'tax_code' => '']);
+        $o = $this->paidOrder();   // oggi il checkout blocca i dati incompleti: restano possibili nei documenti già emessi
         $o->invoice->update(['buyer' => array_merge($o->invoice->buyer, ['tax_code' => '', 'vat_number' => ''])]);
         $day = CarbonImmutable::now('Europe/Rome')->toDateString();
 
@@ -140,7 +144,7 @@ final class AccountingExportTest extends TestCase
 
     public function test_formulas_in_customer_names_are_defused(): void
     {
-        $o = $this->paidOrder(['type' => 'company', 'company_name' => '=CMD()', 'vat_number' => 'IT09876543210']);
+        $o = $this->paidOrder(['type' => 'company', 'company_name' => '=CMD()', 'vat_number' => 'IT09876543210', 'sdi_code' => 'ABC1234']);
         $day = CarbonImmutable::now('Europe/Rome')->toDateString();
 
         $z = $this->open(app(AccountingExport::class)->forPeriod($day, $day)['zip']);

@@ -154,6 +154,7 @@ final class SepaAndNoticesTest extends TestCase
     public function test_an_iban_outside_sepa_needs_a_bic_when_saved(): void
     {
         $c = $this->payable('Z');
+        $before = $c->iban;
         $svc = app(OnboardingService::class);
 
         try {
@@ -162,7 +163,7 @@ final class SepaAndNoticesTest extends TestCase
         } catch (OnboardingException $e) {
             $this->assertStringContainsString('BIC', $e->getMessage());
         }
-        $this->assertSame('IT60X0542811101000000123456', $c->fresh()->iban, 'nulla è stato salvato');
+        $this->assertSame($before, $c->fresh()->iban, 'nulla è stato salvato');
 
         $svc->saveBankDetails($c, 'TN59 1000 6035 1835 9847 8831', 'Ali Ben Salah', 'atbk tntt');
         $this->assertSame('TN5910006035183598478831', $c->fresh()->iban);

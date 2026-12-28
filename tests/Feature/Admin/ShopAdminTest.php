@@ -46,8 +46,8 @@ final class ShopAdminTest extends TestCase
     {
         $this->plan();
         $this->actingAs(User::factory()->role()->create());
-        Livewire::test(CreateProduct::class)->fillForm(['sku' => 'N1', 'name' => 'Nuovo', 'net_price' => '246.00', 'vat_rate' => '22', 'active' => true])
-            ->call('create')->assertHasNoFormErrors();
+        Livewire::test(CreateProduct::class)->fillForm(['sku' => 'N1', 'name' => 'Nuovo', 'vat_rate' => '22', 'active' => true])
+            ->set('data.gross_price', '300.12')->call('create')->assertHasNoFormErrors();
         $p = Product::where('sku', 'N1')->firstOrFail();
         $this->assertNull($p->pv);
         $this->assertSame('200.00', $p->pvUnit());

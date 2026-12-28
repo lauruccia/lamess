@@ -97,7 +97,7 @@ final class KosmosPlanAdminTest extends TestCase
         $this->assertNull($kosmos->rankGraceUntil);
     }
 
-    public function test_admin_chooses_how_many_days_the_current_ranks_are_kept(): void
+    public function test_the_form_only_offers_the_fixed_date_and_the_engine_still_accepts_a_protection_in_days(): void
     {
         $this->actingAs(User::factory()->role(Roles::SUPER_ADMIN)->create());
         $draft = CompPlanVersion::createFromArray('Incaricati', $this->data());
@@ -105,16 +105,12 @@ final class KosmosPlanAdminTest extends TestCase
 
         $form = PlanFormMapper::toForm($draft->data);
         $this->assertEmpty($form['kosmos']['rank_grace_days']);
-        $form['kosmos']['rank_grace_days'] = '45';
+        $form['kosmos']['rank_grace_until'] = '2026-12-31';
         Livewire::test(EditCompPlanVersion::class, ['record' => $draft->getKey()])
-            ->fillForm($form + ['reason' => 'Mantenimento 45 giorni'])->call('save')->assertHasNoFormErrors();
-        $this->assertSame(45, $draft->refresh()->data['kosmos']['rank_grace_days']);
-
-        $form = PlanFormMapper::toForm($draft->data);
-        $form['kosmos']['rank_grace_days'] = '';
-        Livewire::test(EditCompPlanVersion::class, ['record' => $draft->getKey()])
-            ->fillForm($form + ['reason' => 'Nessuna protezione'])->call('save')->assertHasNoFormErrors();
-        $this->assertNull($draft->refresh()->data['kosmos']['rank_grace_days']);
+            ->assertFormFieldDoesNotExist('kosmos.rank_grace_days')
+            ->fillForm($form + ['reason' => 'Protezione fino a fine anno'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('2026-12-31', $draft->refresh()->data['kosmos']['rank_grace_until']);
+        $this->assertNull($draft->data['kosmos']['rank_grace_days']);
 
         // la versione pubblicata passa al motore il giorno da cui il piano vale
         $draft->forceFill(['status' => CompPlanVersion::ACTIVE, 'effective_from' => '2026-11-01', 'data' => array_replace_recursive($draft->data, ['kosmos' => ['rank_grace_days' => 90]])])->save();

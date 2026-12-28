@@ -38,11 +38,11 @@ final class IncaricatiCareerProgressTest extends TestCase
 
         $p = (new CareerProgress)->forConsultant($sponsor->consultant->id ?? $sponsor->id);
         $this->assertNotNull($p['next']);
-        $clients = collect($p['requirements'])->firstWhere('label', 'Clienti personali');
+        $clients = collect($p['kosmos']['requirements'])->firstWhere('label', 'Clienti personali');
         $this->assertNotNull($clients, 'requisito clienti personali');
         $this->assertSame(2, $clients['counted']);
         $this->assertFalse($clients['ok']);
-        $this->assertStringContainsString('clienti personali', implode(' ', $p['todo']));
+        $this->assertStringContainsString('ti manca 1 cliente personale (ne hai 2 su 3)', implode(' ', $p['todo']));
         $this->assertStringNotContainsString(' PR', implode(' ', $p['todo']));
 
         $html = view('partials.career-progress', ['p' => $p])->render();

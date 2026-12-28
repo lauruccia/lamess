@@ -14,7 +14,6 @@ use App\Models\ConsultantPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
@@ -40,7 +39,9 @@ class PersonalPageController extends Controller
         if (UserAgent::isBot($request->userAgent())) {
             return;
         }
-        if (Cache::add("lamess.page-view.{$page->id}.".hash('xxh128', $request->ip().'|'.$request->userAgent()), 1, 600)) {
+        $key = 'pp_view.'.$page->id;
+        if (now()->getTimestamp() - (int) session($key, 0) >= 600) {
+            session([$key => now()->getTimestamp()]);
             ConsultantPage::whereKey($page->id)->increment('views');
         }
     }

@@ -22,6 +22,7 @@ use App\Http\Controllers\BadgeVerifyController;
 use App\Http\Controllers\BonusStatementController;
 use App\Http\Controllers\ComplianceController;
 use App\Http\Controllers\ContentController;
+use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\KMoneyController;
 use App\Http\Controllers\LamessPointController;
@@ -217,6 +218,7 @@ Route::middleware(['auth', 'feature'])->prefix('area')->group(function () {
 });
 
 // Notifiche server-to-server dei provider (firmate, senza sessione né CSRF)
+Route::post('/csp-segnalazioni', CspReportController::class)->middleware('throttle:30,1');
 Route::post('/webhooks/kmoney', [KMoneyController::class, 'webhook'])->middleware('throttle:120,1');
 Route::post('/webhooks/kmoney-pagine', PagePaymentWebhookController::class)->middleware('throttle:120,1');
 Route::post('/webhooks/stripe', [WebhookController::class, 'stripe'])->middleware('throttle:120,1');

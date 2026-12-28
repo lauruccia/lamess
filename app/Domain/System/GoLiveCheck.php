@@ -7,6 +7,7 @@ namespace App\Domain\System;
 use App\Domain\Audit\AuditLog;
 use App\Domain\Billing\InvoiceService;
 use App\Domain\Payouts\SepaExport;
+use App\Models\AuditEntry;
 use App\Models\Consultant;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -48,6 +49,33 @@ final class GoLiveCheck
 
         $b = app(BackupService::class)->latestAgeHours();
         $add('Backup del database recente', $b !== null && $b <= 26 ? 'ok' : 'warn', $b === null ? 'Nessun backup ancora: crealo da Sistema → Backup.' : ($b <= 26 ? 'Ultimo backup '.(int) $b.' ore fa.' : 'Ultimo backup di '.(int) $b.' ore fa.'));
+
+        $offsite = app(OffsiteBackup::class);
+        $sent = $offsite->lastSent(OffsiteBackup::DATABASE);
+        $downloaded = AuditEntry::where('action', 'backup.downloaded')->latest('id')->value('occurred_at');
+        $add('Backup fuori dal server', match (true) {
+            $offsite->configured() => $sent !== null && $sent->diffInHours(now(), true) <= 50 ? 'ok' : 'fail',
+            default => 'warn',
+        }, match (true) {
+            $offsite->configured() => $offsite->pendingError(OffsiteBackup::DATABASE) ?? ($sent === null ? 'Configurato ma nessuna copia inviata: usa Sistema → Backup → «Invia copia esterna ora».' : 'Ultima copia inviata il '.$sent->format('d/m/Y H:i').'.'),
+            default => 'Copia esterna automatica spenta: se il server si rompe si perdono dati e backup insieme. '.($downloaded === null ? 'Nessuno ha mai scaricato un backup.' : 'Ultimo backup scaricato a mano il '.CarbonImmutable::parse((string) $downloaded)->setTimezone('Europe/Rome')->format('d/m/Y').'.'),
+        });
+
+        $env = base_path('.env');
+        if (is_file($env)) {
+            $perms = fileperms($env) & 0777;
+            $add('File .env protetto', ($perms & 0077) === 0 ? 'ok' : 'warn', sprintf('Permessi %03o.', $perms).(($perms & 0077) === 0 ? '' : ' Imposta 600: cPanel → File Manager → .env → Permessi.'));
+        }
+        $limit = self::bytes((string) ini_get('memory_limit'));
+        $time = (int) ini_get('max_execution_time');
+        $limitsOk = ($limit < 0 || $limit >= 256 * 1024 ** 2) && ($time === 0 || $time >= 120);
+        $add('Limiti di PHP', $limitsOk ? 'ok' : 'warn', 'memory_limit '.ini_get('memory_limit').', max_execution_time '.$time.' s.'.($limitsOk ? '' : ' Servono almeno 256M e 120 s: cPanel → MultiPHP INI Editor.'));
+        if (! app()->runningInConsole()) {
+            $proxied = request()->headers->has('X-Forwarded-For') || request()->headers->has('CF-Connecting-IP');
+            $add('Indirizzo IP dei visitatori', $proxied ? 'warn' : 'ok', $proxied
+                ? 'Il sito passa da un proxy o da una CDN: il portale vede l\'IP del proxy ('.request()->ip().') e i blocchi per troppi tentativi valgono per tutti insieme. Va configurato nel codice.'
+                : 'Il portale vede l\'IP vero di chi visita (nessun proxy davanti).');
+        }
 
         $a = AuditLog::verify();
         $add('Catena del log integra', $a->ok ? 'ok' : 'fail', $a->ok ? "{$a->checked} righe controllate." : (string) $a->problem);
@@ -125,6 +153,16 @@ final class GoLiveCheck
         $add('Cartelle scrivibili', $w ? 'ok' : 'fail', $w ? 'storage e bootstrap/cache scrivibili.' : 'storage/ o bootstrap/cache non sono scrivibili.');
 
         return $r;
+    }
+
+    /** «256M» → byte; -1 = senza limite. */
+    private static function bytes(string $value): int
+    {
+        $n = (int) $value;
+
+        return match (strtoupper(substr(trim($value), -1))) {
+            'G' => $n * 1024 ** 3, 'M' => $n * 1024 ** 2, 'K' => $n * 1024, default => $n,
+        };
     }
 
     /** @param list<array{status: string}> $checks */

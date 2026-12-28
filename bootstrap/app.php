@@ -37,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(after: StartSession::class, append: ApplyLocale::class);
         $middleware->appendToPriorityList(after: ApplyLocale::class, append: SiteClosed::class);
         $middleware->alias(['impersonation.safe' => BlockWhileImpersonating::class, 'shop.login' => ShopLoginRequired::class, 'feature' => FeatureGate::class]);
-        $middleware->validateCsrfTokens(except: ['webhooks/*']); // chiamate server-to-server, autenticate dalla firma
+        $middleware->validateCsrfTokens(except: ['webhooks/*', 'csp-segnalazioni']); // server-to-server, autenticate dalla firma; segnalazioni automatiche del browser (scrivono solo nel log)
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

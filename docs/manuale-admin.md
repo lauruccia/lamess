@@ -301,12 +301,12 @@ Sul sito online si usano solo **cPanel**, **phpMyAdmin** e **File Manager**.
 5. **Dopo**: *Sistema → Controllo messa online* e *Verifica del log*; il riquadro «Operazioni automatiche» deve essere «Attivo».
 - **Impostazioni del `.env`** (chiavi Stripe/KMoney, fatture, ricevute): si modificano da File Manager nella cartella dell'applicazione (`lamess_app`).
 - **Cron**: cPanel → *Cron Jobs*, una riga ogni minuto (indicata dall'installazione guidata).
-- **Backup**: automatico ogni notte (ultimi 14); *Sistema → Backup → Scarica* conserva una copia sul tuo computer (solo super_admin).
+- **Backup**: automatico ogni notte (ultimi 14); *Sistema → Backup → Scarica* conserva una copia sul tuo computer (solo super_admin). La stessa pagina mostra se è attiva la **copia cifrata fuori dal server** e la data dell'ultimo invio; **Invia copia esterna ora** la fa partire subito. Attivazione e ripristino: «Messa online», punto «Copia esterna del backup».
 - **Sito chiuso**: finché «Sito aperto al pubblico» è spento il portale mostra la pagina di attesa.
 - **Importazioni e riconciliazione Odoo** (`lamess:importa-*`, `lamess:verifica-odoo`): **da fare in sviluppo**; online si consulta *Sistema → Riconciliazione Odoo* (filtri, approvazione singola o in blocco con nota).
 
 ## Operazioni pianificate (cron `schedule:run`)
-Orari Europe/Rome: 00:10 piano programmato che diventa attivo · 00:20 sanzioni a tempo · 00:30 successioni scadute · 02:15 backup · 02:45 ricalcolo notturno delle qualifiche · 03:30 canoni · 04:00 abbonamenti · 05:00 pagamenti · 06:00 estratti accettati per decorrenza dei termini · 08:00 promemoria documenti KYC · 08:15 riepilogo giornaliero degli abbonamenti all'amministrazione · ogni ora: reinvio fatture, chiusura mensile (agisce solo nel giorno e ora scelti) e Bonus di Struttura (solo nel giorno e ora scelti) · ogni minuto: segnale di vita del cron.
+Orari Europe/Rome: 00:10 piano programmato che diventa attivo · 00:20 sanzioni a tempo · 00:30 successioni scadute · 02:15 backup (e copia esterna, se attiva) · 03:50 la domenica copia esterna dei documenti · 02:45 ricalcolo notturno delle qualifiche · 03:30 canoni · 04:00 abbonamenti · 05:00 pagamenti · 06:00 estratti accettati per decorrenza dei termini · 08:00 promemoria documenti KYC · 08:15 riepilogo giornaliero degli abbonamenti all'amministrazione · ogni ora: reinvio fatture, chiusura mensile (agisce solo nel giorno e ora scelti) e Bonus di Struttura (solo nel giorno e ora scelti) · ogni minuto: segnale di vita del cron.
 
 ## Da terminale (solo sviluppo)
 Per provare in locale o in emergenza: `php artisan lamess:periodo apri|live|runtime|chiudi|stato AAAA-MM`, `lamess:admin-user email --role=…`, `lamess:superadmin`, `lamess:ruoli`, `lamess:parametri`, `lamess:backup`, `lamess:controlla`, `schedule:work` (le operazioni automatiche in locale). Sul sito online non si usano.

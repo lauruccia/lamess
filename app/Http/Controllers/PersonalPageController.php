@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Analytics\UserAgent;
 use App\Domain\Pages\PageException;
 use App\Domain\Pages\PersonalPagePayment;
 use App\Domain\Pages\PersonalPageService;
@@ -25,10 +26,24 @@ class PersonalPageController extends Controller
     {
         $page = $svc->findPublic($slug);
         abort_if($page === null, 404);
-        ConsultantPage::whereKey($page->id)->increment('views');
+        $this->countView($page);
         session(['pp_back' => $page->slug]);
 
         return $this->render($page, $svc, false);
+    }
+
+    /** Contatore delle visite: niente bot e una sola visita ogni 10 minuti per lo stesso visitatore. */
+    private function countView(ConsultantPage $page): void
+    {
+        $request = request();
+        if (UserAgent::isBot($request->userAgent())) {
+            return;
+        }
+        $key = 'pp_view.'.$page->id;
+        if (now()->getTimestamp() - (int) session($key, 0) >= 600) {
+            session([$key => now()->getTimestamp()]);
+            ConsultantPage::whereKey($page->id)->increment('views');
+        }
     }
 
     private function render(ConsultantPage $page, PersonalPageService $svc, bool $preview, string $backUrl = '/area/pagina', string $backLabel = '← Torna alla modifica', ?\DateTimeInterface $photoExpires = null)
@@ -196,6 +211,7 @@ class PersonalPageController extends Controller
 
         return back()->with('status', 'Richiesta inviata: appena il Consorzio verifica il pagamento la pagina viene attivata e ricevi una email.');
     }
+
     /** «Paga con KMoney»: apre la richiesta di pagamento sul conto di KNM e manda l'incaricato alla pagina di pagamento di KMoney. */
     public function pay(Request $request, PersonalPageService $svc, PersonalPagePayment $payments)
     {

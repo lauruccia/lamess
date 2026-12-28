@@ -21,6 +21,7 @@ Elenca ogni controllo con **OK**, **ATTENZIONE** (da valutare) o **BLOCCO** (da 
 I blocchi tipici: debug acceso, indirizzo senza https, 2FA non obbligatoria, token di installazione ancora nel `.env`, cron non attivo, pagamento con carta e firma elettronica ancora «di prova» (`fake`), dati del venditore incompleti, catena del log compromessa, cartelle `storage` e `bootstrap/cache` non scrivibili.
 Con i driver reali compaiono controlli in più: chiavi e webhook di Stripe (BLOCCO se manca `STRIPE_SECRET` o `STRIPE_WEBHOOK_SECRET`, ATTENZIONE se la chiave è di prova), verifica d'identità online (ATTENZIONE se è manuale, BLOCCO se attiva senza chiave), invio delle fatture (ATTENZIONE con `fake` o `file`, BLOCCO con `mail` senza destinatario) e completezza dei dati del venditore per la fattura elettronica (partita IVA a 11 cifre, CAP, comune, provincia).
 Dal 16 ottobre il controllo verifica anche il **cookie di sessione solo HTTPS** (BLOCCO in produzione se il cookie non è marcato sicuro: in produzione lo è da solo, oppure `SESSION_SECURE_COOKIE=true` nel `.env`) e la **protezione del log di audit nel database** (ATTENZIONE se l'hosting non ha concesso il privilegio TRIGGER: la catena di hash resta, ma il database non vieta da solo modifiche e cancellazioni; chiedere all'hosting il privilegio TRIGGER per l'utente del database e rieseguire la migrazione del log).
+Dal 28 dicembre controlla anche **backup fuori dal server**, **permessi del `.env`** (600), **limiti di PHP** (256M e 120 s) e **indirizzo IP dei visitatori** (ATTENZIONE se il sito passa da un proxy o da una CDN).
 Altri avvisi: «Ricevute e trattenute fiscali» (ATTENZIONE finché sono spente), «Posta in uscita» (ATTENZIONE finché l'invio email è spento), incaricati attivi senza IBAN, utenti di prova.
 **Il controllo non verifica KMoney**: la configurazione di KMoney (punto 5) va guardata a mano.
 
@@ -31,6 +32,27 @@ Altri avvisi: «Ricevute e trattenute fiscali» (ATTENZIONE finché sono spente)
 - **Prelievi dal wallet**: la verifica del saldo disponibile e la creazione della richiesta (e l'approvazione) avvengono nella stessa transazione, con il consulente bloccato: due richieste simultanee non possono più impegnare la stessa quota.
 - **Operazioni automatiche**: ogni comando pianificato ha la protezione contro la sovrapposizione (si salta il giro se il precedente è ancora in corso; sblocco automatico dopo 2 ore).
 - **A carico tuo sul server** (non si possono fare dal codice): verificare in `.env` `ADMIN_2FA_REQUIRED=true`, `APP_DEBUG=false`, `APP_ENV=production` e **nessuna riga** `LAMESS_INSTALL_TOKEN`; configurare 2FA e codici di recupero del super_admin; scaricare periodicamente i backup da *Sistema → Backup* e tenerli fuori dal server (o attivare i backup di cPanel); provare un ripristino su un database di prova; impostare `memory_limit` ≥ 256 MB e `max_execution_time` ≥ 120 s (cPanel → MultiPHP INI Editor); mettere un controllo esterno (es. UptimeRobot) su `https://lamèss.it/up`; dopo i primi giorni guardare cPanel → *Resource Usage*.
+
+### Copia esterna del backup (28 dicembre 2026)
+Un backup che sta solo sul server si perde insieme al server. Con cinque valori nel `.env` il portale invia da solo una copia **cifrata** a uno spazio esterno compatibile S3: il **database ogni notte** (dopo il backup delle 02:15) e i **documenti la domenica alle 03:50** (contratti, KYC, fatture, foto: non sono nel database). Finché i valori mancano non parte nulla.
+
+**Attivazione con Backblaze B2** (primi 10 GB gratuiti)
+1. Apri l'account su backblaze.com scegliendo la regione **EU Central** (si sceglie alla registrazione) e attiva la verifica in due passaggi.
+2. Crea un bucket **privato** (*Private*) con un nome tuo, per esempio `lamess-backup-` seguito da qualche cifra. Annota il suo **Endpoint** (`s3.eu-central-….backblazeb2.com`).
+3. Regole di durata del bucket (*Lifecycle*), per non accumulare dati personali all'infinito: prefisso `database/` nascosto dopo 90 giorni ed eliminato dopo 1; prefisso `documenti/` nascosto dopo 60 giorni ed eliminato dopo 1.
+4. *Application Keys* → crea una chiave limitata a **quel bucket** con permesso **Write Only**. La chiave segreta si vede una volta sola: copiala subito.
+5. cPanel → File Manager → `lamess_app/.env`, aggiungi in fondo:
+   - `LAMESS_BACKUP_ENDPOINT=https://` seguito dall'endpoint del punto 2
+   - `LAMESS_BACKUP_BUCKET=` nome del bucket
+   - `LAMESS_BACKUP_KEY_ID=` Key ID
+   - `LAMESS_BACKUP_KEY_SECRET="…"` Application Key
+   - `LAMESS_BACKUP_PASSWORD="…"` una password lunga scelta da te (almeno 16 caratteri, senza `"`, `$` e `\`)
+6. **Conserva la password anche fuori dal server** (gestore di password o carta): senza, le copie non si aprono più.
+7. *Sistema → Backup* → **Invia copia esterna ora**, poi controlla nel bucket che ci siano `database/` e `documenti/`.
+
+La chiave di sola scrittura è voluta: chi entrasse nel portale non potrebbe leggere né cancellare le copie già salvate. Se un invio fallisce, la titolare riceve un'email (con «Invio email attivo»), l'errore resta in *Sistema → Backup* e nel log di audit, e il *Controllo messa online* segna BLOCCO.
+
+**Ripristino e prova** (da fare una volta subito, poi ogni tanto): scarica l'archivio dal sito di Backblaze, aprilo con **7-Zip** e la password, ottieni `lamess-….sql.gz`; in cPanel crea un database **di prova**, poi phpMyAdmin → quel database → *Importa*. Alla fine elimina il database di prova. I documenti si rimettono in `lamess_app/storage/app/private` da File Manager.
 
 ### Log di audit importato da un altro ambiente
 Se nel database live ci sono righe del log create in locale (importazione dei dati), sono firmate con l'`APP_KEY` locale e il Controllo dà BLOCCO «la riga #N è stata modificata». Non è una manomissione: si risolve senza riscrivere nulla, dichiarando nel `.env` del server la chiave con cui sono firmate le prime righe:
@@ -56,7 +78,8 @@ Il codice sta nel repository GitHub **privato** `lauruccia/lamess` (branch `main
 **Cosa fa il deploy** (file `.cpanel.yml` nella radice del repository; account `lamess`, PHP 8.3 `/opt/cpanel/ea-php83`):
 - copia l'applicazione in `/home/lamess/lamess_app` (fuori dalla cartella pubblica) con `rsync`, **senza** `.git`, `.env`, `storage`, `vendor`, `tests`, `docs`;
 - crea le cartelle scrivibili di `storage` e `bootstrap/cache` se mancano;
-- installa le librerie con `composer install --no-dev` (usa il composer del server o scarica `composer.phar` nella home): se non riesce, scrive «ATTENZIONE vendor mancante» nel registro del deploy;
+- in `app/`, `routes/` e `resources/views/` toglie i file non più presenti nel repository (dal 28/12/2026): le modifiche fatte a mano lì dentro da File Manager si perdono;
+- installa le librerie con `composer install --no-dev` (usa il composer del server o scarica nella home `composer-2.11.4.phar`, controllandone l'impronta): se non riesce, scrive «ATTENZIONE vendor mancante» nel registro del deploy;
 - la prima volta rinomina `public_html/index.html` in `index.html.in-arrivo`;
 - copia `public/` in `/home/lamess/public_html` (senza cancellare nulla: `data/`, `subscribe.php`, `php.ini` e il file di verifica Google restano) e riscrive i percorsi di `index.php` verso `lamess_app`;
 - crea il collegamento `public_html/storage`;

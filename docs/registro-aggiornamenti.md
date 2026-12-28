@@ -1,5 +1,15 @@
 # Registro aggiornamenti
 
+## 2026-12-28 — Sicurezza: librerie, copia esterna cifrata del backup e punti minori dell'analisi del 02/12
+- **Librerie**: Laravel 13.49, Filament 4.17.7, Livewire 3.8.15, Symfony 7.4.27, Guzzle 8.9.1 e dipendenze. Chiudono i 51 avvisi usciti dopo il 2 dicembre (`composer audit`: nessuno).
+- **Backup fuori dal server**: copia cifrata del database ogni notte e dei documenti la domenica verso uno spazio compatibile S3, con pulsante e stato in *Sistema → Backup*, email alla titolare se fallisce. Spenta finché non si compilano i cinque valori `LAMESS_BACKUP_*` nel `.env` (vedi «Messa online», «Copia esterna del backup»). Ripristino provato su MariaDB: tabelle, dati e trigger identici all'originale.
+- **Controllo messa online**: nuove voci su backup esterno, permessi del `.env`, limiti di PHP e proxy davanti al sito.
+- **CSP** su sito e area riservata (mai su `/admin`): tre regole attive, il resto solo in segnalazione nel log.
+- **Visite delle pagine personali**: niente bot e una visita ogni 10 minuti per lo stesso visitatore; i numeri cresceranno più lentamente di prima.
+- **Deploy**: i file cancellati dal repository in `app/`, `routes/` e `resources/views/` spariscono anche dal server; se il server non ha un suo composer, si scarica una versione fissa (2.11.4) e se ne controlla l'impronta.
+- Non fatto: data nella firma del webhook KMoney (deve inviarla KMoney; un avviso ripetuto non ha comunque effetto, l'ordine è già pagato) e `$fillable` sui modelli (un test vieta di passare ai modelli l'input grezzo).
+- Test: `OffsiteBackupTest`, `HardeningTest`, `PersonalPageTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-24 — Checkout: spedizione gratuita con KMoney anche nel riepilogo
 - Pagando con KMoney un carrello al 100% KMoney (Italia), il passo «Pagamento e consegna» mostrava la spedizione gratuita ma «Riepilogo e conferma» la rimetteva a pagamento, nel totale e nel pulsante. Era un errore di visualizzazione: lo script della pagina non leggeva il metodo scelto nel passo precedente. L'ordine veniva già creato senza spedizione.
 - Con KMoney la scelta «Ordine singolo» ora dice «Spedizione gratuita» invece di «Spedizione a pagamento».

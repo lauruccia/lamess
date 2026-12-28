@@ -1,16 +1,16 @@
 # Registro aggiornamenti
 
+## 2026-12-24 — Checkout: spedizione gratuita con KMoney anche nel riepilogo
+- Pagando con KMoney un carrello al 100% KMoney (Italia), il passo «Pagamento e consegna» mostrava la spedizione gratuita ma «Riepilogo e conferma» la rimetteva a pagamento, nel totale e nel pulsante. Era un errore di visualizzazione: lo script della pagina non leggeva il metodo scelto nel passo precedente. L'ordine veniva già creato senza spedizione.
+- Con KMoney la scelta «Ordine singolo» ora dice «Spedizione gratuita» invece di «Spedizione a pagamento».
+- File: `public/js/lamess-shop.js`, vista `site/shop/checkout`, manuali. Test: `CheckoutBillingLockTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-28 — Test di nuovo verdi e controllo su GitHub riparato
 - **GitHub**: il controllo «Tests» si fermava durante l'installazione perché nel repository mancavano le cartelle vuote `storage/framework/{views,cache/data,sessions}` e `storage/logs`. Ora ci sono (solo il segnaposto `.gitignore`).
 - **62 test non superati**: nessun errore in compensi, ordini o pagamenti. 37 davano per visibile il piano precedente, oggi nascosto: in `phpunit.xml` c'è `LAMESS_LEGACY_PLAN_HIDDEN=false` e i test del piano nascosto lo accendono da soli. Gli altri erano rimasti a regole cambiate (l'abbonamento non parte se il primo addebito fallisce, spedizione gratuita con KMoney, codice SDI o PEC obbligatorio per le aziende, prezzo inserito IVA inclusa, protezione qualifiche solo a data fissa) o dipendevano dal giorno in cui si lanciavano (ora legale, lunedì e martedì).
 - **Sito**: aggiunta nelle cinque lingue la traduzione di «Al momento non ci sono gusti disponibili per questa box.», che usciva in italiano.
 - Test nuovo: se il primo addebito di un abbonamento KMoney + carta fallisce, la quota KMoney torna al cliente.
 - Nessuna migrazione, **nessun SQL**.
-
-## 2026-12-24 — Checkout: spedizione gratuita con KMoney anche nel riepilogo
-- Pagando con KMoney un carrello al 100% KMoney (Italia), il passo «Pagamento e consegna» mostrava la spedizione gratuita ma «Riepilogo e conferma» la rimetteva a pagamento, nel totale e nel pulsante. Era un errore di visualizzazione: lo script della pagina non leggeva il metodo scelto nel passo precedente. L'ordine veniva già creato senza spedizione.
-- Con KMoney la scelta «Ordine singolo» ora dice «Spedizione gratuita» invece di «Spedizione a pagamento».
-- File: `public/js/lamess-shop.js`, vista `site/shop/checkout`, manuali. Test: `CheckoutBillingLockTest`. Nessuna migrazione, **nessun SQL**.
 
 ## 2026-12-23 — Messaggi di conferma non più ripetuti
 - In **Tasca**, **I miei dati**, **Eventi** e **I miei abbonamenti** il messaggio di esito (per esempio «Richiesta di prelievo inviata») compariva due volte: ora solo in cima alla pagina. Anche l'avviso «questa azione è bloccata» di «Accedi come» si vede una volta sola, in tutte le pagine dell'area.

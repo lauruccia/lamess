@@ -24,7 +24,8 @@ final class OffsiteBackupTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PASSWORD = 'una-password-molto-lunga';
+    /** Valore finto, solo per i test. */
+    private const PASSWORD = 'aaaaaaaaaaaaaaaaaaaa';
 
     private function configure(): void
     {
@@ -130,7 +131,7 @@ final class OffsiteBackupTest extends TestCase
         Http::assertNothingSent();
         $this->assertSame('warn', collect(app(GoLiveCheck::class)->run())->firstWhere('label', 'Backup fuori dal server')['status']);
 
-        config(['lamess.offsite_backup.password' => 'corta']);
+        config(['lamess.offsite_backup.password' => str_repeat('a', OffsiteBackup::MIN_PASSWORD - 1)]);
         $this->assertContains('LAMESS_BACKUP_PASSWORD (almeno 16 caratteri)', app(OffsiteBackup::class)->missing());
     }
 

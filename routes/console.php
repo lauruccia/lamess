@@ -12,6 +12,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('lamess:backup')->dailyAt('02:15')->timezone('Europe/Rome')->withoutOverlapping(120);
+Schedule::command('lamess:backup --documenti')->weeklyOn(0, '03:50')->timezone('Europe/Rome')->withoutOverlapping(120);
 Schedule::command('lamess:canoni')->dailyAt('03:30')->timezone('Europe/Rome')->withoutOverlapping(120);
 Schedule::command('lamess:fatture')->hourly()->withoutOverlapping(120);
 Schedule::command('lamess:contest')->hourlyAt(20)->withoutOverlapping(30);

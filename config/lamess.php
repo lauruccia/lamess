@@ -271,6 +271,14 @@ return [
     'extra_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('LAMESS_EXTRA_HOSTS', ''))))),
     // Le nuove password si controllano anche contro l'elenco pubblico delle password già violate (servizio Have I Been Pwned: parte solo un pezzo dell'impronta, mai la password)
     'password_leak_check' => env('LAMESS_PASSWORD_LEAK_CHECK', env('APP_ENV') !== 'testing'),
+    // Copia cifrata del backup fuori dal server: spazio compatibile S3 (es. Backblaze B2). Senza questi cinque valori la copia esterna resta spenta.
+    'offsite_backup' => [
+        'endpoint' => env('LAMESS_BACKUP_ENDPOINT', ''),      // es. https://s3.eu-central-003.backblazeb2.com
+        'bucket' => env('LAMESS_BACKUP_BUCKET', ''),
+        'key_id' => env('LAMESS_BACKUP_KEY_ID', ''),
+        'key_secret' => env('LAMESS_BACKUP_KEY_SECRET', ''),
+        'password' => env('LAMESS_BACKUP_PASSWORD', ''),      // apre gli archivi: va conservata anche fuori dal server
+    ],
     // Lamèss Point: mappa pubblica /lamess-point (Leaflet, file in public/vendor/leaflet). Le «tessere» della mappa sono
     // quelle gratuite di OpenStreetMap; per cambiare fornitore basta cambiare indirizzo e attribuzione.
     'points' => [

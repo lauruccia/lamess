@@ -13,7 +13,7 @@ use RuntimeException;
 /**
  * Copia di sicurezza del database, creata dal portale stesso (utile dove non c'è il terminale per mysqldump).
  * MySQL/MariaDB: dump SQL in PHP (tabelle, dati e trigger), compresso. SQLite: copia coerente del file.
- * I backup restano in storage/app/backups (privato) e si scaricano solo dal super_admin.
+ * I backup restano in storage/app/private/backups e si scaricano solo dal super_admin; la copia fuori dal server la fa OffsiteBackup.
  */
 final class BackupService
 {

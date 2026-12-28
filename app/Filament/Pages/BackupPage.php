@@ -6,6 +6,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Features\Feature;
 use App\Domain\System\BackupService;
+use App\Domain\System\OffsiteBackup;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -48,12 +49,33 @@ class BackupPage extends Page
                         Notification::make()->title('Backup non riuscito')->body($e->getMessage())->danger()->persistent()->send();
                     }
                 }),
+            Action::make('offsite')->label('Invia copia esterna ora')->icon('heroicon-o-cloud-arrow-up')->color('gray')->requiresConfirmation()
+                ->visible(fn (OffsiteBackup $offsite): bool => $offsite->configured())
+                ->modalDescription('Crea un backup del database e lo invia, cifrato, allo spazio esterno insieme ai documenti. Può durare qualche minuto: non chiudere la pagina.')
+                ->action(function (BackupService $backup, OffsiteBackup $offsite): void {
+                    set_time_limit(0);
+                    try {
+                        $offsite->sendDatabase($backup->create('manuale, copia esterna')['name']);
+                        $offsite->sendDocuments();
+                        Notification::make()->title('Copia esterna inviata')->body('Database e documenti sono al sicuro fuori dal server.')->success()->send();
+                    } catch (\Throwable $e) {
+                        Notification::make()->title('Copia esterna non riuscita')->body($e->getMessage())->danger()->persistent()->send();
+                    }
+                }),
         ];
     }
 
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
-        return ['backups' => app(BackupService::class)->list()];
+        $offsite = app(OffsiteBackup::class);
+
+        return [
+            'backups' => app(BackupService::class)->list(),
+            'missing' => $offsite->missing(),
+            'offsite' => array_map(fn (string $kind): array => ['at' => $offsite->lastSent($kind), 'error' => $offsite->pendingError($kind)], [
+                'Database (ogni notte)' => OffsiteBackup::DATABASE, 'Documenti (ogni domenica)' => OffsiteBackup::DOCUMENTS,
+            ]),
+        ];
     }
 }

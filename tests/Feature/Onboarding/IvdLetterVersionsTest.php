@@ -8,7 +8,9 @@ use App\Domain\Onboarding\IvdLetterSigning;
 use App\Domain\Onboarding\IvdLetterTemplate;
 use App\Domain\Onboarding\IvdService;
 use App\Domain\Onboarding\OnboardingException;
+use App\Domain\Onboarding\RegolamentoDocument;
 use App\Filament\Pages\IvdLetterPage;
+use App\Filament\Pages\RegolamentoPage;
 use App\Models\Consultant;
 use App\Models\IvdContract;
 use App\Models\IvdLetterEdit;
@@ -237,22 +239,22 @@ final class IvdLetterVersionsTest extends TestCase
     {
         $c = $this->incaricato('r@example.test');
         IvdContract::where('consultant_id', $c->id)->update(['template_version' => 'odoo-storico']);
-        $reg = app(\App\Domain\Onboarding\RegolamentoDocument::class);
-        $this->assertSame('2.0', $reg->version());
+        $reg = app(RegolamentoDocument::class);
+        $this->assertSame('2.2', $reg->version());
         $this->get('/regolamento')->assertOk()->assertSee('Incaricato');
 
         $this->actingAs(User::factory()->role()->create());
-        Livewire::test(\App\Filament\Pages\RegolamentoPage::class)->assertOk();
+        Livewire::test(RegolamentoPage::class)->assertOk();
         $html = $reg->html();
         $d = $reg->saveTypoFix($html.'<p>Nota di prova.</p>', 'prova', 'test');
-        $this->assertSame(['2.0', 1], [$d->version, $d->revision]);
-        $reg->saveNewVersion($d->body.'<p>Nuovo articolo 10 del regolamento.</p>', '2.1', 'Aggiunto articolo 10', null, 'test');
-        $this->assertSame('2.1', $reg->version());
+        $this->assertSame(['2.2', 1], [$d->version, $d->revision]);
+        $reg->saveNewVersion($d->body.'<p>Nuovo articolo 10 del regolamento.</p>', '2.3', 'Aggiunto articolo 10', null, 'test');
+        $this->assertSame('2.3', $reg->version());
         $this->get('/regolamento')->assertSee('Nuovo articolo 10');
 
         $v = $this->tpl->ensureCurrent('test');
         app(IvdLetterSigning::class)->send($v, 'test', [$c->id]);
-        $this->assertStringContainsString('versione 2.1', app(IvdLetterSigning::class)->items($v)['regolamento']['label']);
+        $this->assertStringContainsString('versione 2.3', app(IvdLetterSigning::class)->items($v)['regolamento']['label']);
 
         $this->actingAs($c->user)->get('/area/lettera')->assertOk()->assertSee('Principi generali e Regolamento')->assertSee('Nuovo articolo 10');
         $hint = $this->followingRedirects()->post('/area/lettera/codice')->assertOk()->getContent();
@@ -262,7 +264,7 @@ final class IvdLetterVersionsTest extends TestCase
         $this->post('/area/lettera/firma', $form + ['accept_regolamento' => '1', 'accept_regolamento_1341' => '1'])->assertRedirect('/area');
 
         $sig = IvdLetterSignature::firstOrFail();
-        $this->assertSame('2.1', $sig->evidence['regolamento_version']);
+        $this->assertSame('2.3', $sig->evidence['regolamento_version']);
         $this->assertSame($reg->hash(), $sig->evidence['regolamento_sha256']);
     }
 }

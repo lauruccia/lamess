@@ -16,8 +16,8 @@ final class IvdAcceptances
     /** Articoli dei «Principi generali e Regolamento» da approvare espressamente (artt. 1341-1342 c.c.). */
     public const REGOLAMENTO_1341 = '2.4. (Rinnovo e quota annuale); 2.7. (Accettazione o rifiuto della Lettera di Incarico IVD); 2.8. (Effetti della cessazione del rapporto); 2.9. (Obblighi degli Incaricati); 5.1. (Fatture e ricevute Incaricato); 5.2. (Estratto conto); 6.1. (Pagamento commissioni di vendita); 7. (Violazione. Procedure e sanzioni); 8. (Provvedimenti).';
 
-    /** Versione dei Principi generali e Regolamento (file resources/legal/regolamento-v2.0.md). */
-    public const REGOLAMENTO_VERSION = '2.0';
+    /** Versione del testo di base dei Principi generali e Regolamento (file resources/legal/regolamento-v2.0.md). La 2.1 è la bozza del 09/11/2026, mai entrata nel file. */
+    public const REGOLAMENTO_VERSION = '2.2';
 
     /** Versione del testo della liberatoria foto/video (vista site/legal/liberatoria-foto). */
     public const PHOTO_RELEASE_VERSION = '2026-1';
@@ -60,7 +60,8 @@ final class IvdAcceptances
             'accepted_at' => $at->format(DATE_ATOM),
             'documents' => [
                 'letter' => app(IvdLetterTemplate::class)->versionLabel(),
-                'regolamento' => self::REGOLAMENTO_VERSION,
+                'regolamento' => app(RegolamentoDocument::class)->version(),
+                'regolamento_sha256' => app(RegolamentoDocument::class)->hash(),
                 'piano_compensi' => $planName,
                 'photo_release' => self::PHOTO_RELEASE_VERSION,
             ],

@@ -13,7 +13,9 @@ use App\Support\HostGuard;
 use App\Support\PasswordRules;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -174,5 +176,39 @@ final class HardeningTest extends TestCase
         config(['lamess.password_leak_check' => false]);
 
         $this->assertTrue(Validator::make(['password' => 'corta1'], ['password' => [PasswordRules::min(10)]])->fails());
+    }
+
+    // ---- CSP: poche regole attive, il resto solo in segnalazione, mai sul back-office ----
+
+    public function test_la_csp_c_e_sul_sito_ma_non_sul_back_office(): void
+    {
+        $this->get('/accedi')->assertHeader('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'")
+            ->assertHeader('Content-Security-Policy-Report-Only');
+        $this->get('/admin/login')->assertHeaderMissing('Content-Security-Policy')->assertHeaderMissing('Content-Security-Policy-Report-Only');
+    }
+
+    public function test_le_segnalazioni_csp_finiscono_nel_log_una_volta_sola(): void
+    {
+        Log::spy();
+        $report = json_encode(['csp-report' => ['effective-directive' => 'script-src-elem', 'blocked-uri' => "https://evil.example/x.js\n", 'document-uri' => 'https://sito.test/negozio?token=abc']]);
+        foreach ([1, 2] as $i) {
+            $this->call('POST', '/csp-segnalazioni', [], [], [], ['CONTENT_TYPE' => 'application/csp-report'], $report)->assertNoContent();
+        }
+        $this->call('POST', '/csp-segnalazioni', [], [], [], [], 'non-json')->assertNoContent();
+
+        Log::shouldHaveReceived('warning')->once()->with(\Mockery::type('string'), ['regola' => 'script-src-elem', 'origine' => 'evil.example', 'pagina' => '/negozio']);
+    }
+
+    // ---- Molti modelli hanno $guarded = []: l'input grezzo della richiesta non deve mai arrivarci ----
+
+    public function test_nessun_controller_scrive_nei_modelli_l_input_grezzo(): void
+    {
+        $bad = [];
+        foreach (File::allFiles(app_path('Http')) as $f) {
+            if (preg_match('/(create|update|fill|forceFill|insert|updateOrCreate|firstOrCreate)\(\s*(\$\w+|request\(\))->(all|input|post|except)\(\s*\)?/i', $f->getContents()) === 1) {
+                $bad[] = $f->getRelativePathname();
+            }
+        }
+        $this->assertSame([], $bad, 'Usa solo campi validati o elencati uno per uno.');
     }
 }

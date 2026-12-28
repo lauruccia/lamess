@@ -443,4 +443,25 @@ final class PersonalPageTest extends TestCase
         $this->assertSame($photo, $page->photo_path);
         Storage::assertExists($photo);
     }
+
+    public function test_views_ignore_bots_and_repeated_visits(): void
+    {
+        config(['lamess.personal_pages.approval' => false]);
+        $u = $this->consultantUser();
+        $this->actingAs($u)->post('/area/pagina', $this->form());
+        $this->actingAs($u)->post('/area/pagina/online', ['online' => 1]);
+        auth()->logout();
+
+        $this->withHeader('User-Agent', 'Googlebot/2.1')->get('/i/maria-rossi')->assertOk();
+        $this->assertSame(0, (int) ConsultantPage::firstOrFail()->views);
+
+        $browser = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0';
+        $this->withHeader('User-Agent', $browser)->get('/i/maria-rossi')->assertOk();
+        $this->withHeader('User-Agent', $browser)->get('/i/maria-rossi')->assertOk();
+        $this->assertSame(1, (int) ConsultantPage::firstOrFail()->views);
+
+        $this->travel(11)->minutes();
+        $this->withHeader('User-Agent', $browser)->get('/i/maria-rossi')->assertOk();
+        $this->assertSame(2, (int) ConsultantPage::firstOrFail()->views);
+    }
 }

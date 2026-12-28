@@ -14,6 +14,11 @@ deployment:
     - /bin/mkdir -p $APPPATH
     - /usr/bin/rsync -a --exclude=.git --exclude=.github --exclude=.claude --exclude=.env --exclude=/storage --exclude=/vendor --exclude=/tests --exclude=/docs ./ $APPPATH/
 
+    # 1b. Toglie dal server il codice cancellato dal repository (solo cartelle di puro codice: mai .env, storage, vendor, database)
+    - /usr/bin/rsync -a --delete ./app/ $APPPATH/app/
+    - /usr/bin/rsync -a --delete ./routes/ $APPPATH/routes/
+    - /usr/bin/rsync -a --delete ./resources/views/ $APPPATH/resources/views/
+
     # 2. Cartelle scrivibili (create la prima volta, poi conservate)
     - /bin/mkdir -p $APPPATH/storage/app/public $APPPATH/storage/app/private $APPPATH/storage/framework/cache/data $APPPATH/storage/framework/sessions $APPPATH/storage/framework/views $APPPATH/storage/logs $APPPATH/bootstrap/cache
 

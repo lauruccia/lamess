@@ -6,7 +6,7 @@
 - **Controllo messa online**: nuove voci su backup esterno, permessi del `.env`, limiti di PHP e proxy davanti al sito.
 - **CSP** su sito e area riservata (mai su `/admin`): tre regole attive, il resto solo in segnalazione nel log.
 - **Visite delle pagine personali**: niente bot e una visita ogni 10 minuti per lo stesso visitatore; i numeri cresceranno più lentamente di prima.
-- **Deploy**: i file cancellati dal repository in `app/`, `routes/` e `resources/views/` spariscono anche dal server.
+- **Deploy**: i file cancellati dal repository in `app/`, `routes/` e `resources/views/` spariscono anche dal server; se il server non ha un suo composer, si scarica una versione fissa (2.11.4) e se ne controlla l'impronta.
 - Non fatto: data nella firma del webhook KMoney (deve inviarla KMoney; un avviso ripetuto non ha comunque effetto, l'ordine è già pagato) e `$fillable` sui modelli (un test vieta di passare ai modelli l'input grezzo).
 - Test: `OffsiteBackupTest`, `HardeningTest`, `PersonalPageTest`. Nessuna migrazione, **nessun SQL**.
 

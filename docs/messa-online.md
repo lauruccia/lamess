@@ -79,7 +79,7 @@ Il codice sta nel repository GitHub **privato** `lauruccia/lamess` (branch `main
 - copia l'applicazione in `/home/lamess/lamess_app` (fuori dalla cartella pubblica) con `rsync`, **senza** `.git`, `.env`, `storage`, `vendor`, `tests`, `docs`;
 - crea le cartelle scrivibili di `storage` e `bootstrap/cache` se mancano;
 - in `app/`, `routes/` e `resources/views/` toglie i file non più presenti nel repository (dal 28/12/2026): le modifiche fatte a mano lì dentro da File Manager si perdono;
-- installa le librerie con `composer install --no-dev` (usa il composer del server o scarica `composer.phar` nella home): se non riesce, scrive «ATTENZIONE vendor mancante» nel registro del deploy;
+- installa le librerie con `composer install --no-dev` (usa il composer del server o scarica nella home `composer-2.11.4.phar`, controllandone l'impronta): se non riesce, scrive «ATTENZIONE vendor mancante» nel registro del deploy;
 - la prima volta rinomina `public_html/index.html` in `index.html.in-arrivo`;
 - copia `public/` in `/home/lamess/public_html` (senza cancellare nulla: `data/`, `subscribe.php`, `php.ini` e il file di verifica Google restano) e riscrive i percorsi di `index.php` verso `lamess_app`;
 - crea il collegamento `public_html/storage`;

@@ -46,7 +46,7 @@ final class BimonthlySubscriptionTest extends TestCase
     {
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '123.00');
-        $start = now('Europe/Rome')->startOfMonth()->addDays(9)->setTime(10, 0);
+        $start = now('UTC')->startOfMonth()->addDays(9)->setTime(10, 0);
         $this->travelTo($start);
         $svc = app(SubscriptionService::class);
 
@@ -73,7 +73,7 @@ final class BimonthlySubscriptionTest extends TestCase
     {
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '123.00');
-        $start = now('Europe/Rome')->startOfMonth()->addDays(9)->setTime(10, 0);
+        $start = now('UTC')->startOfMonth()->addDays(9)->setTime(10, 0);
         $this->travelTo($start);
         $svc = app(SubscriptionService::class);
         $sub = $svc->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 12, [], null, 'card', 2);
@@ -82,7 +82,7 @@ final class BimonthlySubscriptionTest extends TestCase
             $this->travelTo($start->copy()->addMonthsNoOverflow(2 * $i)->subDay());
             $this->assertSame(0, $svc->runDue()['paid'], 'il giorno prima della scadenza non parte nulla');
             $this->travelTo($start->copy()->addMonthsNoOverflow(2 * $i));
-            $this->assertSame(1, $svc->runDue()['paid'], "addebito n. ".($i + 1));
+            $this->assertSame(1, $svc->runDue()['paid'], 'addebito n. '.($i + 1));
         }
 
         $sub->refresh();
@@ -101,7 +101,7 @@ final class BimonthlySubscriptionTest extends TestCase
     {
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '123.00');
-        $start = now('Europe/Rome')->startOfMonth()->addDays(9)->setTime(10, 0);
+        $start = now('UTC')->startOfMonth()->addDays(9)->setTime(10, 0);
         $this->travelTo($start);
         $svc = app(SubscriptionService::class);
         $sub = $svc->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 12, [], null, 'card', 2);

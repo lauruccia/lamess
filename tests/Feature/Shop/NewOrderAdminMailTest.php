@@ -9,6 +9,7 @@ use App\Domain\Orders\OrderService;
 use App\Models\User;
 use App\Notifications\NewOrderAdmin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Spatie\Permission\Models\Role;
 use Tests\Support\ShopDb;
@@ -64,7 +65,7 @@ final class NewOrderAdminMailTest extends TestCase
 
         Notification::fake();
         config(['lamess.mail_enabled' => false]);
-        $svc->place($this->buyer($this->activeSponsor()), [$p->id => 1], 'IT', 'card', $this->billing());
+        $svc->place($this->buyer($this->activeSponsor('LM00002')), [$p->id => 1], 'IT', 'card', $this->billing());
         Notification::assertNothingSent();
     }
 
@@ -80,7 +81,7 @@ final class NewOrderAdminMailTest extends TestCase
         $o = app(OrderService::class)->place($this->buyer($this->activeSponsor()), [$p->id => 1], 'IT', 'transfer', $this->billing());
 
         $n = new NewOrderAdmin($o);
-        $mail = $n->toMail(new \Illuminate\Notifications\AnonymousNotifiable);
+        $mail = $n->toMail(new AnonymousNotifiable);
 
         $this->assertSame('In attesa di bonifico', $n->paymentStatusLabel());
         $this->assertSame('Pagamento rifiutato', (new NewOrderAdmin($o, 'Pagamento rifiutato'))->paymentStatusLabel());

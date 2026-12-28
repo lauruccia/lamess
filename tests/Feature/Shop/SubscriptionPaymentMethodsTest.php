@@ -92,7 +92,7 @@ final class SubscriptionPaymentMethodsTest extends TestCase
 
     private function start(): CarbonImmutable
     {
-        $t = now('Europe/Rome')->toImmutable()->startOfMonth()->addDays(9)->setTime(10, 0);
+        $t = now('UTC')->toImmutable()->startOfMonth()->addDays(9)->setTime(10, 0);
         $this->travelTo($t);
 
         return $t;
@@ -123,10 +123,13 @@ final class SubscriptionPaymentMethodsTest extends TestCase
     {
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '123.00', ['kmoney_percent' => 100]);
-        $this->start();
-        $this->km->funds = false;
-
+        $start = $this->start();
         $sub = $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 0, [], null, 'kmoney');
+
+        $this->travelTo($start->addMonthNoOverflow());
+        $this->km->funds = false;
+        $this->subs()->runDue();
+        $sub->refresh();
         $this->assertSame(1, $sub->retry_count);
         $this->assertSame('saldo insufficiente', $sub->last_error);
 
@@ -140,7 +143,7 @@ final class SubscriptionPaymentMethodsTest extends TestCase
         $this->km->funds = true;
         $this->subs()->resume($sub->refresh());
         $this->assertSame('active', $sub->refresh()->status);
-        $this->assertSame(1, $sub->cycles_done);
+        $this->assertSame(2, $sub->cycles_done);
         $this->assertSame(0, Order::where('subscription_id', $sub->id)->where('status', 'pending_payment')->count());
     }
 
@@ -182,7 +185,7 @@ final class SubscriptionPaymentMethodsTest extends TestCase
         $start = $this->start();
         $card = new class implements PaymentProvider
         {
-            public bool $works = false;
+            public bool $works = true;
 
             public function name(): string
             {
@@ -197,9 +200,12 @@ final class SubscriptionPaymentMethodsTest extends TestCase
         $this->app->instance(PaymentProvider::class, $card);
 
         $sub = $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 0, [], null, 'kmoney');
-        $this->assertSame(0, $sub->cycles_done);
+        $this->travelTo($start = $start->addMonthNoOverflow());
+        $card->works = false;
+        $this->subs()->runDue();
+        $this->assertSame(1, $sub->refresh()->cycles_done);
         $this->assertSame('carta rifiutata', $sub->last_error);
-        $order = Order::where('subscription_id', $sub->id)->firstOrFail();
+        $order = Order::where('subscription_id', $sub->id)->latest('id')->firstOrFail();
         $this->assertSame('pending_payment', $order->status, 'la quota KMoney è già incassata: l\'ordine non si butta');
         $this->assertSame('card', $order->kmoney_rest_method);
         $this->assertSame(1, $order->payments()->where('method', 'kmoney')->where('status', 'paid')->count());
@@ -207,10 +213,10 @@ final class SubscriptionPaymentMethodsTest extends TestCase
         $card->works = true;
         $this->travelTo($start->addDay());
         $this->assertSame(1, $this->subs()->runDue()['paid']);
-        $this->assertSame(1, Order::where('subscription_id', $sub->id)->count(), 'riprende lo stesso ordine');
+        $this->assertSame(2, Order::where('subscription_id', $sub->id)->count(), 'riprende lo stesso ordine');
         $this->assertSame('paid', $order->refresh()->status);
         $this->assertSame(1, $order->payments()->where('method', 'kmoney')->count(), 'KMoney non viene addebitato due volte');
-        $this->assertSame(1, $sub->refresh()->cycles_done);
+        $this->assertSame(2, $sub->refresh()->cycles_done);
     }
 
     public function test_when_the_card_rest_keeps_failing_the_kmoney_share_is_refunded_on_pause(): void
@@ -218,21 +224,13 @@ final class SubscriptionPaymentMethodsTest extends TestCase
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '100.00', ['kmoney_percent' => 50]);
         $start = $this->start();
-        $this->app->instance(PaymentProvider::class, new class implements PaymentProvider
-        {
-            public function name(): string
-            {
-                return 'card-test';
-            }
-
-            public function charge(Order $order, array $details = []): PaymentResult
-            {
-                return new PaymentResult(false, null, 'carta rifiutata');
-            }
-        });
+        $card = $this->cardThatWorksOnce();
 
         $sub = $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 0, [], null, 'kmoney');
-        $order = Order::where('subscription_id', $sub->id)->firstOrFail();
+        $this->travelTo($start = $start->addMonthNoOverflow());
+        $this->subs()->runDue();
+        $this->assertSame(2, $card->charges);
+        $order = Order::where('subscription_id', $sub->id)->latest('id')->firstOrFail();
         $this->assertSame(0, $this->km->refunds, 'ai primi tentativi la quota resta addebitata');
         $this->travelTo($start->addDays(1));
         $this->subs()->runDue();
@@ -251,8 +249,42 @@ final class SubscriptionPaymentMethodsTest extends TestCase
     {
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '100.00', ['kmoney_percent' => 50]);
-        $this->app->instance(PaymentProvider::class, new class implements PaymentProvider
+        $start = $this->start();
+        $this->cardThatWorksOnce();
+        $sub = $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 0, [], null, 'kmoney');
+        $this->travelTo($start->addMonthNoOverflow());
+        $this->subs()->runDue();
+        $this->assertSame(1, Order::where('subscription_id', $sub->id)->where('status', 'pending_payment')->count());
+
+        $this->subs()->cancel($sub->refresh(), 'basta');
+        $this->assertSame(1, $this->km->refunds);
+        $this->assertSame(0, Order::where('subscription_id', $sub->id)->where('status', 'pending_payment')->count());
+    }
+
+    public function test_a_failed_first_charge_does_not_start_the_subscription_and_refunds_the_kmoney_share(): void
+    {
+        $u = $this->buyer($this->activeSponsor());
+        $p = $this->product('A', '100.00', ['kmoney_percent' => 50]);
+        $this->cardThatWorksOnce()->charges = 1;
+
+        try {
+            $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 0, [], null, 'kmoney');
+            $this->fail('con il primo addebito rifiutato l\'abbonamento non deve partire');
+        } catch (OrderException $e) {
+            $this->assertSame('carta rifiutata', $e->getMessage());
+        }
+        $this->assertSame(0, Subscription::whereIn('status', ['active', 'paused'])->count());
+        $this->assertSame(1, $this->km->refunds, 'la quota KMoney già incassata torna al cliente');
+        $this->assertSame(0, Order::where('status', 'pending_payment')->count());
+    }
+
+    /** Carta che accetta il primo addebito e rifiuta tutti i successivi. */
+    private function cardThatWorksOnce(): PaymentProvider
+    {
+        $card = new class implements PaymentProvider
         {
+            public int $charges = 0;
+
             public function name(): string
             {
                 return 'card-test';
@@ -260,14 +292,12 @@ final class SubscriptionPaymentMethodsTest extends TestCase
 
             public function charge(Order $order, array $details = []): PaymentResult
             {
-                return new PaymentResult(false, null, 'carta rifiutata');
+                return ++$this->charges === 1 ? new PaymentResult(true, 'C-'.$order->id) : new PaymentResult(false, null, 'carta rifiutata');
             }
-        });
-        $sub = $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 0, [], null, 'kmoney');
+        };
+        $this->app->instance(PaymentProvider::class, $card);
 
-        $this->subs()->cancel($sub, 'basta');
-        $this->assertSame(1, $this->km->refunds);
-        $this->assertSame(0, Order::where('subscription_id', $sub->id)->where('status', 'pending_payment')->count());
+        return $card;
     }
 
     public function test_kmoney_account_not_linked_aborts_the_subscription_with_a_clear_message(): void

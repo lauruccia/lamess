@@ -1513,5 +1513,6 @@
  "pezzi": "unidades",
  ":n cliente|:n clienti": ":n cliente|:n clientes",
  ":n mese|:n mesi": ":n mes|:n meses",
- ":n box|:n box": ":n caja|:n cajas"
+ ":n box|:n box": ":n caja|:n cajas",
+ "Al momento non ci sono gusti disponibili per questa box.": "En este momento no hay sabores disponibles para esta caja."
 }

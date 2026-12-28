@@ -158,7 +158,7 @@ final class ShopRevisionsTest extends TestCase
             ->assertSeeInOrder(['Totale', 'IVA 22% inclusa']);
     }
 
-    public function test_a_cart_fully_payable_in_kmoney_pays_the_shipping_in_kmoney_too(): void
+    public function test_a_cart_fully_payable_in_kmoney_has_free_shipping_and_no_rest(): void
     {
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '100.00', ['kmoney_percent' => 100]);
@@ -166,7 +166,7 @@ final class ShopRevisionsTest extends TestCase
         $this->actingAs($u)->withSession(['cart' => [$p->id => 1]])->post('/area/checkout', $this->form(['payment_method' => 'kmoney']));
         $order = Order::firstOrFail();
 
-        $this->assertSame('128.10', $order->kmoney_amount, 'prodotto e spedizione, IVA inclusa');
+        $this->assertSame('122.00', $order->kmoney_amount, 'solo il prodotto, IVA inclusa: in Italia pagando tutto in KMoney la spedizione è gratuita');
         $this->assertNull($order->kmoney_rest_method, 'nessun resto da pagare con carta o bonifico');
     }
 

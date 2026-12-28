@@ -24,6 +24,7 @@
         <env name="LAMESS_SITE_OPEN" value="true"/>
         <env name="LAMESS_REGISTRATION_INVITE_ONLY" value="false"/>
         <env name="LAMESS_SHOP_LOGIN_REQUIRED" value="false"/>
+        <env name="LAMESS_LEGACY_PLAN_HIDDEN" value="false"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

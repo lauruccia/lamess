@@ -32,7 +32,7 @@ final class LegacyPlanTest extends TestCase
         return $u;
     }
 
-    public function test_the_old_plan_is_visible_by_default(): void
+    public function test_the_old_plan_features_are_on_while_it_is_visible(): void
     {
         $this->actingAs(User::factory()->role('super_admin')->create());
         $this->assertFalse(LegacyPlan::hidden());

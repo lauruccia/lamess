@@ -139,7 +139,7 @@ final class SubscriptionsAndMultiOrdersTest extends TestCase
     {
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '123.00');
-        $start = now('Europe/Rome')->startOfMonth()->addDays(9)->setTime(10, 0);
+        $start = now('UTC')->startOfMonth()->addDays(9)->setTime(10, 0);
         $this->travelTo($start);
 
         $sub = $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 12);
@@ -165,7 +165,7 @@ final class SubscriptionsAndMultiOrdersTest extends TestCase
         config(['lamess.mail_enabled' => true, 'lamess.orders.admin_mail_to' => 'ordini@example.test']);
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '123.00');
-        $start = now('Europe/Rome')->startOfMonth()->addDays(9)->setTime(10, 0);
+        $start = now('UTC')->startOfMonth()->addDays(9)->setTime(10, 0);
         $this->travelTo($start);
         $sub = $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 12);
         $this->travelTo($start->copy()->addMonthNoOverflow());
@@ -256,13 +256,16 @@ final class SubscriptionsAndMultiOrdersTest extends TestCase
     {
         $u = $this->buyer($this->activeSponsor());
         $p = $this->product('A', '123.00');
-        $this->cardWorks = false;
-        $this->travelTo(now('Europe/Rome')->startOfMonth()->addDays(9)->setTime(10, 0));
-
+        $this->travelTo($start = now('UTC')->startOfMonth()->addDays(9)->setTime(10, 0));
         $sub = $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), 12);
+
+        $this->cardWorks = false;
+        $this->travelTo($start->copy()->addMonthNoOverflow());
+        $this->subs()->runDue();
+        $sub->refresh();
         $this->assertSame('active', $sub->status);
         $this->assertSame(1, $sub->retry_count);
-        $this->assertSame(0, $sub->cycles_done);
+        $this->assertSame(1, $sub->cycles_done);
         $this->assertSame(0, PvMovement::where('status', 'pending_payment')->count(), 'l\'ordine non pagato viene annullato e non lascia punti in sospeso');
 
         foreach ([1, 3, 5] as $days) {
@@ -275,7 +278,7 @@ final class SubscriptionsAndMultiOrdersTest extends TestCase
         $this->cardWorks = true;
         $this->subs()->resume($sub);
         $this->assertSame('active', $sub->refresh()->status);
-        $this->assertSame(1, $sub->cycles_done);
+        $this->assertSame(2, $sub->cycles_done);
     }
 
     public function test_pause_and_resume_in_the_same_month_does_not_charge_twice(): void

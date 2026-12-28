@@ -1513,5 +1513,6 @@
  "pezzi": "stuks",
  ":n cliente|:n clienti": ":n klant|:n klanten",
  ":n mese|:n mesi": ":n maand|:n maanden",
- ":n box|:n box": ":n box|:n boxen"
+ ":n box|:n box": ":n box|:n boxen",
+ "Al momento non ci sono gusti disponibili per questa box.": "Er zijn momenteel geen smaken beschikbaar voor deze box."
 }

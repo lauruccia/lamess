@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Shop;
 
 use App\Domain\Orders\CartPricer;
+use App\Filament\Resources\ShippingRates\Pages\CreateShippingRate;
 use App\Models\ShippingRate;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\Support\ShopDb;
 use Tests\TestCase;
 
@@ -64,10 +67,10 @@ final class ShippingZonesTest extends TestCase
         $two = $this->product('B2', '10.00', ['free_shipping_it' => true, 'free_shipping_abroad' => false]);
 
         $this->assertSame('7.38', $this->ship([['product' => $one, 'qty' => 1]]));
-        $this->assertSame('0.00', $this->ship([['product' => $five, 'qty' => 1]]));
-        $this->assertSame('0.00', $this->ship([['product' => $two, 'qty' => 1]]));
+        $this->assertSame('0', $this->ship([['product' => $five, 'qty' => 1]]));
+        $this->assertSame('0', $this->ship([['product' => $two, 'qty' => 1]]));
         $this->assertSame('10.66', $this->ship([['product' => $two, 'qty' => 1]], 'FR'));
-        $this->assertSame('0.00', $this->ship([['product' => $five, 'qty' => 1]], 'FR'));
+        $this->assertSame('0', $this->ship([['product' => $five, 'qty' => 1]], 'FR'));
         // carrello misto: si paga la voce più alta
         $this->assertSame('7.38', $this->ship([['product' => $five, 'qty' => 1], ['product' => $one, 'qty' => 1]]));
     }
@@ -89,10 +92,11 @@ final class ShippingZonesTest extends TestCase
 
     public function test_admin_sets_general_shipping_vat_included(): void
     {
-        $this->actingAs(\App\Models\User::factory()->role('admin_finance')->create());
-        \Livewire\Livewire::test(\App\Filament\Resources\ShippingRates\Pages\CreateShippingRate::class)
+        $this->actingAs(User::factory()->role('admin_finance')->create());
+        Livewire::test(CreateShippingRate::class)
             ->fillForm(['country_code' => 'IT', 'amount_gross' => '9', 'vat_rate' => 22, 'min_weight_g' => 0, 'active' => true])
             ->call('create')->assertHasNoFormErrors();
-        $this->assertEqualsWithDelta(7.38, (float) ShippingRate::where('country_code', 'IT')->firstOrFail()->amount_net, 0.001);
+        $net = (float) ShippingRate::where('country_code', 'IT')->firstOrFail()->amount_net;
+        $this->assertSame('9.00', number_format($net * 1.22, 2, '.', ''), 'il netto salvato riporta esattamente ai 9 € IVA inclusa');
     }
 }

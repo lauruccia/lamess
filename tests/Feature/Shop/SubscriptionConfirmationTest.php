@@ -91,7 +91,7 @@ final class SubscriptionConfirmationTest extends TestCase
 
     private function start(): CarbonImmutable
     {
-        $t = now('Europe/Rome')->toImmutable()->startOfMonth()->addDays(9)->setTime(10, 0);
+        $t = now('UTC')->toImmutable()->startOfMonth()->addDays(9)->setTime(10, 0);
         $this->travelTo($t);
 
         return $t;
@@ -104,6 +104,23 @@ final class SubscriptionConfirmationTest extends TestCase
         $p = $this->product('A', '123.00', ['kmoney_percent' => 100]);
 
         return [$u, $this->subs()->subscribe($u, [$p->id => 1], 'IT', $this->billing(), $commitment, [], null, 'kmoney')];
+    }
+
+    /**
+     * Primo ordine pagato, addebito del mese dopo non riuscito per saldo insufficiente
+     * (se a fallire è il primo, l'abbonamento non parte proprio).
+     *
+     * @return array{0:User,1:Subscription,2:CarbonImmutable} il terzo è il momento dell'addebito fallito
+     */
+    private function kmoneySubWithFailedRenewal(): array
+    {
+        $start = $this->start();
+        [$u, $sub] = $this->kmoneySub();
+        $this->travelTo($failedAt = $start->addMonthNoOverflow());
+        $this->km->funds = false;
+        $this->subs()->runDue();
+
+        return [$u, $sub->refresh(), $failedAt];
     }
 
     public function test_kmoney_confirmation_keeps_the_order_waiting_and_sends_the_confirm_link(): void
@@ -184,9 +201,7 @@ final class SubscriptionConfirmationTest extends TestCase
 
     public function test_retries_after_1_3_and_5_days_with_a_different_message_each_time_then_pause(): void
     {
-        $start = $this->start();
-        $this->km->funds = false;
-        [$u, $sub] = $this->kmoneySub();
+        [$u, $sub, $start] = $this->kmoneySubWithFailedRenewal();
 
         $this->assertSame(1, $sub->retry_count);
         $this->assertTrue($sub->next_run_at->equalTo($start->addDays(1)));
@@ -257,8 +272,7 @@ final class SubscriptionConfirmationTest extends TestCase
         config(['lamess.subscription.admin_mail_to' => 'admin@example.test']);
         $this->assertSame(0, app(SubscriptionDigest::class)->send(), 'niente da segnalare, nessuna email');
 
-        $this->km->funds = false;
-        [, $sub] = $this->kmoneySub();
+        [, $sub] = $this->kmoneySubWithFailedRenewal();
         $this->assertSame(1, app(SubscriptionDigest::class)->send());
         Notification::assertSentOnDemand(SubscriptionsAdminDigest::class, fn ($n, $channels, $notifiable) => isset($n->sections['Addebiti non riusciti (si riprova da soli)']) && $notifiable->routes['mail'] === ['admin@example.test']);
 
@@ -292,10 +306,8 @@ final class SubscriptionConfirmationTest extends TestCase
 
     public function test_order_list_filter_hides_failed_attempts_of_a_live_subscription(): void
     {
-        $this->start();
-        $this->km->funds = false;
-        [, $sub] = $this->kmoneySub();
-        $first = Order::where('subscription_id', $sub->id)->orderBy('id')->firstOrFail();
+        [, $sub] = $this->kmoneySubWithFailedRenewal();
+        $first = Order::where('subscription_id', $sub->id)->orderByDesc('id')->firstOrFail();
         $this->assertSame('cancelled', $first->status, 'il primo tentativo fallito lascia un ordine annullato');
         $this->assertSame('active', $sub->refresh()->status);
         $this->travelTo($sub->refresh()->next_run_at);

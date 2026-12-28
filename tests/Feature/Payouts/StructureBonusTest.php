@@ -9,12 +9,11 @@ use App\Domain\Engine\Plan\PlanLoader;
 use App\Domain\Orders\OrderService;
 use App\Domain\Payouts\BonusStatementService;
 use App\Domain\Payouts\ReceiptService;
-use App\Domain\Wallet\WalletService;
-use App\Models\WalletTransaction;
 use App\Domain\Payouts\StructureBonusService;
 use App\Domain\Periods\PeriodAutomation;
 use App\Domain\Periods\PeriodService;
 use App\Domain\Settings\SystemSettings;
+use App\Domain\Wallet\WalletService;
 use App\Filament\Resources\StructureBonuses\Pages\ListStructureBonuses;
 use App\Models\CommissionLine;
 use App\Models\CommissionReceipt;
@@ -24,6 +23,7 @@ use App\Models\Payout;
 use App\Models\Period;
 use App\Models\StructureBonus;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -103,7 +103,8 @@ final class StructureBonusTest extends TestCase
         $this->assertSame(0, $svc->syncOpenPeriods()['new'], 'gli ordini di oggi sono dopo la domenica scorsa: non contano ancora');
         $this->assertSame(0, StructureBonus::count());
 
-        $this->travelTo(CarbonImmutable::now('Europe/Rome')->next(CarbonImmutable::WEDNESDAY)->setTime(9, 0));
+        // Il mercoledì dopo la prossima domenica: di lunedì o martedì il primo mercoledì utile ha ancora il taglio della domenica prima.
+        $this->travelTo(CarbonImmutable::now('Europe/Rome')->next(CarbonImmutable::SUNDAY)->addDays(3)->setTime(9, 0));
         $this->assertSame(1, $svc->syncOpenPeriods()['new'], 'mercoledì successivo: gli ordini sono entro la domenica');
         $this->assertSame('60.00', (string) StructureBonus::firstOrFail()->amount);
     }

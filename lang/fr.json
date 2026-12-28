@@ -1513,5 +1513,6 @@
  "pezzi": "pièces",
  ":n cliente|:n clienti": ":n client|:n clients",
  ":n mese|:n mesi": ":n mois|:n mois",
- ":n box|:n box": ":n box|:n box"
+ ":n box|:n box": ":n box|:n box",
+ "Al momento non ci sono gusti disponibili per questa box.": "Aucun goût n'est disponible pour cette box pour le moment."
 }

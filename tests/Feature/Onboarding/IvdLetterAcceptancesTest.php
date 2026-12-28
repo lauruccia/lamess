@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Onboarding;
 
 use App\Domain\Onboarding\IvdAcceptances;
+use App\Domain\Onboarding\RegolamentoDocument;
 use App\Domain\Onboarding\SignatureCertificate;
 use App\Models\IvdContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -85,11 +86,31 @@ final class IvdLetterAcceptancesTest extends TestCase
         $this->assertTrue($e['acceptances']['items']['letter_1341']);
         $this->assertTrue($e['acceptances']['items']['privacy']);
         $this->assertFalse($e['acceptances']['items']['photo']);
-        $this->assertSame('2.0', $e['acceptances']['documents']['regolamento']);
+        $this->assertSame('2.2', $e['acceptances']['documents']['regolamento']);
+        $this->assertSame(app(RegolamentoDocument::class)->hash(), $e['acceptances']['documents']['regolamento_sha256']);
         $this->assertSame('yes', $e['declarations']['multi_principal']);
         $this->assertSame('Acme Direct Srl', $e['declarations']['multi_principal_names']);
         $this->assertTrue($e['declarations']['is_pensioner']);
         Storage::assertExists($c->pdf_path);
+    }
+
+    public function test_chi_firma_accetta_la_versione_del_regolamento_pubblicata_dal_pannello(): void
+    {
+        $reg = app(RegolamentoDocument::class);
+        $reg->saveNewVersion($reg->html().'<p>Articolo aggiunto dal pannello.</p>', '3.0', 'Prova', null, 'test');
+        $otp = $this->untilSignatureScreen();
+        $this->post('/area/diventa-incaricato/firma', $this->form($otp))->assertRedirect('/area');
+
+        $docs = IvdContract::firstOrFail()->evidence['acceptances']['documents'];
+        $this->assertSame('3.0', $docs['regolamento']);
+        $this->assertSame($reg->hash(), $docs['regolamento_sha256']);
+    }
+
+    public function test_il_regolamento_riporta_la_regola_del_punto_cliente_dopo_la_promozione(): void
+    {
+        $this->get('/regolamento')->assertOk()->assertSee('Versione 2.2')
+            ->assertSee('il suo Incaricato continua a contarlo come cliente')
+            ->assertSee('Ordini fatti prima di diventare Incaricato.');
     }
 
     public function test_il_pdf_riporta_dichiarazioni_e_caselle_spuntate(): void
@@ -122,7 +143,7 @@ final class IvdLetterAcceptancesTest extends TestCase
 
         $this->assertStringContainsString('Dichiarazioni e accettazioni prima della firma', $html);
         $this->assertStringContainsString('☒ Accettato', $html);
-        $this->assertStringContainsString('Regolamento v2.0', $html);
+        $this->assertStringContainsString('Regolamento v2.2', $html);
         $this->assertStringContainsString('Reddito netto oltre 5.000 €: No', $html);
         $this->assertNotEmpty(app(SignatureCertificate::class)->pdf($c));
     }

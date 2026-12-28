@@ -1,6 +1,6 @@
 # Principi generali e Regolamento
 
-*Versione 2.0 — allineata al Piano Compensi «Incaricati»*
+*Versione 2.2 — allineata al Piano Compensi «Incaricati»*
 
 Lamèss® — Consorzio Kadeo Group
 
@@ -144,9 +144,11 @@ Ogni Incaricato ha le stesse opportunità di carriera, crescita e potenziale gua
 
 4.2.a. V.A.P. I compensi si calcolano sul V.A.P. (valore a provvigione) della vendita: la quota dell'importo pagato dal cliente, IVA inclusa, stabilita per ciascun prodotto o, in mancanza, dal Piano Compensi.
 
-4.2.b. Cliente. È cliente la persona che effettua un ordine di importo almeno pari al minimo stabilito dal Piano Compensi (IVA inclusa) oppure acquista un prodotto indicato come «rende cliente». Il cliente è contato una sola volta per persona e vale nel mese dell'acquisto e per i mesi di validità del prodotto acquistato (uno o più, ad esempio dodici), che decorrono dal primo giorno del mese successivo all'acquisto e terminano l'ultimo giorno dell'ultimo mese di validità. Esempio: un prodotto da un mese acquistato il 15 ottobre vale fino al 30 novembre.
+4.2.b. Cliente. È cliente la persona che effettua un ordine di importo almeno pari al minimo stabilito dal Piano Compensi (IVA inclusa) oppure acquista un prodotto indicato come «rende cliente». Il cliente è contato una sola volta per persona e vale nel mese dell'acquisto e per i mesi di validità del prodotto acquistato (uno o più, ad esempio dodici), che decorrono dal primo giorno del mese successivo all'acquisto e terminano l'ultimo giorno dell'ultimo mese di validità. Esempio: un prodotto da un mese acquistato il 15 ottobre vale fino al 30 novembre. Se il cliente diventa Incaricato, il suo Incaricato continua a contarlo come cliente, per gli ordini fatti fino a quel momento, fino alla loro scadenza originaria.
 
 4.2.c. Acquisto proprio. L'acquisto effettuato dall'Incaricato per sé vale come acquisto di un proprio cliente personale: conta come cliente per i suoi requisiti e per le qualifiche, genera a suo favore il compenso diretto e riconosce agli Incaricati sopra di lui i compensi indiretti, come per un cliente di un suo Incaricato diretto.
+
+Ordini fatti prima di diventare Incaricato. Gli ordini che l'Incaricato ha fatto quando era cliente, se ancora validi, valgono anche per lui come acquisto proprio, dal mese in cui diventa Incaricato e fino alla loro scadenza originaria. Contano come cliente per gli scaglioni dei compensi diretti, per i requisiti dei livelli indiretti, per le qualifiche e per il Bonus di Struttura (art. 4.2.j), ma non generano nuovi compensi sulla vendita già effettuata. Se l'Incaricato acquista di nuovo per sé, i nuovi mesi si aggiungono a quelli rimanenti e il cliente resta uno solo. La regola vale dal 1° dicembre 2026, anche per chi è diventato Incaricato prima di tale data; i mesi precedenti non cambiano. Non riguarda i punti assegnati dal Consorzio senza un ordine. Esempio: un prodotto da dodici mesi acquistato a dicembre 2026 da un cliente che diventa Incaricato a febbraio 2027 vale fino al 31 dicembre 2027 sia per il suo Incaricato sia, da febbraio 2027, per lui.
 
 4.2.d. Compensi diretti. Sulle vendite ai propri clienti l'Incaricato riceve una percentuale del V.A.P. che cresce con il numero di clienti personali del mese, secondo gli scaglioni del Piano Compensi.
 

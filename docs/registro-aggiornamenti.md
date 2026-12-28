@@ -27,6 +27,13 @@
 - Fascia arancione di «Accedi come» più bassa: testo e pulsante affiancati, a capo solo sui telefoni.
 - File: viste `site/layout`, `site/area/{wallet,profile,events}`, `site/shop/subscriptions`, `BlockWhileImpersonating`, `lamess-site.css`. Test: `WalletWithdrawalsReceiptsTest`. Nessuna migrazione, **nessun SQL**.
 
+## 2026-12-28 — Regolamento 2.2: punto cliente di chi diventa incaricato
+- **Regola** (decisione di Laura del 23/12, già nel calcolo): aggiunta agli articoli **4.2.b** (l'incaricato di allora tiene il cliente fino alla scadenza originaria) e **4.2.c** (lo stesso ordine vale anche per il nuovo incaricato per i mesi che restano, Bonus di Struttura compreso, dal 1° dicembre 2026). Versione 2.2 perché la 2.1 è la bozza del 09/11 con l'art. 6.2 sulla Tasca, mai entrata nel testo di base.
+- **Quando si vede**: se il Regolamento non è mai stato salvato da *Rete → Regolamento incaricati*, dal deploy. Se è già stato salvato da lì, vale il testo del pannello e la modifica va incollata e pubblicata come nuova versione. In nessuno dei due casi partono email o richieste di firma; chi ha già firmato non deve rifirmare.
+- **Prove di firma**: per chi si iscrive il contratto riportava sempre «Regolamento 2.0», anche con una versione più recente pubblicata dal pannello. Ora riporta la versione in vigore e l'impronta del testo. I contratti già firmati non cambiano.
+- **Da allineare ancora**: art. 2.3 (dice che le società non possono essere incaricate), 4.2.e (descrive la compressione, spenta dal 12/11), 6.1.a (pagamento entro il 15, oggi prelievo dalla Tasca) e art. 6.2 della bozza 2.1.
+- File: `resources/legal/regolamento-v2.0.md`, `IvdAcceptances`, manuali. Test: `IvdLetterAcceptancesTest` (2 nuovi), `IvdLetterVersionsTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-23 — Prelievo chiesto con «Accedi come»
 - Con «Accedi come» ora si può **chiedere un prelievo** (€ o KY) dalla Tasca dell'incaricato. Prima il portale rifiutava la richiesta senza mostrare alcun messaggio nella pagina. C'è una conferma con importo e nome; valgono i controlli normali e la richiesta va approvata in *Prelievi su richiesta*. Nel log resta chi l'ha fatta e per chi.
 - Restano bloccati pagamenti e ordini, abbonamenti, KMoney, profilo e password, firme, documenti (anche allegati al prelievo) e dati bancari. La **fascia arancione** ora li elenca, nelle sei lingue; nella Tasca un'azione bloccata mostra il motivo.

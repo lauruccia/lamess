@@ -1,5 +1,11 @@
 # Registro aggiornamenti
 
+## 2026-12-29 — Accesso: niente più 429 dopo aver visitato il sito
+- Chi apriva la home e accedeva entro un minuto riceveva «429 Troppe richieste», anche con la password giusta. Dal 28/12 il browser segnala i font di Google come risorsa esterna (CSP): 10 segnalazioni per ogni pagina pubblica, contate insieme ai tentativi di accesso, che sono al massimo 10 al minuto.
+- **Limiti di frequenza**: ogni modulo ha ora il suo contatore. I valori non cambiano: accesso 10 al minuto per IP, blocco di 15 minuti dopo 5 password sbagliate (15 per la stessa email da IP diversi).
+- **Font del sito pubblico**: caricati dal nostro server come nel resto del portale, senza più richieste a Google.
+- File: `ThrottlePerRoute`, `bootstrap/app.php`, vista `site/front/layout`, manuale sviluppatori. Test: `ThrottlePerRouteTest`. Nessuna migrazione, **nessun SQL**.
+
 ## 2026-12-28 — Sicurezza: librerie, copia esterna cifrata del backup e punti minori dell'analisi del 02/12
 - **Librerie**: Laravel 13.49, Filament 4.17.7, Livewire 3.8.15, Symfony 7.4.27, Guzzle 8.9.1 e dipendenze. Chiudono i 51 avvisi usciti dopo il 2 dicembre (`composer audit`: nessuno).
 - **Backup fuori dal server**: copia cifrata del database ogni notte e dei documenti la domenica verso uno spazio compatibile S3, con pulsante e stato in *Sistema → Backup*, email alla titolare se fallisce. Spenta finché non si compilano i cinque valori `LAMESS_BACKUP_*` nel `.env` (vedi «Messa online», «Copia esterna del backup»). Ripristino provato su MariaDB: tabelle, dati e trigger identici all'originale.

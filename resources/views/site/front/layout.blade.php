@@ -8,7 +8,7 @@
 <meta name="description" content="@yield('description', 'LAMÈSS Cosmetic Coffee')">
 <meta name="theme-color" content="#13110E">
 <link rel="icon" href="/favicon.ico?v=2">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Marcellus&display=swap">
+<link rel="stylesheet" href="/css/lamess-tokens.css?v={{ @filemtime(public_path('css/lamess-tokens.css')) ?: 1 }}">
 <link rel="stylesheet" href="/css/lamess-front.css?v={{ @filemtime(public_path('css/lamess-front.css')) ?: 1 }}">
 <link rel="stylesheet" href="/css/lamess-lang.css?v={{ @filemtime(public_path('css/lamess-lang.css')) ?: 1 }}">
 @include('partials.i18n-head')

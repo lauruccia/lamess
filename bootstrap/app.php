@@ -8,6 +8,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ShopLoginRequired;
 use App\Http\Middleware\SiteClosed;
 use App\Http\Middleware\StripLocalePrefix;
+use App\Http\Middleware\ThrottlePerRoute;
 use App\Http\Middleware\TrackVisit;
 use App\Support\Errors\ErrorExplainer;
 use Illuminate\Foundation\Application;
@@ -36,7 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // e prima del controllo di accesso: anche /area deve mostrare «Lamèss apre presto», non il rinvio al login
         $middleware->appendToPriorityList(after: StartSession::class, append: ApplyLocale::class);
         $middleware->appendToPriorityList(after: ApplyLocale::class, append: SiteClosed::class);
-        $middleware->alias(['impersonation.safe' => BlockWhileImpersonating::class, 'shop.login' => ShopLoginRequired::class, 'feature' => FeatureGate::class]);
+        $middleware->alias(['impersonation.safe' => BlockWhileImpersonating::class, 'shop.login' => ShopLoginRequired::class, 'feature' => FeatureGate::class, 'throttle' => ThrottlePerRoute::class]);
         $middleware->validateCsrfTokens(except: ['webhooks/*', 'csp-segnalazioni']); // server-to-server, autenticate dalla firma; segnalazioni automatiche del browser (scrivono solo nel log)
     })
     ->withExceptions(function (Exceptions $exceptions): void {

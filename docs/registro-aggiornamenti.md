@@ -1,5 +1,12 @@
 # Registro aggiornamenti
 
+## 2026-12-30 — Permessi degli admin: le funzioni nuove hanno la loro casella
+- In *Utenti → Modifica* ci sono i permessi che mancavano: **Tasca** (vedere, correggere con la rettifica manuale), **prelievi su richiesta** (vedere, gestire), **contest e premi** (vedere, gestire, creare), **bonifici in sospeso** e **Lamèss Point** (vedere, gestire, creare). Prima erano nascosti dentro «pagamenti», «periodi» e «contenuti» e non si potevano dare da soli.
+- **Nessuno perde l'accesso**: chi ha il permesso più ampio continua a fare tutto quello che faceva; la casella lo indica con «Già compreso in».
+- **Voci di menu visibili**: i nomi ora sono quelli del menu. «Movimenti wallet» era *Movimenti Tasca*; corretti anche Clienti (FAN), Successioni (decessi), Domande IVD, Omaggi (bundle), Spedizioni e Riconciliazione Odoo.
+- Restano riservati la rettifica in KY e la modifica o eliminazione diretta dei movimenti della Tasca.
+- File: `Roles`, `PermissionCatalog`, `AppServiceProvider`, `FeatureRegistry`, risorse Tasca, prelievi, contest, premi, Lamèss Point, pagina Bonifici in sospeso, manuali. Test: `PermissionCatalogTest`. Nessuna migrazione, **nessun SQL**: i permessi nuovi si creano da soli al primo salvataggio di un admin (o con *Ruoli e permessi → Sincronizza permessi*).
+
 ## 2026-12-29 — Accesso: niente più 429 dopo aver visitato il sito
 - Chi apriva la home e accedeva entro un minuto riceveva «429 Troppe richieste», anche con la password giusta. Dal 28/12 il browser segnala i font di Google come risorsa esterna (CSP): 10 segnalazioni per ogni pagina pubblica, contate insieme ai tentativi di accesso, che sono al massimo 10 al minuto.
 - **Limiti di frequenza**: ogni modulo ha ora il suo contatore. I valori non cambiano: accesso 10 al minuto per IP, blocco di 15 minuti dopo 5 password sbagliate (15 per la stessa email da IP diversi).

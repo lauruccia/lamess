@@ -51,7 +51,7 @@ class PendingTransfersPage extends Page
 
     public static function canAccess(): bool
     {
-        return (bool) auth()->user()?->can('periods.manage') && Feature::enabled('backoffice.page.bonifici_in_sospeso');
+        return (bool) auth()->user()?->can('transfers.manage') && Feature::enabled('backoffice.page.bonifici_in_sospeso');
     }
 
     public static function getNavigationBadge(): ?string
@@ -133,7 +133,7 @@ class PendingTransfersPage extends Page
             array_unshift($fields, TextInput::make('reference')->label('Riferimento del bonifico (CRO/TRN, facoltativo)')->maxLength(100));
         }
 
-        return Action::make($name)->authorize('periods.manage')->label($label)->icon($icon)->color($color)
+        return Action::make($name)->authorize('transfers.manage')->label($label)->icon($icon)->color($color)
             ->modalHeading($heading)->modalDescription($help)->schema($fields)
             ->action(function (array $data, array $arguments) use ($do, $ok): void {
                 try {

@@ -7,9 +7,14 @@ namespace Tests\Feature\Access;
 use App\Domain\Access\PermissionCatalog;
 use App\Domain\Access\Roles;
 use App\Domain\Access\UserAdministration;
+use App\Domain\Features\FeatureRegistry;
+use App\Filament\Concerns\GatedByPermission;
 use App\Filament\Resources\Products\ProductResource;
+use App\Filament\Resources\WalletTransactions\Pages\ListWalletTransactions;
+use App\Models\Consultant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -32,7 +37,7 @@ final class PermissionCatalogTest extends TestCase
     {
         foreach (glob(app_path('Filament/Resources/*/*Resource.php')) as $file) {
             $class = 'App\\Filament\\Resources\\'.basename(dirname($file)).'\\'.basename($file, '.php');
-            if (! in_array(\App\Filament\Concerns\GatedByPermission::class, class_uses($class), true)) {
+            if (! in_array(GatedByPermission::class, class_uses($class), true)) {
                 continue;
             }
             $view = (new \ReflectionMethod($class, 'viewPermission'))->invoke(null);
@@ -40,7 +45,7 @@ final class PermissionCatalogTest extends TestCase
             $this->assertArrayHasKey($view, Roles::PERMISSIONS, "{$class}: permesso di lettura sconosciuto");
             $this->assertArrayHasKey($manage, Roles::PERMISSIONS, "{$class}: permesso di gestione sconosciuto");
             $this->assertTrue(
-                \App\Domain\Features\FeatureRegistry::has('backoffice.resource.'.str_replace('-', '_', $class::getSlug())),
+                FeatureRegistry::has('backoffice.resource.'.str_replace('-', '_', $class::getSlug())),
                 "{$class}: manca nel FeatureRegistry, quindi non compare tra le voci di menu da scegliere",
             );
         }
@@ -123,5 +128,62 @@ final class PermissionCatalogTest extends TestCase
         $this->actingAs($legacy);
         $this->assertFalse($legacy->can('catalog.view'));
         $this->get('/admin/products')->assertOk();
+    }
+
+    public function test_menu_entries_have_the_same_name_as_in_the_menu(): void
+    {
+        $entries = array_merge(...array_values(FeatureRegistry::menuEntries()));
+        $different = [];
+        foreach (glob(app_path('Filament/Resources/*/*Resource.php')) as $file) {
+            $class = 'App\\Filament\\Resources\\'.basename(dirname($file)).'\\'.basename($file, '.php');
+            $label = $entries['backoffice.resource.'.str_replace('-', '_', $class::getSlug())] ?? null;
+            if ($label !== null && mb_strtolower($label) !== mb_strtolower($class::getNavigationLabel())) {
+                $different[$label] = $class::getNavigationLabel();
+            }
+        }
+        $this->assertSame([], $different, 'In «Voci di menu visibili» la voce ha un nome diverso da quello del menu.');
+    }
+
+    public function test_wallet_permission_alone_allows_corrections_but_not_payments(): void
+    {
+        $this->actingAs(User::factory()->role(Roles::SUPER_ADMIN)->create());
+        $admin = (new UserAdministration)->createAdmin('T', 't@example.test', ['wallet.manage'])['user'];
+        $consultant = Consultant::create(['code' => 'LM00001', 'referral_code' => 'ANNA0001', 'name' => 'Anna Bianchi', 'status' => 'active', 'since' => now()]);
+        $this->actingAs($admin);
+
+        $this->assertTrue($admin->can('wallet.view'));
+        $this->get('/admin/payouts')->assertForbidden();
+        $this->get('/admin/withdrawal-requests')->assertForbidden();
+        Livewire::test(ListWalletTransactions::class)->assertActionVisible('adjust')
+            ->callAction('adjust', ['consultant_id' => $consultant->id, 'currency' => 'eur', 'amount' => '12.50', 'reason' => 'Correzione'])
+            ->assertHasNoActionErrors();
+        $this->assertDatabaseHas('wallet_transactions', ['consultant_id' => $consultant->id, 'amount' => '12.50']);
+    }
+
+    public function test_wallet_read_only_does_not_see_the_correction_button(): void
+    {
+        $this->actingAs(User::factory()->role(Roles::SUPER_ADMIN)->create());
+        $this->actingAs((new UserAdministration)->createAdmin('L', 'l@example.test', ['wallet.view'])['user']);
+
+        Livewire::test(ListWalletTransactions::class)->assertOk()->assertActionHidden('adjust');
+    }
+
+    public function test_wider_permissions_keep_what_they_allowed_before_the_split(): void
+    {
+        foreach (PermissionCatalog::PERMISSIONS as $perm => $def) {
+            foreach ($def['included_in'] ?? [] as $wider) {
+                $this->assertArrayHasKey($wider, PermissionCatalog::PERMISSIONS);
+                $user = User::factory()->role(Roles::ADMIN)->create();
+                $this->assertFalse($user->can($perm), $perm);
+                $user->givePermissionTo(Permission::findOrCreate($wider, 'web'));
+                $this->assertTrue($user->fresh()->can($perm), "{$wider} deve comprendere {$perm}");
+            }
+        }
+        $viewer = User::factory()->role(Roles::ADMIN)->create();
+        $viewer->givePermissionTo(Permission::findOrCreate('payouts.view', 'web'));
+        $this->assertFalse($viewer->can('wallet.manage'));
+        $manager = User::factory()->role(Roles::ADMIN)->create();
+        $manager->givePermissionTo(Permission::findOrCreate('payouts.manage', 'web'));
+        $this->assertFalse($manager->can('contests.create'));
     }
 }

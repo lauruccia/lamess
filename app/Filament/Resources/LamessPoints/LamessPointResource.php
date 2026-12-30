@@ -44,12 +44,12 @@ class LamessPointResource extends Resource
 
     protected static function viewPermission(): string
     {
-        return 'content.view';
+        return 'lamesspoint.view';
     }
 
     protected static function managePermission(): string
     {
-        return 'content.manage';
+        return 'lamesspoint.manage';
     }
 
     protected static ?string $model = LamessPoint::class;
@@ -135,7 +135,7 @@ class LamessPointResource extends Resource
                 TextColumn::make('country')->label('Paese')->formatStateUsing(fn (?string $state) => Countries::name($state))->sortable()->toggleable(),
                 IconColumn::make('latitude')->label('Sulla mappa')->state(fn (LamessPoint $p) => $p->hasCoordinates())->boolean()
                     ->tooltip(fn (LamessPoint $p) => $p->hasCoordinates() ? 'Coordinate presenti' : 'Coordinate mancanti: il punto non compare sulla mappa'),
-                ToggleColumn::make('active')->label('Visibile')->disabled(fn () => ! (bool) auth()->user()?->can('content.manage')),
+                ToggleColumn::make('active')->label('Visibile')->disabled(fn () => ! (bool) auth()->user()?->can('lamesspoint.manage')),
                 TextColumn::make('consultant.name')->label('Incaricato')->placeholder('—')->description(fn (LamessPoint $p) => $p->consultant?->code)->toggleable(),
                 TextColumn::make('updated_at')->label('Aggiornato')->dateTime('d/m/Y H:i')->timezone('Europe/Rome')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])->filters([

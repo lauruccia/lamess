@@ -7,6 +7,7 @@ namespace App\Filament\Resources\WalletTransactions\Pages;
 use App\Domain\Access\Superadmin;
 use App\Domain\Wallet\WalletException;
 use App\Domain\Wallet\WalletService;
+use App\Filament\Pages\Base\SuperadminListRecords;
 use App\Filament\Resources\WalletTransactions\WalletTransactionResource;
 use App\Models\Consultant;
 use Filament\Actions\Action;
@@ -14,7 +15,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
-use App\Filament\Pages\Base\SuperadminListRecords;
 
 class ListWalletTransactions extends SuperadminListRecords
 {
@@ -23,7 +23,7 @@ class ListWalletTransactions extends SuperadminListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('adjust')->authorize('payouts.manage')->label('Rettifica manuale')->icon('heroicon-o-adjustments-horizontal')
+            Action::make('adjust')->authorize('wallet.manage')->label('Rettifica manuale')->icon('heroicon-o-adjustments-horizontal')
                 ->modalDescription('Aggiunge (importo positivo) o toglie (negativo) un importo dalla Tasca, in € oppure in KY (i KY solo il super admin). Il motivo è obbligatorio e finisce nel log.')
                 ->schema([
                     Select::make('consultant_id')->label('Incaricato')->required()->searchable()

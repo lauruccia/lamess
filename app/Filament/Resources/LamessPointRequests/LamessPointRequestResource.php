@@ -30,12 +30,12 @@ class LamessPointRequestResource extends Resource
 
     protected static function viewPermission(): string
     {
-        return 'content.view';
+        return 'lamesspoint.view';
     }
 
     protected static function managePermission(): string
     {
-        return 'content.manage';
+        return 'lamesspoint.manage';
     }
 
     protected static ?string $model = LamessPointRequest::class;
@@ -84,7 +84,7 @@ class LamessPointRequestResource extends Resource
             ])->filters([
                 SelectFilter::make('status')->label('Stato')->options(LamessPointRequest::STATUS_LABELS),
             ])->recordActions([
-                Action::make('status')->label('Aggiorna')->icon('heroicon-o-pencil-square')->color('gray')->authorize('content.manage')
+                Action::make('status')->label('Aggiorna')->icon('heroicon-o-pencil-square')->color('gray')->authorize('lamesspoint.manage')
                     ->fillForm(fn (LamessPointRequest $r) => ['status' => $r->status, 'notes' => $r->notes])
                     ->schema([
                         Select::make('status')->label('Stato')->options(LamessPointRequest::STATUS_LABELS)->required(),
@@ -95,7 +95,7 @@ class LamessPointRequestResource extends Resource
                         AuditLog::record('lamess_point_request.update', "Richiesta Lamèss Point di «{$r->business_name}»: ".LamessPointRequest::STATUS_LABELS[$r->status], $r);
                         Notification::make()->title('Richiesta aggiornata')->success()->send();
                     }),
-                Action::make('createPoint')->label('Crea il Lamèss Point')->icon('heroicon-o-map-pin')->color('success')->authorize('content.manage')
+                Action::make('createPoint')->label('Crea il Lamèss Point')->icon('heroicon-o-map-pin')->color('success')->authorize('lamesspoint.manage')
                     ->visible(fn (LamessPointRequest $r) => $r->lamess_point_id === null && $r->status !== 'rejected')
                     ->requiresConfirmation()->modalDescription('Crea un Lamèss Point con nome, città e contatti della richiesta, ancora non visibile: completi indirizzo e foto e poi lo accendi. La richiesta passa ad «Accordo fatto».')
                     ->action(function (LamessPointRequest $r) {

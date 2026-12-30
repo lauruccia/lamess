@@ -167,11 +167,11 @@ final class MenuVisibilityTest extends TestCase
         }
 
         $this->get('/admin/funzionalita')->assertOk()
-            ->assertDontSee('Elenco «Clienti»')->assertDontSee('Elenco «Ordini»')->assertDontSee('eccezione per te')->assertDontSee('spenta per utente');
+            ->assertDontSee('Elenco «Clienti (FAN)»')->assertDontSee('Elenco «Ordini»')->assertDontSee('eccezione per te')->assertDontSee('spenta per utente');
     }
 
     public function test_the_super_admin_still_manages_menu_rules_in_the_features_page(): void
     {
-        $this->get('/admin/funzionalita')->assertOk()->assertSee('Elenco «Clienti»');
+        $this->get('/admin/funzionalita')->assertOk()->assertSee('Elenco «Clienti (FAN)»');
     }
 }

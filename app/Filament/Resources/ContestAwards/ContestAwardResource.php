@@ -63,12 +63,12 @@ class ContestAwardResource extends Resource
 
     protected static function viewPermission(): string
     {
-        return 'payouts.view';
+        return 'contests.view';
     }
 
     protected static function managePermission(): string
     {
-        return 'payouts.manage';
+        return 'contests.manage';
     }
 
     public static function canCreate(): bool
@@ -93,7 +93,7 @@ class ContestAwardResource extends Resource
 
     public static function table(Table $table): Table
     {
-        $can = static fn (): bool => (bool) auth()->user()?->can('payouts.manage');
+        $can = static fn (): bool => (bool) auth()->user()?->can('contests.manage');
         $run = static function (Collection $records, callable $fn): array {
             $ok = 0;
             $errors = [];

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Domain\Access\PermissionCatalog;
 use App\Domain\Access\Roles;
 use App\Domain\Billing\FakeInvoiceSink;
 use App\Domain\Billing\FatturaPaBuilder;
@@ -108,6 +109,17 @@ class AppServiceProvider extends ServiceProvider
 
         // Il super_admin ha ogni permesso (spatie/permission li registra come gate).
         Gate::before(fn ($user) => $user->hasRole(Roles::SUPER_ADMIN) ? true : null);
+
+        // Un permesso compreso in uno più ampio vale anche per chi ha quello ampio (PermissionCatalog, `included_in`).
+        Gate::before(function ($user, string $ability): ?bool {
+            foreach (PermissionCatalog::grantedThrough($ability) as $wider) {
+                if ($user->can($wider)) {
+                    return true;
+                }
+            }
+
+            return null;
+        });
 
         // Accessi, blocchi, reset password, ruoli e permessi → log di audit
         Event::subscribe(AuditSecurityEvents::class);

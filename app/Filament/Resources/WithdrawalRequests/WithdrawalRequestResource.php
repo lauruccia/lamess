@@ -34,12 +34,12 @@ class WithdrawalRequestResource extends Resource
 
     protected static function viewPermission(): string
     {
-        return 'payouts.view';
+        return 'withdrawals.view';
     }
 
     protected static function managePermission(): string
     {
-        return 'payouts.manage';
+        return 'withdrawals.manage';
     }
 
     public static function canCreate(): bool
@@ -101,7 +101,7 @@ class WithdrawalRequestResource extends Resource
             Action::make('document')->label('Documento')->iconButton()->tooltip('Scarica il documento fiscale')->icon('heroicon-o-document-arrow-down')
                 ->visible(fn (WithdrawalRequest $r) => $r->document_path !== null)
                 ->action(fn (WithdrawalRequest $record) => Storage::disk('local')->download($record->document_path, $record->document_name ?: 'documento')),
-            Action::make('approve')->authorize('payouts.manage')->label('Approva')->iconButton()->tooltip('Approva')->icon('heroicon-o-check')->color('success')
+            Action::make('approve')->authorize('withdrawals.manage')->label('Approva')->iconButton()->tooltip('Approva')->icon('heroicon-o-check')->color('success')
                 ->visible(fn (WithdrawalRequest $r) => ! $r->isHistorical() && $r->status === WithdrawalRequest::REQUESTED)->requiresConfirmation()
                 ->modalDescription(fn (WithdrawalRequest $record) => $record->isKy()
                     ? 'Conferma la richiesta in KY: nessun pagamento SEPA. Accredita poi i KY a mano in KMoney e premi «Segna come pagato».'
@@ -114,7 +114,7 @@ class WithdrawalRequestResource extends Resource
                         Notification::make()->title('Operazione non consentita')->body($e->getMessage())->danger()->send();
                     }
                 }),
-            Action::make('markPaidKy')->authorize('payouts.manage')->label('Segna come pagato')->iconButton()->tooltip('Segna come pagato (KY accreditati in KMoney)')->icon('heroicon-o-banknotes')->color('success')
+            Action::make('markPaidKy')->authorize('withdrawals.manage')->label('Segna come pagato')->iconButton()->tooltip('Segna come pagato (KY accreditati in KMoney)')->icon('heroicon-o-banknotes')->color('success')
                 ->visible(fn (WithdrawalRequest $r) => ! $r->isHistorical() && $r->isKy() && $r->status === WithdrawalRequest::APPROVED)
                 ->modalDescription('I KY vengono scalati dalla Tasca dell\'incaricato e non sono più disponibili: si paga una sola volta. Fallo solo dopo aver accreditato i KY in KMoney.')
                 ->schema([TextInput::make('reference')->label('Riferimento dell\'accredito in KMoney (facoltativo)')->maxLength(150)])
@@ -126,7 +126,7 @@ class WithdrawalRequestResource extends Resource
                         Notification::make()->title('Operazione non consentita')->body($e->getMessage())->danger()->send();
                     }
                 }),
-            Action::make('markPaidEur')->authorize('payouts.manage')->label('Segna come pagato')->iconButton()->tooltip('Segna come pagato (bonifico effettuato)')->icon('heroicon-o-banknotes')->color('success')
+            Action::make('markPaidEur')->authorize('withdrawals.manage')->label('Segna come pagato')->iconButton()->tooltip('Segna come pagato (bonifico effettuato)')->icon('heroicon-o-banknotes')->color('success')
                 ->visible(fn (WithdrawalRequest $r) => ! $r->isHistorical() && ! $r->isKy() && $r->status === WithdrawalRequest::APPROVED && $r->payout?->status === Payout::TO_PAY)
                 ->modalDescription('Segna come pagato il bonifico di questo prelievo: l\'importo viene scalato dalla Tasca, emessa la ricevuta e non si può pagare di nuovo.')
                 ->schema([TextInput::make('reference')->label('Riferimento del bonifico (CRO/TRN)')->required()->maxLength(150)])
@@ -138,7 +138,7 @@ class WithdrawalRequestResource extends Resource
                         Notification::make()->title('Operazione non consentita')->body($e->getMessage())->danger()->send();
                     }
                 }),
-            Action::make('reject')->authorize('payouts.manage')->label('Rifiuta')->iconButton()->tooltip('Rifiuta')->icon('heroicon-o-x-mark')->color('danger')
+            Action::make('reject')->authorize('withdrawals.manage')->label('Rifiuta')->iconButton()->tooltip('Rifiuta')->icon('heroicon-o-x-mark')->color('danger')
                 ->visible(fn (WithdrawalRequest $r) => ! $r->isHistorical() && $r->status === WithdrawalRequest::REQUESTED)
                 ->schema([Textarea::make('reason')->label('Motivo (lo legge l’incaricato)')->required()])
                 ->action(function (array $data, WithdrawalRequest $record, WithdrawalService $svc): void {

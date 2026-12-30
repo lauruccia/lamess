@@ -6,8 +6,8 @@ namespace App\Filament\Resources\WalletTransactions;
 
 use App\Domain\Access\Superadmin;
 use App\Filament\Concerns\GatedByPermission;
-use App\Filament\Resources\WalletTransactions\Pages\ListWalletTransactions;
 use App\Filament\Resources\WalletTransactions\Pages\EditWalletTransaction;
+use App\Filament\Resources\WalletTransactions\Pages\ListWalletTransactions;
 use App\Models\WalletTransaction;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -24,12 +24,12 @@ class WalletTransactionResource extends Resource
 
     protected static function viewPermission(): string
     {
-        return 'payouts.view';
+        return 'wallet.view';
     }
 
     protected static function managePermission(): string
     {
-        return 'payouts.manage';
+        return 'wallet.manage';
     }
 
     public static function canCreate(): bool

@@ -56,12 +56,12 @@ class ContestResource extends Resource
 
     protected static function viewPermission(): string
     {
-        return 'payouts.view';
+        return 'contests.view';
     }
 
     protected static function managePermission(): string
     {
-        return 'payouts.manage';
+        return 'contests.manage';
     }
 
     public static function form(Schema $schema): Schema
@@ -119,7 +119,7 @@ class ContestResource extends Resource
 
     public static function table(Table $table): Table
     {
-        $can = static fn (): bool => (bool) auth()->user()?->can('payouts.manage');
+        $can = static fn (): bool => (bool) auth()->user()?->can('contests.manage');
 
         return $table->defaultSort('starts_at', 'desc')->striped()->columns([
             TextColumn::make('name')->label('Contest')->searchable()->description(fn (Contest $r) => $r->goalLabel()),

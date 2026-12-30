@@ -121,20 +121,20 @@ final class FeatureRegistry
         // ---- Back-office: ogni voce del menu si può spegnere (si nasconde il link e si blocca anche l'indirizzo diretto).
         // slug => [etichetta, gruppo del menu]. Lo slug è quello della risorsa Filament, con «_» al posto di «-».
         $lists = [
-            'consultants' => ['Incaricati', 'Rete'], 'customers' => ['Clienti', 'Rete'], 'ivd_contracts' => ['Contratti IVD', 'Rete'],
+            'consultants' => ['Incaricati', 'Rete'], 'customers' => ['Clienti (FAN)', 'Rete'], 'ivd_contracts' => ['Domande IVD', 'Rete'],
             'kyc_documents' => ['Documenti KYC', 'Rete'], 'annual_fees' => ['Canoni annuali', 'Rete'], 'account_transfers' => ['Cessioni del codice', 'Rete'],
-            'inheritance_cases' => ['Successioni', 'Rete'], 'referral_invites' => ['Inviti referral', 'Rete'], 'membership_applications' => ['Candidature', 'Rete'],
+            'inheritance_cases' => ['Successioni (decessi)', 'Rete'], 'referral_invites' => ['Inviti referral', 'Rete'], 'membership_applications' => ['Candidature', 'Rete'],
             'periods' => ['Periodi', 'Compensi'], 'pv_movements' => ['Movimenti PV', 'Compensi'], 'point_grants' => ['Punti assegnati', 'Compensi'], 'comp_plan_versions' => ['Piano compensi', 'Compensi'],
             'settlements' => ['Liquidazioni', 'Compensi'], 'payouts' => ['Pagamenti', 'Compensi'], 'commission_receipts' => ['Ricevute provvigionali', 'Compensi'],
-            'bonus_struttura' => ['Bonus di Struttura', 'Compensi'], 'contest' => ['Contest e bonus temporanei', 'Compensi'], 'premi_contest' => ['Premi dei contest', 'Compensi'], 'wallet_transactions' => ['Movimenti wallet', 'Compensi'], 'withdrawal_requests' => ['Prelievi su richiesta', 'Compensi'], 'rank_helps' => ['Agenti regalati', 'Compensi'],
+            'bonus_struttura' => ['Bonus di Struttura', 'Compensi'], 'contest' => ['Contest e bonus temporanei', 'Compensi'], 'premi_contest' => ['Premi dei contest', 'Compensi'], 'wallet_transactions' => ['Movimenti Tasca', 'Compensi'], 'withdrawal_requests' => ['Prelievi su richiesta', 'Compensi'], 'rank_helps' => ['Agenti regalati', 'Compensi'],
             'orders' => ['Ordini', 'Vendite'], 'invoices' => ['Fatture', 'Vendite'], 'credit_notes' => ['Note di credito', 'Vendite'],
             'products' => ['Prodotti', 'Vendite'], 'product_categories' => ['Categorie', 'Vendite'], 'discounts' => ['Sconti', 'Vendite'],
-            'bundle_rules' => ['Bundle e omaggi', 'Vendite'], 'shipping_rates' => ['Tariffe di spedizione', 'Vendite'], 'subscriptions' => ['Abbonamenti', 'Vendite'],
+            'bundle_rules' => ['Omaggi (bundle)', 'Vendite'], 'shipping_rates' => ['Spedizioni', 'Vendite'], 'subscriptions' => ['Abbonamenti', 'Vendite'],
             'lamess_points' => ['Lamèss Point', 'Vendite'], 'lamess_point_requests' => ['Richieste Lamèss Point', 'Vendite'],
             'tickets' => ['Ticket e reclami', 'Assistenza'], 'compliance_cases' => ['Casi di conformità', 'Assistenza'], 'sanctions' => ['Sanzioni', 'Assistenza'],
             'promo_materials' => ['Materiali da approvare', 'Assistenza'], 'consultant_pages' => ['Pagine personali', 'Assistenza'], 'corporate_events' => ['Eventi e corsi', 'Assistenza'], 'downloads' => ['Materiali scaricabili', 'Assistenza'],
             'download_logs' => ['Registro download', 'Assistenza'], 'news_posts' => ['Novità', 'Assistenza'],
-            'import_reconciliations' => ['Riconciliazioni import', 'Sistema'],
+            'import_reconciliations' => ['Riconciliazione Odoo', 'Sistema'],
         ];
         foreach ($lists as $slug => [$label, $menu]) {
             $defs["backoffice.resource.{$slug}"] = ['type' => 'view', 'group' => $bo, 'menu' => $menu, 'label' => "Elenco «{$label}»", 'menu_label' => $label, 'help' => $slug === 'consultants' ? 'Spegnerlo nasconde anche la scheda incaricato.' : null];
